@@ -27,8 +27,10 @@ def test_echo_show_anzeige(t, browser):
 
 def test_claude_version_ohne_server(t, browser):
     p = Page(browser, "file://" + ROOT + "/artifact/planner.html", {"viewport": {"width": 390, "height": 844}})
-    for v in ["home", "board", "list", "gantt", "cal"]:
-        p.pg.click("[data-v=%s]" % v)
+    for v in ["home", "board", "list", "gantt", "cal"]:  # Board liegt ab 1.58 im Reiter „Aufgaben“
+        p.pg.click("[data-v=list]" if v == "board" else "[data-v=%s]" % v)
+        if v == "board":  # ohne Aufgaben steht dort nur der Hinweis, kein Umschalter
+            p.js("()=>{view='board';render()}")
         p.pg.wait_for_timeout(200)
     p.settings("des")
     p.pg.click("#s_body [data-set='des:wald']")

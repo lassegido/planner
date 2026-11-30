@@ -13,8 +13,10 @@ def test_ansichten_auf_allen_geraeten(t, browser):
                tags=[{"n": "Haus", "c": "sky"}])
         for dev, name in [(PHONE, "Handy"), (IPAD, "iPad"), (DESKTOP, "Desktop")]:
             p = Page(browser, s.url, dev)
-            for v in ["home", "board", "list", "gantt", "cal"]:
-                p.pg.click("[data-v=%s]" % v)
+            for v in ["home", "board", "list", "gantt", "cal"]:  # Board liegt ab 1.58 im Reiter „Aufgaben“
+                p.pg.click("[data-v=list]" if v == "board" else "[data-v=%s]" % v)
+                if v in ("board", "list"):
+                    p.pg.click("[data-lbm=%s]" % v)
                 p.pg.wait_for_timeout(250)
                 p.shot("ansicht-%s-%s" % (name, v))
             wide = p.js("document.documentElement.scrollWidth-innerWidth")

@@ -1272,3 +1272,14 @@ dialog.consent{max-width:26rem;width:calc(100% - 2rem);border:0;border-radius:1.
 dialog.consent::backdrop{background:rgba(10,20,30,.35)}
 dialog.consent h2{margin:0 0 .5rem;font-size:1.15rem}dialog.consent p{margin:0 0 .7rem;line-height:1.45;font-size:.95rem;color:var(--mut)}dialog.consent b{color:var(--tx)}
 dialog.consent .cbtn{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem}dialog.consent .btn{min-height:2.85rem;padding-inline:1.1rem}
+/* 1.58: Vereinfachung – Umschalter Liste | Board, Zoom hinter der Lupe, Startseite: Abzeichen und Überblick in einer Zeile */
+.lbmode{margin-bottom:.8rem}
+.gzbtn{display:grid;place-items:center;width:2.85rem;height:2.85rem;margin-left:auto;border:0;border-radius:.8rem;background:var(--grp);color:var(--mut);cursor:pointer;flex:none}
+.gzbtn.on{background:var(--acc);color:#fff}.gzbtn svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.gzoom.off{display:none}.gzoom{margin-left:0}
+.hfoot{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-start}
+.hfoot>details{flex:1 1 9rem;min-width:0;margin:0}
+.hfoot>details[open]{flex-basis:100%;order:2}
+.hfoot>.ovw:not([open]) summary em,.hfoot>.bdx:not([open]) .bgot{display:none}
+.hfoot>.bdx:not([open]) .pb,.hfoot>.bdx:not([open]) .bleft{display:none}.hfoot>details:not([open])>summary{min-height:3.6rem}
+.hfoot>.bdx:not([open]) .bnext small{display:none}.hfoot>details:not([open])>summary{align-items:center}

@@ -78,7 +78,9 @@ def test_tiefe_und_verlaeufe(t, browser):
             p = Page(browser, s.url, {**DESKTOP, "color_scheme": th},
                      setup=lambda pg, th=th: pg.add_init_script("try{localStorage.setItem('haus-theme','%s')}catch(e){}" % th))
             cs = lambda sel, prop: p.js("([s,k])=>{const e=document.querySelector(s);return e?getComputedStyle(e)[k]:null}", [sel, prop])
-            p.pg.click("[data-v=board]")
+            p.pg.click("[data-v=list]")
+            p.pg.wait_for_timeout(200)
+            p.pg.click("[data-lbm=board]")
             p.pg.wait_for_timeout(400)
             t.check(th + ": Karten mit Verlauf und Schatten (auch bei festem Dunkelmodus)",
                     "gradient" in (cs(".card", "backgroundImage") or "") and cs(".card", "boxShadow") not in (None, "none"),

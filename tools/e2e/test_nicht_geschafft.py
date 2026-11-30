@@ -118,7 +118,9 @@ def test_board_zuletzt_abgeschlossen_oben(t, browser):
                 task("o", "Offen", D(0), D(1))])
         for dev in (PHONE, DESKTOP):
             p = Page(browser, s.url, dev)
-            p.pg.click("[data-v=board]")
+            p.pg.click("[data-v=list]")
+            p.pg.wait_for_timeout(200)
+            p.pg.click("[data-lbm=board]")
             p.pg.wait_for_timeout(400)
             order = p.js("[...document.querySelectorAll('.colm[data-s=done] .card')].map(c=>c.dataset.id)")
             t.check("Board, Erledigt: zuletzt abgeschlossen oben (auch nicht geschaffte)", order == ["neu", "nix", "mitte", "alt", "ohne"], order)

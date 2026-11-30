@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.58.0
+- **Vereinfacht, ohne etwas wegzunehmen:**
+  - **Vier statt fünf Reiter:** Start, Aufgaben, Zeitstrahl, Kalender. „Aufgaben“ hat oben den Umschalter **Liste | Board** und merkt sich die letzte Wahl. Tastenkürzel 2 = Liste, 3 = Board bleiben.
+  - **Zeitstrahl-Leiste:** Der Zoom-Regler erscheint erst nach Tipp auf die Lupe; auf dem Handy ist die Leiste wieder eine Zeile.
+  - **Startseite ruhiger:** Nächstes Abzeichen und Überblick stehen unten nebeneinander in einer Zeile; aufgeklappt nehmen sie die volle Breite. GIFs und Abzeichen bleiben.
+
 ## 1.57.0
 - **Filter bleiben gespeichert** – auf dem Gerät, auf dem man sie gesetzt hat, bis man sie entfernt. Andere Geräte und Personen behalten ihre eigenen. Neben den aktiven Filtern steht jetzt immer „Filter entfernen“ (ein Tipp, alles weg).
 - **Nutzungsstatistik (freiwillig):** Beim ersten Öffnen fragt der Planner jede Person einmal, ob er mitzählen darf, welche Ansichten und Knöpfe sie nutzt und wie lange – ohne Inhalte (keine Titel, Notizen, Namen, Termine). Danach nie wieder; änderbar unter Einstellungen → „Nutzungsstatistik“. Ausschalten löscht die eigenen Einträge. Mit Home-Assistant-Anmeldung gilt die Wahl auf allen Geräten der Person.

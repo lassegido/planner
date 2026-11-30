@@ -92,7 +92,9 @@ def test_diagnose_bericht(t, browser):
     with Server() as s:
         seed(s)
         p = Page(browser, s.url, PHONE)
-        p.pg.click("[data-v=board]")
+        p.pg.click("[data-v=list]")
+        p.pg.wait_for_timeout(200)
+        p.pg.click("[data-lbm=board]")
         p.pg.wait_for_timeout(300)
         p.js("openSettings()")
         p.pg.wait_for_timeout(300)

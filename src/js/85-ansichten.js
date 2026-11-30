@@ -81,7 +81,7 @@ function homeBody(tasks,allT){
   const seg=`<div class="hseg" role="tablist">`+Object.entries(TL).map(([k,[l,L]])=>`<button type="button" role="tab" class="${k===ht?"on":""}${k==="late"&&L.length?" hot":""}" data-ht="${k}" aria-selected="${k===ht}">${l}<b>${L.length}</b></button>`).join("")+`</div>`;
   const ovw=`<details class="pnl ovw" style="--i:${k++}"${ovwOpen?" open":""}><summary><span>Überblick</span><em>Projekte, Tags, Personen, gemeinsame Woche</em></summary>`
     +(pjs.length?P("","Projekte",pjs.length,pbars):"")+P("","Tags",areas.length,bars||'<div class="none">Noch keine Tags.</div>')+P("","Offen je Person",open,who)+motPanel(k++)+`</details>`;
-  return`<div class="home">${hero}${qa}${seg}${list}${badgeCard(ms)}${ovw}</div>`}
+  return`<div class="home">${hero}${qa}${seg}${list}<div class="hfoot">${badgeCard(ms)}${ovw}</div></div>`}
 let ovwOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("ovw"))ovwOpen=e.target.open},true);
 
@@ -152,7 +152,7 @@ function render(){
   if(view!=="home"&&isPhone())$("sub").innerHTML=n?`${fn} ${fn===1?"Aufgabe":"Aufgaben"}${fCount()||$("q").value.trim()?" (gefiltert)":""} · ${pct} % erledigt`+(late?` · <b class="hot">${late} überfällig</b>`:""):"Noch keine Aufgaben";
   else $("sub").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
   $("kpis").innerHTML=view==="home"?"":`<div class="kp"><div class="kn"><b><span data-n="${pct}">${pct}</span><i>%</i></b><span>erledigt · ${d} von ${nv}</span></div><div class="kn"><b data-n="${doing}">${doing}</b><span>in Arbeit</span></div><div class="kn ${late?"hot":""}"><b data-n="${late}">${late}</b><span>überfällig</span></div><div class="kn"><b data-n="${blk}">${blk}</b><span>blockiert</span></div></div>${n?`<div class="stripe" title="Erledigt · In Arbeit · Offen"><i class="s-x" style="flex:${d}"></i><i class="s-d" style="flex:${doing}"></i><i class="s-o" style="flex:${op}"></i></div>`:""}`;
-  document.body.dataset.view=view;$("ttl").textContent=view==="home"?"Start":{board:"Board",list:"Liste",gantt:"Zeitstrahl",cal:"Kalender"}[view];
+  document.body.dataset.view=view;[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.v===(view==="board"?"list":view)));$("ttl").textContent=view==="home"?"Start":{board:"Board",list:"Liste",gantt:"Zeitstrahl",cal:"Kalender"}[view];
     const whos=allWho();
   const ch=(attr,val,label,c,on)=>`<button data-${attr}="${esc(val)}" class="${on?"on":""}"><span>${attr==="cw"&&val&&val!=="__none"?`<i class="wd ${avc(val)}"></i>`:""}${esc(label)}</span><em>${c}</em></button>`;
   $("chips").innerHTML=`<div class="cg"><h4>Wer</h4>${ch("cw","","Alle",n,!fwho.size)}${whos.map(w=>ch("cw",w,w,tasks.filter(t=>wl(t).includes(w)).length,fwho.has(w))).join("")}${ch("cw","__none","Nicht zugewiesen",tasks.filter(t=>!t.who).length,fwho.has("__none"))}</div>`;
@@ -164,7 +164,7 @@ function render(){
   if(view!=="home"&&!list.length&&!planOn){$("main").innerHTML='<div class="empty">Keine Aufgaben mit diesen Filtern.<br><br><button class="btn ghost" id="fclr">Filter zurücksetzen</button></div>';$("fclr").onclick=()=>{fClear();$("q").value="";render()};applySel();return}
   const qa0=$("qadd"),qv0=qa0?qa0.value:"",qf0=!!qa0&&document.activeElement===qa0,gif0=document.querySelector(".hero .gifbox img");
   {const pi=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pin;if(pi)planKeep={k:pi,v:document.activeElement.value}}
-  $("main").innerHTML=view==="home"?home():view==="board"?board(list):view==="list"?table(list):view==="cal"?cal(list):gantt(list);
+  $("main").innerHTML=view==="home"?home():view==="board"?lbSwitch()+board(list):view==="list"?lbSwitch()+table(list):view==="cal"?cal(list):gantt(list);
   /* 1.47: Das GIF nicht neu laden (sonst ist die Karte kurz niedriger und iOS springt nach oben) */
   {const g1=document.querySelector(".hero .gifbox img");if(gif0&&g1&&gif0.getAttribute("src")===g1.getAttribute("src"))g1.replaceWith(gif0)}
   bind();after(old);applySel();
@@ -188,6 +188,9 @@ function card(t,s,i=0){
   const tg=pb(t)+tgs(t).map(chip).join("")+(isBlocked(t)?'<span class="blk">blockiert</span>':"");
   return`<div class="card ${s}${fl}${t.id===lastMoved?" pop":""}"${t.prio?` data-pr="${t.prio}"`:""} draggable="true" data-id="${t.id}" style="--i:${Math.min(i,8)}">${pjh(t)}<div class="ch"><button class="ring ${s}${fl}" data-adv="${t.id}" aria-label="Status: ${stName(t)}. Weiterschalten"></button><div class="t">${calI(t)}${esc(t.title)}</div>${avsH(t)}</div>${tg?`<div class="tg">${tg}</div>`:""}${a.length?`<div class="cb"><i style="width:${Math.round(k/a.length*100)}%"></i></div>`:""}<div class="cm"><span class="${late?"late":""}">${fl?'<b class="nfail">Nicht geschafft</b> · ':""}${dr(t)}</span><span class="ic">${t.ms?MSI:""}${t.rec?RECI:""}${extra(t)}${cl(t)}</span></div></div>`}
 let showDone=false;const DONE_MAX=20;
+/* 1.58: Liste und Board teilen sich den Reiter „Aufgaben“ */
+function lbSwitch(){return`<div class="calmode hpick lbmode" role="tablist" aria-label="Darstellung">${[["list","Liste"],["board","Board"]].map(([k,n])=>`<button type="button" role="tab" data-lbm="${k}" class="${view===k?"on":""}" aria-selected="${view===k}">${n}</button>`).join("")}</div>`}
+$("main").addEventListener("click",e=>{const b=e.target.closest("[data-lbm]");if(!b)return;view=b.dataset.lbm;prefSet("lbm",view);render()});
 function board(list){
   return`<div class="board">`+Object.keys(ST).map(s=>{let L=list.filter(t=>t.status===s);const all=L.length;
     /* Abgeschlossene: zuletzt abgehakte (oder nicht geschaffte) oben, damit man Versehen schnell findet */
@@ -207,6 +210,7 @@ function table(list){
 }
 let gmode=(()=>{const v=prefGet("gmode");return["day","week","month","year"].includes(v)?v:"day"})();
 /* 1.54: Zoom des Zeitstrahls (Breite einer Einheit), 50–250 %, gespeichert; Beschriftungen werden bei engen Spalten ausgedünnt */
+let gzOpen=false;
 let gzoom=(()=>{const v=+prefGet("gzoom");return v>=.5&&v<=2.5?v:1})();
 const isoWk=d=>{const x=fromDn(d),w=(x.getUTCDay()+6)%7,th=new Date(x);th.setUTCDate(x.getUTCDate()-w+3);return 1+Math.floor((th-Date.UTC(th.getUTCFullYear(),0,1))/864e5/7)};
 const MON=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],MONL=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
@@ -300,7 +304,7 @@ function gantt(list){
     gd+=`<g data-id="${t.id}" data-gk="${esc(gkOf.get(t.id)||"")}" class="gbar${isFail(t)?" gfail":""}"${t.status==="done"?' opacity=".72"':""}>${body}${lbl}${t.status==="done"?"":hd2+`<circle data-h="dep" class="gdh" cx="${p.x+p.w+(t.ms?1:0)+16}" cy="${cy}" r="11"/><circle data-h="dep" class="gdep" cx="${p.x+p.w+(t.ms?1:0)+11}" cy="${cy}" r="5"/>`}</g>`});
   const rows=items.map(it=>it.g?`<div class="gr gh2${it.lv===2?" gh3":""}" data-lv="${it.lv}" data-gk="${esc(it.g.k)}" style="--tc:${it.g.c}"><i class="dt" style="background:${it.g.c}"></i><span>${esc(it.g.l)}</span><em>${it.g.L.length}</em></div>`:`<div class="gr${linkFrom===it.t.id?" lfrom":""}" data-id="${it.t.id}" data-gk="${esc(it.gk||"")}" title="${esc(it.t.title)}"><span class="ggrip" data-ggrip="${it.t.id}" aria-label="Reihenfolge ändern"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></span><i class="dt ${it.t.status}"></i>${pb(it.t)}${calI(it.t)}<span>${esc(it.t.title)}</span>${avsH(it.t,2)}</div>`).join("");
   const seg=[["day","Tage"],["week","Wochen"],["month","Monate"],["year","Jahre"]].map(([k,l])=>`<button data-gm="${k}" class="${k===mode?"on":""}">${l}</button>`).join("");
-  return`<div class="gctl"><div class="seg">${seg}</div><label class="gzoom" title="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M20 20l-4.6-4.6"/></svg><input type="range" id="gzoom" min="50" max="250" step="10" value="${Math.round(gzoom*100)}" aria-label="Zoom des Zeitstrahls"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M11 8.5v5M20 20l-4.6-4.6"/></svg></label><button class="btn ghost sm" data-gtoday>Heute</button></div>`+(linkFrom?`<div class="phint">„${esc((byId(linkFrom)||{}).title||"")}“ verknüpfen: Aufgabe antippen, die danach kommt.</div>`:"")+
+  return`<div class="gctl"><div class="seg">${seg}</div><button type="button" class="gzbtn${gzOpen?" on":""}" data-gz aria-label="Zoom ${gzOpen?"ausblenden":"einblenden"}" aria-expanded="${gzOpen}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M11 8.5v5M20 20l-4.6-4.6"/></svg></button><label class="gzoom${gzOpen?"":" off"}" title="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M20 20l-4.6-4.6"/></svg><input type="range" id="gzoom" min="50" max="250" step="10" value="${Math.round(gzoom*100)}" aria-label="Zoom des Zeitstrahls"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M11 8.5v5M20 20l-4.6-4.6"/></svg></label><button class="btn ghost sm" data-gtoday>Heute</button></div>`+(linkFrom?`<div class="phint">„${esc((byId(linkFrom)||{}).title||"")}“ verknüpfen: Aufgabe antippen, die danach kommt.</div>`:"")+
   `<div class="gwrap"><div class="gl"><div class="glh" style="--hd:${HEAD}px"></div>${rows}<div class="glg" style="--hd:${HEAD}px" role="separator" aria-label="Breite der Beschriftung ändern" title="Ziehen zum Ändern, Doppeltippen zum Zurücksetzen"></div></div><div class="gs" style="width:${W}px"><svg class="gh" width="${W}" height="${HEAD}">${hd}</svg><svg class="gb" width="${W}" height="${BH}" data-tx="${tdx}" data-ppd="${PPD}"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--acc)"/></marker><linearGradient id="gGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${gd}</svg></div></div>`;
 }
 function bind(){
@@ -312,6 +316,7 @@ function bind(){
   const gz=$("gzoom");if(gz){let raf=0;gz.oninput=()=>{gzoom=+gz.value/100;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const g=document.querySelector(".gwrap"),l=g.querySelector(".gl").offsetWidth,w=g.querySelector(".gs").offsetWidth,c=(g.scrollLeft+(g.clientWidth-l)/2)/w;
     render();const g2=document.querySelector(".gwrap");if(g2){const w2=g2.querySelector(".gs").offsetWidth;g2.scrollLeft=c*w2-(g2.clientWidth-l)/2}const z=$("gzoom");if(z&&document.activeElement!==z)z.focus()})};gz.onchange=()=>prefSet("gzoom",String(gzoom))}
   const gt=document.querySelector("[data-gtoday]");if(gt)gt.onclick=()=>gToday(true);
+  const gzb=document.querySelector("[data-gz]");if(gzb)gzb.onclick=()=>{gzOpen=!gzOpen;render();if(gzOpen){const z=$("gzoom");z&&z.focus()}};
   document.querySelectorAll(".card").forEach(c=>c.ondragstart=e=>e.dataTransfer.setData("text/plain",c.dataset.id));
   document.querySelectorAll(".colm").forEach(c=>{
     c.ondragover=e=>{e.preventDefault();c.classList.add("over")};c.ondragleave=()=>c.classList.remove("over");

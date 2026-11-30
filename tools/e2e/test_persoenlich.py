@@ -49,7 +49,9 @@ def test_gedrueckt_halten_markiert_keinen_text(t, browser):
     with Server() as s:
         s.seed([task("a1", "Dankeskarten verschicken", "2026-11-23", "2026-11-25")])
         p = Page(browser, s.url, PHONE)
-        p.pg.click("[data-v=board]")
+        p.pg.click("[data-v=list]")
+        p.pg.wait_for_timeout(200)
+        p.pg.click("[data-lbm=board]")
         p.pg.wait_for_timeout(400)
         us = "e=>getComputedStyle(e).webkitUserSelect||getComputedStyle(e).userSelect"
         t.check("Karte: Text nicht markierbar", p.pg.eval_on_selector("#main [data-id]", us) == "none")

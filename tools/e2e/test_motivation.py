@@ -32,8 +32,10 @@ def test_serie_woche_abzeichen_feiern(t, browser):
         st = p.js("document.querySelector('.hstreak').textContent")
         t.check("Serie: 4 Tage (leerer Tag unterbricht nicht, verspäteter Tag beendet)", st == "4 Tage am Stück", st)
         order = p.js("[...document.querySelector('.home').children].map(e=>e.className.split(' ')[0])")
-        t.check("Reihenfolge: Tageskarte, Eingabe, Umschalter, Liste, Abzeichen, Überblick (zugeklappt)",
-                [x for x in order if x != "hpick"] == ["hero", "qadd", "hseg", "pnl", "pnl", "pnl"] and p.js("!document.querySelector('.ovw').open"), order)
+        foot = p.js("[...document.querySelector('.hfoot').children].map(e=>e.className)")
+        t.check("Reihenfolge: Tageskarte, Eingabe, Umschalter, Liste, unten Abzeichen + Überblick (zugeklappt)",
+                [x for x in order if x != "hpick"] == ["hero", "qadd", "hseg", "pnl", "hfoot"] and "bdx" in foot[0] and "ovw" in foot[1]
+                and p.js("!document.querySelector('.ovw').open"), (order, foot))
         p.js("document.querySelector('.ovw').open=true")
         t.check("Persönliche Woche in der Karte", "diese Woche" in p.js("document.querySelector('.hero .hwk').textContent"))
         mon = T - datetime.timedelta(T.weekday())
