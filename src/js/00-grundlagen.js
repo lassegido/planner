@@ -1,3 +1,6 @@
+/* 1.56: Diagnose im Browser – Ereignisse ohne Inhalte (keine Titel, Namen, Notizen), nur Art, Ansicht, Dauer, Fehlercode */
+const CLOG=[],CSTAT={ansichten:{},speichern:0,konflikte:0,fehler:0,langsam:0};
+function clog(m,d){try{CLOG.push({t:new Date().toISOString().slice(5,19),m:String(m).slice(0,120),...(d||{})});if(CLOG.length>80)CLOG.shift()}catch(_){}}
 const wl=t=>String(t.who||"").split(",").map(x=>x.trim()).filter(Boolean);
 const allWho=()=>[...new Set(["Melanie","Lasse",...tasks.flatMap(wl)])];
 const ST={todo:"Offen",doing:"In Arbeit",done:"Erledigt"},NEXT={todo:"doing",doing:"done",done:"todo"};

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.56.0
+- **Diagnose für Claude** (Einstellungen → Hilfe → „Diagnose für Claude“): ein Bericht zum Kopieren oder Sichern, den man ohne Sorge weitergeben kann.
+  - **Ohne Inhalte:** keine Titel, Notizen, Namen, Orte, Links oder Schlüssel. Personen, Kalender und Tags erscheinen als Kürzel wie „Person#3fa2c1“ (mit zufälligem Salz dieser Installation, nicht umkehrbar).
+  - **Enthalten:** Version, Gerätetyp, Ansicht und Einstellungen, Zahlen zu Aufgaben (offen, erledigt, überfällig, aus Kalender …), je Kalender gefundene, übernommene und übersprungene Termine mit Dauer und Grund, der **Aufbau** der Kalendertermine (z. B. „Beginn: JJJJ-MM-TTThh:mm:ss+01:00, recurrence_id: fehlt“), die letzten Ereignisse und Fehler aus Server und Browser (Text in Anführungszeichen wird entfernt), Speicherkonflikte und langsame Darstellung.
+
 ## 1.55.2
 - **Kalender: es kamen nicht alle Termine an.** Wiederkehrende Termine, die der Kalender ohne eigene Kennung je Wiederholung liefert, landeten alle in einer einzigen Aufgabe. Jetzt wird jede Wiederholung eine eigene Aufgabe.
 - Ein einzelner fehlerhafter Termin bricht den Abgleich nicht mehr ab; die übrigen kommen an.

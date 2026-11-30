@@ -3,7 +3,7 @@ let rev=-1;
 function prefGet(k){try{return localStorage.getItem("haus-"+k)}catch(e){return null}}
 function prefSet(k,v){try{localStorage.setItem("haus-"+k,v)}catch(e){}if(typeof prefSync==="function")prefSync(k,v)}
 let USER=null;
-async function api(path,opt){opt=opt||{};if(opt.method&&opt.method!=="GET")opt={...opt,headers:{...(opt.headers||{}),"X-Planner":"1"}};const r=await fetch(path,opt);if(r.status===409){const e=new Error("409");e.conflict=await r.json().catch(()=>({}));throw e}if(!r.ok)throw new Error(r.status);return r.json()}
+async function api(path,opt){opt=opt||{};if(opt.method&&opt.method!=="GET")opt={...opt,headers:{...(opt.headers||{}),"X-Planner":"1"}};const r=await fetch(path,opt).catch(e=>{CSTAT.fehler++;clog("Server nicht erreichbar",{pfad:path.split("?")[0]});throw e});if(r.status===409){CSTAT.konflikte++;clog("Speicherkonflikt, Code 409",{pfad:path.split("?")[0].replace(/[A-Za-z0-9_-]{12,}/,"‹id›")});const e=new Error("409");e.conflict=await r.json().catch(()=>({}));throw e}if(!r.ok){CSTAT.fehler++;clog("Serverfehler "+r.status,{pfad:path.split("?")[0].replace(/[A-Za-z0-9_-]{12,}/,"‹id›")});throw new Error(r.status)}if(opt.method&&opt.method!=="GET")CSTAT.speichern++;return r.json()}
 async function pull(force){
   try{const j=await api("api/tasks"+(force?"":"?rev="+rev));
     $("note").textContent="";

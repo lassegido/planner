@@ -22,12 +22,24 @@ $("a_empty").onclick=async()=>{const T=RAW.filter(t=>t.del);if(T.length&&await c
 /* Einstellungen */
 let sPage="main";
 const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',CK='<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
+const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={diag:"Diagnose",cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
 const PREV='<div class="prev" aria-label="Vorschau"><div class="pv-side"><i></i><i></i><i></i></div><div class="pv-main"><div class="pv-h">Planner</div><div class="pv-cols"><div><em class="c1"></em><span>Dachrinne reinigen</span></div><div><em class="c2"></em><span>Kinderzimmer streichen</span></div><div><em class="c3"></em><span>Steuer abheften</span></div></div><div class="pv-b"><b>Speichern</b><u>Abbrechen</u></div></div></div>';
 const srow=(a,l,v,x,chev=true)=>`<button class="srow" ${a}>${x||""}<span>${l}</span>${v!=null?`<em>${v}</em>`:""}${chev?CH:""}</button>`;
 const REMT=[];for(let h=5;h<=22;h++){REMT.push(String(h).padStart(2,"0")+":00");if(h<22)REMT.push(String(h).padStart(2,"0")+":30")}
 const ntfName=x=>x.replace(/^mobile_app_/,"").split("_").map(w=>w==="von"?w:w==="iphone"?"iPhone":w==="ipad"?"iPad":w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
 async function haSave(o){try{const r=await api("api/ha-settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});if(r.ha)haInfo=r.ha}catch(e){toast("Speichern fehlgeschlagen")}}
+/* 1.56: Diagnose – Browser-Teil (Gerät, Ansicht, Einstellungen, Ereignisse) + Server-Teil (api/diag, nur im Add-on) */
+let diagTxt="";
+function devKind(){const u=navigator.userAgent.toLowerCase();return(/ipad/.test(u)||(/macintosh/.test(u)&&navigator.maxTouchPoints>1)?"iPad":/iphone/.test(u)?"iPhone":/android/.test(u)?"Android":/mac/.test(u)?"Mac":/windows/.test(u)?"Windows":"anderes")
+  +"/"+(/home ?assistant/.test(u)?"HA-App":/safari/.test(u)&&!/chrome/.test(u)?"Safari":/chrome/.test(u)?"Chrome":"anderer Browser")}
+async function diagBuild(){
+  const P={};["gmode","gzoom","calm","fun","theme","design","font","planw","srt"].forEach(k=>{try{const v=prefGet(k);if(v!=null&&v!=="")P[k]=String(v).slice(0,20)}catch(_){}});
+  let srv=null;try{srv=await api("api/diag")}catch(e){srv={fehler:"Server-Teil nicht verfügbar"+(typeof ADDON!=="undefined"?"":" (Claude-Version)")}}
+  const r={browser:{version:($("ver")&&$("ver").textContent)||"",geraet:devKind(),fenster:innerWidth+"×"+innerHeight,app:matchMedia("(display-mode: standalone)").matches,
+    dunkel:document.documentElement.classList.contains("dark")||matchMedia("(prefers-color-scheme: dark)").matches,ansicht:view,seitenleiste_eingeklappt:document.documentElement.classList.contains("mini"),
+    gruppierung:[grp,grp2],filter:{personen:fwho.size,aktiv:typeof filterCount==="function"?filterCount():null},einstellungen:P,
+    aufgaben_geladen:RAW.length,zaehler:CSTAT,ereignisse:CLOG.slice(-60)},server:srv};
+  return JSON.stringify(r,null,1)}
 /* 1.55: Kalender */
 let calInfo=null;
 async function loadCals(){try{calInfo=await api("api/calendars")}catch(e){calInfo={ok:false,error:"Server nicht erreichbar",cals:[]}}if($("dls").open&&sPage==="cal")drawSettings()}
@@ -63,7 +75,7 @@ function drawSettings(){
        +srow('data-go="ki"',`KI-Assistent`,hi.ai?"Gemini":"Aus")
        +srow("","Sensoren",hi.sensors?"Aktiv":"Aus",null,false)
        +srow(`data-act="hatest"${hi.api&&n?"":" disabled"}`,"Testnachricht senden",null,null,false))}
-    if(matchMedia("(hover:hover)").matches)h+=`<p class="sgt">Hilfe</p>`+grp(srow('data-go="keys"',"Tastaturkürzel"));
+    h+=`<p class="sgt">Hilfe</p>`+grp((matchMedia("(hover:hover)").matches?srow('data-go="keys"',"Tastaturkürzel"):"")+srow('data-go="diag"',"Diagnose für Claude","anonym"));
   }else if(sPage==="rem"){
     const sel=new Set((haInfo&&haInfo.notify)||[]),av=haAvail;
     if(av===null)h=cap("Geräte werden geladen …");
@@ -114,6 +126,11 @@ function drawSettings(){
      +(hi.aiapp?grp(srow('data-act="kidel"',"<span class=\"bad\">Schlüssel entfernen</span>",null,null,false)):"")
      +`<p class="sgt">Modell</p>`+grp([["gemini-flash-lite-latest","Flash-Lite","schnell, größtes Gratis-Kontingent"],["gemini-flash-latest","Flash","gründlicher, kleineres Kontingent"]].map(([k,l,d])=>sopt(`data-set="aimodel:${k}"`,`${l}<small>${d}</small>`,(hi.model||"gemini-flash-lite-latest")===k)).join(""))
      +cap("Die KI arbeitet nur auf Knopfdruck („Mit KI ausfüllen“) und einmal für neue Tag-Symbole. Der Planner begrenzt sie selbst: Flash-Lite höchstens 100, Flash höchstens 15 Anfragen am Tag, 20 pro Stunde, weit unter Googles Gratis-Grenze. Meldet Google trotzdem ein Limit, ruht sie bis morgen. Gesendet wird nur der Aufgabentext."+(hi.aicfg&&hi.aiapp?" Der hier gesicherte Schlüssel hat Vorrang vor dem aus der Add-on-Konfiguration.":""));
+  }else if(sPage==="diag"){
+    /* 1.56: anonymer Bericht zum Weitergeben an Claude */
+    h=cap("Ein Bericht über den Zustand des Planners, damit Claude Fehler schneller findet. <b>Ohne Inhalte:</b> keine Titel, Notizen, Namen, Orte, Links oder Schlüssel. Personen, Kalender und Tags erscheinen als Kürzel wie „Person#3fa2c1“; nur dieser Planner kann sie zuordnen. Enthalten sind Zahlen, Einstellungen, Gerätetyp, Fehlermeldungen und der Aufbau (nicht der Inhalt) von Kalenderterminen.")
+      +grp(srow('data-act="diagcopy"',"Bericht kopieren",null,null,false)+srow('data-act="diagsave"',"Als Datei sichern",null,null,false))
+      +(diagTxt?`<p class="sgt">Vorschau</p><pre class="diagpre">${esc(diagTxt.slice(0,6000))}${diagTxt.length>6000?"\n…":""}</pre>`:cap("Bericht wird erstellt …"))
   }else if(sPage==="cal"){
     /* 1.55: Kalender aus Home Assistant wählen; je Kalender optional eine zuständige Person */
     const c=calInfo;
@@ -153,7 +170,7 @@ $("s_body").onclick=async e=>{
   if(d.calw){const x=(calInfo&&calInfo.cals||[]).find(c=>c.id===d.calw);if(!x)return;
     const v=await sheet("Termine aus „"+x.name+"“ zuständig",[{items:[...allWho().map(w=>({t:w,v:w,cur:w===x.who})),{t:"Niemand (alle sehen sie)",v:"__none",cur:!x.who}]}]);
     if(v){await calSave({[x.id]:{on:true,who:v==="__none"?"":v}})}return}
-  if(d.go){sPage=d.go;if(d.go==="ki")kiMsg=null;if(d.go==="cal")loadCals();if(d.go==="rem"&&haAvail===null)loadAvail();drawSettings();$("dls").scrollTop=0;return}
+  if(d.go){sPage=d.go;if(d.go==="ki")kiMsg=null;if(d.go==="cal")loadCals();if(d.go==="diag"){diagTxt="";diagBuild().then(x=>{diagTxt=x;if(sPage==="diag")drawSettings()})}if(d.go==="rem"&&haAvail===null)loadAvail();drawSettings();$("dls").scrollTop=0;return}
   if(d.set){const i=d.set.indexOf(":"),k=d.set.slice(0,i),v=d.set.slice(i+1);
     if(k==="theme"){prefSet("theme",v);applyTheme()}else if(k==="des"){prefSet("design",v);prefSet("acc","");applyTheme()}
     else if(k==="ntf"){const cur=new Set((haInfo&&haInfo.notify)||[]);cur.has(v)?cur.delete(v):cur.add(v);await haSave({notify:[...cur]})}
@@ -185,6 +202,8 @@ $("s_body").onclick=async e=>{
     drawSettings()}
   else if(d.act==="kidel"){if(!await confirmSheet("Gemini-Schlüssel entfernen?","Entfernen"))return;await haSave({ai_key:""});kiMsg=["Schlüssel entfernt.",0];drawSettings()}
   else if(d.act==="kitest"){kiMsg=["Teste …",0];drawSettings();const err=await kiCheck();kiMsg=err?["Prüfung fehlgeschlagen: "+err,1]:["Die KI antwortet, alles ist bereit.",0];drawSettings()}
+  else if(d.act==="diagcopy"){const x=diagTxt||await diagBuild();try{await navigator.clipboard.writeText(x);toast("Bericht kopiert – einfach bei Claude einfügen")}catch(e){const ta=document.createElement("textarea");ta.value=x;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Bericht kopiert")}catch(_){toast("Kopieren nicht möglich – „Als Datei sichern“ nehmen")}ta.remove()}}
+  else if(d.act==="diagsave"){const x=diagTxt||await diagBuild();await dl("planner-diagnose-"+iso(new Date())+".json",new Blob([x],{type:"application/json"}))}
   else if(d.act==="calsync"){b.disabled=true;await calSave({});toast("Kalender abgeglichen")}
   else if(d.act==="hatest"){try{const r=await api("api/ha-test",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});$("dls").close();toast(r.ok?"Testnachricht gesendet":"Fehlgeschlagen: "+r.error)}catch(e){toast("Server nicht erreichbar")}}
 };

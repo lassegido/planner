@@ -119,3 +119,6 @@ Nicht abgedeckt (nur auf echten Geräten prüfbar, siehe `PRUEFLISTE.md`): Safar
 
 ## Gespeicherte Ansichtseinstellungen (ab 1.54)
 Im Browser (`localStorage`, Präfix `haus-`): `grp` und `grp2` (Gruppierung, zwei Ebenen; Schlüssel der Untergruppe `k1␟k2`, `GSEP` in `80-tags.js`), `gmode` (Tage/Wochen/Monate/Jahre), `gzoom` (Zoom 0,5–2,5), `mini` (Seitenleiste eingeklappt). Wer `groups()` ändert, prüft auch `groups2()`, `regroupFields()` (zieht über beide Ebenen) und `rowDrop()`.
+
+## Diagnose (ab 1.56)
+Server: `diag(level, bereich, text, **zahlen)` schreibt in den Ringpuffer `DIAG` (300 Einträge, nur im Speicher). `scrub()` entfernt Anführungen, Links, Mailadressen, Schlüssel; `anon()` macht aus Namen Kürzel (Salz in `/data/diag_salt`); `shape()` beschreibt den Aufbau eines Werts ohne Inhalt. `api/diag` liefert den Bericht. Browser: `clog()`/`CSTAT` in `00-grundlagen.js`, Bericht in `diagBuild()` (`50-einstellungen.js`). **Regel:** In `diag()`/`clog()` nie Titel, Notizen, Namen oder Orte übergeben; `tools/test_kalender.py` prüft, dass keiner davon im Bericht landet.

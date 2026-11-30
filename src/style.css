@@ -1265,3 +1265,5 @@ tr.grp2 td{padding-left:1.8rem;font-size:.8rem;background:color-mix(in srgb,var(
 .pasg .pwho .av{width:2.2rem;height:2.2rem;font-size:.8rem;border:0;cursor:pointer;position:relative}
 .pasg .pwho .av::after{content:"";position:absolute;inset:-.3rem}
 .ssteps{margin:.2rem 1rem 1rem;padding-left:1.2rem;color:var(--mut);font-size:.84rem;line-height:1.45}.ssteps li{margin:.35rem 0}.ssteps b{color:var(--tx);font-weight:600}
+/* 1.56: Diagnose-Vorschau */
+.diagpre{margin:0 1rem 1rem;padding:.8rem;border-radius:.8rem;background:var(--grp);font:.72rem/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-all;max-height:22rem;overflow:auto;color:var(--mut)}

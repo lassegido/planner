@@ -155,4 +155,17 @@ check("Mitternacht-Ende gehört zum Vortag", srv.cal_task_fields({"summary": "Pa
                                                                   "end": {"dateTime": "2027-01-01T00:00:00+01:00"}}, "F")["end"] == "2026-12-31")
 check("Über Nacht (mehrtägig mit Uhrzeit): ohne Uhrzeit im Titel", srv.cal_task_fields({"summary": "Dienstreise", "start": {"dateTime": "2026-12-01T08:00:00+01:00"},
                                                                                      "end": {"dateTime": "2026-12-03T18:00:00+01:00"}}, "F")["title"] == "Dienstreise")
+# 1.56: Diagnosebericht – anonym, aber aussagekräftig
+srv.diag("error", "browser", 'Cannot read „Kinderarzt U4“ of undefined https://x.y/z token=abc123 lasse@example.org', wo="app.js:12:3")
+H = next(c for c in vars(srv).values() if isinstance(c, type) and hasattr(c, "diag_report"))
+rep = json.dumps(H.diag_report(None), ensure_ascii=False)
+geheim = ["Kinderarzt", "Praxis", "Oma", "Workshop", "Melanie", "Lasse", "Familie", "Arbeit", "calendar.", "abc123", "example.org", "https://", "Impfpass", "Yoga"]
+check("Diagnose: keine Titel, Orte, Namen, Kalendernamen, Links, Schlüssel", not [g for g in geheim if g in rep], [g for g in geheim if g in rep])
+r = json.loads(rep)
+check("Diagnose: Zahlen zu Aufgaben und Kalendern", r["aufgaben"]["aus_kalender"] > 5 and r["kalender"] and r["kalender"][0]["kalender"].startswith("Kalender#"), r["kalender"][:1])
+form = json.dumps(r["kalender"], ensure_ascii=False)
+check("Diagnose: Aufbau der Termine (Format, Zeitzone) ohne Inhalt", "JJJJ-MM-TTThh:mm:ss+01:00" in form and "text(" in form, form[:300])
+check("Diagnose: Personen als Kürzel, gleich innerhalb des Berichts", all(x.startswith("Person#") for x in r["personen"]) and len(r["personen"]) == 2)
+check("Diagnose: Ereignisse des Abgleichs mit Dauer", any(e["a"] == "kalender" and e["m"] == "Abgleich" and "gefunden" in e for e in r["ereignisse"]))
+check("Diagnose: Browser-Fehler entschärft", any("‹text›" in e["m"] and "‹link›" in e["m"] and "‹mail›" in e["m"] for e in r["ereignisse"]), r["ereignisse"][-1])
 sys.exit(0 if ok else 1)

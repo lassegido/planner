@@ -85,3 +85,28 @@ def test_einstellungen_kalender(t, browser):
         t.check("Zuständige Person je Kalender", posted[-1] == {"cal": {"calendar.familie": {"on": True, "who": "Melanie"}}}, posted[-1])
         t.check("keine Skriptfehler", not p.errors, p.errors)
         p.close()
+
+
+def test_diagnose_bericht(t, browser):
+    """1.56: Diagnose für Claude – Bericht ohne Inhalte, kopierbar."""
+    with Server() as s:
+        seed(s)
+        p = Page(browser, s.url, PHONE)
+        p.pg.click("[data-v=board]")
+        p.pg.wait_for_timeout(300)
+        p.js("openSettings()")
+        p.pg.wait_for_timeout(300)
+        p.pg.click("[data-go=diag]")
+        p.pg.wait_for_function("document.querySelector('.diagpre')", timeout=5000)
+        txt = p.js("diagTxt")
+        r = __import__("json").loads(txt)
+        t.check("Bericht: Browser- und Server-Teil", "/" in r["browser"]["geraet"] and r["server"]["aufgaben"]["gesamt"] == 5, (r["browser"]["geraet"], r["server"].get("aufgaben")))
+        t.check("Bericht: Ansichtswechsel gezählt", r["browser"]["zaehler"]["ansichten"].get("board", 0) >= 1, r["browser"]["zaehler"])
+        bad = [w for w in ["Kinderarzt", "Oma", "Babyalbum", "Melanie", "Familie", "Elternabend"] if w in txt]
+        t.check("Bericht ohne Titel, Namen, Kalendernamen", not bad, bad)
+        p.pg.context.grant_permissions(["clipboard-read", "clipboard-write"])
+        p.pg.click("[data-act=diagcopy]")
+        p.pg.wait_for_timeout(300)
+        t.check("Kopieren mit Bestätigung", "kopiert" in (p.pg.text_content("#toast") or ""))
+        t.check("keine Skriptfehler", not p.errors, p.errors)
+        p.close()

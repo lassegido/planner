@@ -20,3 +20,6 @@ init();
 {const set=on=>{document.documentElement.classList.toggle("mini",on);const b=$("sidetog");if(b){b.setAttribute("aria-label",on?"Seitenleiste ausklappen":"Seitenleiste einklappen");b.setAttribute("aria-pressed",on)}};
  let on=false;try{on=localStorage.getItem("haus-mini")==="1"}catch(_){}set(on);
  $("sidetog").onclick=()=>{on=!document.documentElement.classList.contains("mini");set(on);try{localStorage.setItem("haus-mini",on?"1":"0")}catch(_){}render()}}
+/* 1.56: Ansichtswechsel zählen, langsame Darstellung (> 200 ms) für die Diagnose merken */
+{const r0=render;let lastV=null;render=function(){const a=performance.now();r0.apply(this,arguments);const ms=Math.round(performance.now()-a);
+  if(view!==lastV){lastV=view;CSTAT.ansichten[view]=(CSTAT.ansichten[view]||0)+1}if(ms>200){CSTAT.langsam++;clog("Darstellung langsam",{ansicht:view,ms,aufgaben:RAW.length})}}}

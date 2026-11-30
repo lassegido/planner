@@ -1,4 +1,4 @@
-import base64, datetime, hashlib, ipaddress, json, math, os, re, secrets, shutil, socket, struct, threading, time, traceback, urllib.error, urllib.request
+import base64, collections, datetime, hashlib, ipaddress, json, math, os, re, secrets, shutil, socket, struct, threading, time, traceback, urllib.error, urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote, quote
 
@@ -35,6 +35,14 @@ SUPBASE = os.environ.get("SUPERVISOR_BASE", "http://supervisor")
 WS_URL = os.environ.get("HA_WS_URL", "ws://supervisor/core/websocket")
 TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
 ha = {"tz": None, "last": ""}
+
+
+def ua_kind(ua):
+    """Nur Gerätetyp und Browserfamilie, nie die ganze Kennung."""
+    u = (ua or "").lower()
+    dev = "iPad" if "ipad" in u or ("macintosh" in u and "mobile" in u) else "iPhone" if "iphone" in u else "Android" if "android" in u else "Mac" if "mac" in u else "Windows" if "windows" in u else "anderes"
+    app = "HA-App" if "home assistant" in u or "homeassistant" in u else "Safari" if "safari" in u and "chrome" not in u else "Chrome" if "chrome" in u else "anderer Browser"
+    return dev + "/" + app
 
 
 def version():
@@ -270,6 +278,83 @@ def log_once(key, msg):
     if key not in LOGGED:
         LOGGED.add(key)
         print(msg, flush=True)
+        diag("warn", "server", msg)
+
+
+# ---- 1.56: Diagnose, anonym. Ein Ringpuffer der letzten Ereignisse und ein Bericht (api/diag), den man ohne Sorge weitergeben kann:
+# keine Titel, Notizen, Namen, Orte, Links oder Schlüssel. Wiederkehrende Werte (Kalender, Personen, Tags) werden zu Kürzeln wie
+# „Kalender#3fa2c1“, gebildet mit einem zufälligen Salz dieser Installation – gleich innerhalb eines Berichts, nicht umkehrbar.
+DIAG = collections.deque(maxlen=300)
+
+
+def diag_salt():
+    p = os.path.join(D, "diag_salt")
+    try:
+        with open(p, encoding="utf-8") as f:
+            v = f.read().strip()
+            if len(v) >= 16:
+                return v
+    except OSError:
+        pass
+    v = secrets.token_hex(16)
+    try:
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(v)
+    except OSError:
+        pass
+    return v
+
+
+def anon(value, kind="x"):
+    v = str(value or "")
+    if not v:
+        return ""
+    if not hasattr(anon, "salt"):
+        anon.salt = diag_salt()
+    return "%s#%s" % (kind, hashlib.sha256((anon.salt + v).encode()).hexdigest()[:6])
+
+
+_SCRUB = [(re.compile(r"(?i)\b(bearer|token|key|apikey|api_key|password|secret)[=: ]+\S+"), r"\1=‹geheim›"),
+          (re.compile(r"https?://\S+"), "‹link›"), (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "‹mail›"),
+          (re.compile(r"„[^“]{0,300}“|\"[^\"]{0,300}\"|'[^']{0,300}'|«[^»]{0,300}»"), "‹text›"),
+          (re.compile(r"\b(AIza|AQ\.)[\w-]{10,}"), "‹schlüssel›")]
+
+
+def scrub(text):
+    """Freitext für die Diagnose entschärfen: Anführungen, Links, Mailadressen und Schlüssel raus."""
+    t = re.sub(r"[\x00-\x1f\x7f]+", " ", str(text or ""))
+    for rx, rpl in _SCRUB:
+        t = rx.sub(rpl, t)
+    return t[:300]
+
+
+def diag(level, area, msg, **data):
+    """Ereignis merken. data nur mit unbedenklichen Werten (Zahlen, Wahrheitswerte, Kürzel aus anon())."""
+    e = {"t": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "l": level, "a": area, "m": scrub(msg)}
+    for k, v in data.items():
+        e[k] = v if isinstance(v, (int, float, bool)) or v is None else scrub(v)
+    DIAG.append(e)
+
+
+def shape(v, depth=0):
+    """Aufbau eines Werts ohne Inhalt: Text → „text(12)“, Datum/Zeit → Format mit echter Zeitzone, Zahl → „zahl“."""
+    if depth > 3:
+        return "…"
+    if isinstance(v, dict):
+        return {str(k)[:30]: shape(x, depth + 1) for k, x in list(v.items())[:20]}
+    if isinstance(v, list):
+        return [shape(x, depth + 1) for x in v[:2]] + (["+%d" % (len(v) - 2)] if len(v) > 2 else [])
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, (int, float)):
+        return "zahl"
+    t = str(v)
+    m = re.fullmatch(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?", t)
+    if m:
+        return "JJJJ-MM-TT" + ("Thh:mm" + (":ss" if m.group(2) else "") if m.group(1) else "") + (m.group(4) or "")
+    if re.fullmatch(r"\d{8}(T\d{6}Z?)?", t):
+        return "JJJJMMTT" + ("Thhmmss" if "T" in t else "") + ("Z" if t.endswith("Z") else "")
+    return "text(%d)" % len(t)
 
 
 def read_json(path, what):
@@ -1041,6 +1126,7 @@ CAL_EVERY = 15
 CAL_TAG = "Kalender"
 CAL_GONE = "Termin im Kalender gelöscht oder Kalender abgewählt"
 CAL_STATE = {"last": "", "err": {}, "stat": {}}
+CAL_SHAPE, CAL_MS = {}, {}
 CAL_LOCK = threading.Lock()
 
 
@@ -1140,10 +1226,14 @@ def cal_sync(now=None):
             if not c["on"] or ent not in names:
                 continue
             q = "start=%s&end=%s" % (quote(a.isoformat()), quote((a + datetime.timedelta(days=CAL_DAYS + 1)).isoformat()))
+            t0 = time.time()
             try:
                 got[ent] = ha_call("GET", "/calendars/%s?%s" % (ent, q)) or []
+                CAL_SHAPE[ent] = [shape(x) for x in got[ent][:3]] if isinstance(got[ent], list) else shape(got[ent])
             except Exception as e:
                 err[ent] = str(e)[:200]
+                diag("error", "kalender", "Abruf fehlgeschlagen: %s" % e, cal=anon(ent, "Kalender"))
+            CAL_MS[ent] = int((time.time() - t0) * 1000)
         changed = 0
         utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M")
         log = lambda t, x: ((t.get("log") or []) + [{"t": utc, "a": "Kalender", "k": "h", "x": x}])[-120:]
@@ -1158,7 +1248,7 @@ def cal_sync(now=None):
                     try:
                         f = cal_task_fields(ev, name) if isinstance(ev, dict) else None
                         if not f:
-                            raise ValueError("ohne gültiges Datum: %r" % (ev.get("start") if isinstance(ev, dict) else ev,))
+                            raise ValueError("ohne gültiges Datum: %s" % json.dumps(shape(ev.get("start") if isinstance(ev, dict) else ev)))
                         f["cal"]["src"] = ent
                         i = cal_id(ent, ev, seen)
                         seen.add(i)
@@ -1169,7 +1259,7 @@ def cal_sync(now=None):
                             n = clean({"id": i, **f, "tags": tags, "who": conf[ent]["who"], "status": "todo",
                                        "notes": cal_notes("", "", f["cal"]["loc"])})
                             if not n:
-                                raise ValueError("ungültig: %s %s–%s" % (f["title"][:40], f["start"], f["end"]))
+                                raise ValueError("ungültig: Beginn %s, Ende %s" % (f["start"], f["end"]))
                             n["log"] = log(n, "Aus Kalender „%s“ übernommen" % name)
                             T[i] = n
                             changed += 1
@@ -1194,7 +1284,9 @@ def cal_sync(now=None):
                             changed += 1
                     except Exception as e:
                         st_["skip"] += 1
-                        st_["why"] = st_["why"] or str(e)[:160]
+                        st_["why"] = st_["why"] or scrub("%s: %s" % (type(e).__name__, e))[:160]
+                        if st_["skip"] == 1:
+                            diag("error", "kalender", "Termin übersprungen: %s" % st_["why"], cal=anon(ent, "Kalender"), form=json.dumps(shape(ev))[:300])
             for i, t in list(T.items()):
                 c = t.get("cal")
                 if not c or t.get("del") or t.get("status") == "done":
@@ -1216,6 +1308,8 @@ def cal_sync(now=None):
         CAL_STATE["err"] = err
         CAL_STATE["stat"] = stat
         for ent, x in stat.items():
+            diag("info", "kalender", "Abgleich", cal=anon(ent, "Kalender"), gefunden=x["found"], aufgaben=x["tasks"], uebersprungen=x["skip"],
+                 geaendert=changed, ms=CAL_MS.get(ent, 0))
             if x["skip"] or changed:
                 print("Kalender %s: %d Termine gefunden, %d als Aufgaben, %d übersprungen%s, %d Aufgaben geändert" % (
                     ent, x["found"], x["tasks"], x["skip"], (" (" + x["why"] + ")") if x["why"] else "", changed), flush=True)
@@ -1496,6 +1590,8 @@ class H(BaseHTTPRequestHandler):
             self.fail("GET", urlparse(self.path).path)
 
     def get(self, u):
+        if u.path.endswith("/api/diag"):
+            return self.out(200, self.diag_report())
         if u.path.endswith("/api/calendars"):
             # 1.55: Kalender aus Home Assistant mit Auswahl
             try:
@@ -1635,6 +1731,9 @@ class H(BaseHTTPRequestHandler):
     def fail(self, method, path):
         """Unerwarteter Fehler: mit Kontext ins Add-on-Protokoll, Browser bekommt 500 statt abgebrochener Verbindung."""
         print("Fehler bei %s %s:\n%s" % (method, path, traceback.format_exc(limit=6)), flush=True)
+        tb = traceback.extract_tb(__import__("sys").exc_info()[2])
+        diag("error", "server", "%s %s: %s" % (method, urlparse(path).path[-40:], __import__("sys").exc_info()[0].__name__),
+             stelle=" < ".join("%s:%d" % (f.name, f.lineno) for f in tb[-3:]))
         try:
             self.out(500, {"error": "Interner Fehler, Details im Add-on-Protokoll"})
         except Exception:
@@ -1803,6 +1902,36 @@ class H(BaseHTTPRequestHandler):
             save()
             return self.out(200, {"rev": state["rev"], "count": len(items), "v": items[0]["v"]})
 
+    def diag_report(self):
+        """1.56: anonymer Diagnosebericht."""
+        with LOCK:
+            T = list(state["tasks"].values())
+            tags = state["tags"]
+        live = [t for t in T if not t.get("del")]
+        cnt = lambda f: sum(1 for t in live if f(t))
+        people = sorted({w.strip() for t in live for w in str(t.get("who") or "").split(",") if w.strip()})
+        conf = cal_conf()
+        cals = []
+        for ent, c in conf.items():
+            st_ = CAL_STATE["stat"].get(ent) or {}
+            cals.append({"kalender": anon(ent, "Kalender"), "an": c["on"], "person_fest": bool(c["who"]), **{k: st_.get(k) for k in ("found", "tasks", "skip")},
+                         "grund": st_.get("why", ""), "fehler": scrub(CAL_STATE["err"].get(ent, "")), "ms": CAL_MS.get(ent),
+                         "aufgaben_offen": cnt(lambda t: (t.get("cal") or {}).get("src") == ent and t.get("status") != "done"),
+                         "aufgaben_papierkorb": sum(1 for t in T if t.get("del") and (t.get("cal") or {}).get("src") == ent),
+                         "form_der_termine": CAL_SHAPE.get(ent)})
+        today = datetime.date.today().isoformat()
+        return {"bericht": "Planner-Diagnose (anonym: ohne Titel, Notizen, Namen, Orte)", "version": version(),
+                "erstellt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "zeitzone": str(ha["tz"] or "?"),
+                "home_assistant": {"verbunden": bool(TOKEN), **{k: bool(v) for k, v in ha_info().items() if isinstance(v, (bool, int)) and k != "cal"}},
+                "aufgaben": {"gesamt": len(live), "offen": cnt(lambda t: t.get("status") == "todo"), "in_arbeit": cnt(lambda t: t.get("status") == "doing"),
+                             "erledigt": cnt(lambda t: t.get("status") == "done" and not t.get("fail")), "nicht_geschafft": cnt(lambda t: t.get("fail")),
+                             "ueberfaellig": cnt(lambda t: t.get("status") != "done" and t.get("end", "9") < today), "papierkorb": len(T) - len(live),
+                             "archiv": cnt(lambda t: t.get("arch")), "sammelkorb": cnt(lambda t: t.get("inbox")), "aus_kalender": cnt(lambda t: t.get("cal")),
+                             "wiederkehrend": cnt(lambda t: t.get("rec")), "mit_vorgaengern": cnt(lambda t: t.get("deps")), "ohne_zustaendigen": cnt(lambda t: not t.get("who")),
+                             "mit_checkliste": cnt(lambda t: t.get("checklist")), "mit_dateien": cnt(lambda t: t.get("files"))},
+                "personen": [anon(p, "Person") for p in people], "tags": len(tags), "projekte": len({t.get("proj") for t in live if t.get("proj")}),
+                "kalender": cals, "ereignisse": list(DIAG)[-150:]}
+
     def post_calendars(self, data):
         """1.55: Auswahl speichern ({"cal": {"calendar.x": {"on": bool, "who": "Name"}}}) und sofort abgleichen. {"sync": true} gleicht nur ab."""
         d = data if isinstance(data, dict) else {}
@@ -1859,6 +1988,7 @@ class H(BaseHTTPRequestHandler):
         usr = self.ha_user()
         print("Browser-Fehler: %s | %s | Ansicht %s | Version %s | %s%s" % (one("msg", 400), one("where", 160), one("view", 20), one("ver", 20),
               one("ua", 120), " | " + usr["name"] if usr else ""), flush=True)
+        diag("error", "browser", one("msg", 300), wo=one("where", 160), ansicht=one("view", 20), version=one("ver", 20), geraet=ua_kind(one("ua", 200)))
         return self.out(200, {"ok": True})
 
     def do_DELETE(self):
