@@ -1,5 +1,5 @@
 /* Archiv, Papierkorb */
-async function trash(id){const t=byId(id);if(!t)return;await saveTask({...t,del:true,delAt:iso(new Date()),arch:false});
+async function trash(id){const t=byId(id);if(!t)return;const u={...t,del:true,delAt:iso(new Date()),arch:false};u.log=diffLog(t,u);await saveTask(u);
   toast("„"+t.title+"“ liegt im Papierkorb",()=>saveTask({...byId(id),del:false,delAt:""}))}
 function drawArch(){
   const A=RAW.filter(t=>t.arch&&!t.del),T=RAW.filter(t=>t.del);
@@ -14,7 +14,7 @@ $("a_close").onclick=()=>$("dla").close();
 $("a_list").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.un){await saveTask({...byId(d.un),arch:false})}
-  else if(d.re){await saveTask({...byId(d.re),del:false,delAt:""})}
+  else if(d.re){const o=byId(d.re),u={...o,del:false,delAt:""};u.log=diffLog(o,u);await saveTask(u)}
   else if(d.rm){const t=byId(d.rm);if(t&&await confirmSheet("„"+t.title+"“ endgültig löschen?","Endgültig löschen"))await delTask(d.rm)}
   drawArch()};
 $("a_empty").onclick=async()=>{const T=RAW.filter(t=>t.del);if(T.length&&await confirmSheet(T.length+" Aufgaben endgültig löschen?","Papierkorb leeren")){for(const t of T)await delTask(t.id);drawArch()}};
@@ -120,7 +120,7 @@ function drawSettings(){
     if(c===null)h=cap("Kalender werden geladen …");
     else if(!c.ok)h=cap("Home Assistant ist gerade nicht erreichbar: "+esc(c.error||""));
     else{const on=c.cals.filter(x=>x.on);
-      h=`<p class="sgt">Als Aufgaben übernehmen</p>`+(c.cals.length?grp(c.cals.map(x=>sopt(`data-set="cal:${esc(x.id)}"`,esc(x.name)+(x.err?`<small class="bad">Abruf fehlgeschlagen</small>`:""),x.on)).join("")):cap("In Home Assistant ist noch kein Kalender eingerichtet. So geht es unten."))
+      h=`<p class="sgt">Als Aufgaben übernehmen</p>`+(c.cals.length?grp(c.cals.map(x=>sopt(`data-set="cal:${esc(x.id)}"`,esc(x.name)+(x.err?`<small class="bad">Abruf fehlgeschlagen</small>`:x.on&&x.stat?`<small${x.stat.skip?' class="bad"':""}>${x.stat.found} ${x.stat.found===1?"Termin":"Termine"} in ${c.days/7} Wochen${x.stat.skip?`, ${x.stat.skip} übersprungen`:""}</small>`:""),x.on)).join("")):cap("In Home Assistant ist noch kein Kalender eingerichtet. So geht es unten."))
        +cap(`Termine der nächsten ${c.days/7} Wochen werden zu Aufgaben mit Kalenderzeichen und den Tags „Kalender“ und dem Kalendernamen. Ändert sich ein Termin, zieht die Aufgabe mit; wird er gelöscht, landet sie im Papierkorb. Zuständigkeit, Notizen und Checkliste bleiben.`)
        +(on.length?`<p class="sgt">Zuständig</p>`+grp(on.map(x=>srow(`data-calw="${esc(x.id)}"`,esc(x.name),x.who?esc(x.who):"Niemand")).join(""))
          +cap("Bei „Niemand“ steht der Termin bei allen, bis ihn jemand übernimmt (Kalender → Planen → Termine zuweisen). Ohne Zuständigen gilt er nach dem Ende als erledigt."):"")

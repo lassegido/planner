@@ -7,6 +7,8 @@ function diffLog(o,n){
   const L=(o.log||[]).slice(),me=prefGet("me")||"",now=new Date().toISOString().slice(0,16),add=x=>L.push({t:now,a:me,k:"h",x});
   if(o.status!==n.status||isFail(o)!==isFail(n))add("Status: "+stName(o)+" → "+stName(n));
   if(o.start!==n.start||o.end!==n.end)add("Zeitraum: "+dr(o)+" → "+dr(n));
+  /* 1.55.2: Papierkorb im Verlauf – so unterscheidet der Kalender-Abgleich „selbst gelöscht“ von „vom Abgleich entfernt“ */
+  if(!!o.del!==!!n.del)add(n.del?"In den Papierkorb gelegt":"Aus dem Papierkorb geholt");
   if(!!o.inbox!==!!n.inbox)add(n.inbox?"In den Sammelkorb gelegt":"Aus dem Sammelkorb eingeplant");
   if((o.who||"")!==(n.who||""))add("Verantwortlich: "+(n.who||"niemand"));
   if((o.proj||"")!==(n.proj||""))add("Projekt: "+(n.proj||"keins"));

@@ -5,7 +5,7 @@ from common import IPAD, PHONE, Page, Server, task
 T = datetime.date.today()
 D = lambda n: str(T + datetime.timedelta(n))
 CALS = {"ok": True, "days": 28, "last": "2026-11-30T08:40", "cals": [
-    {"id": "calendar.familie", "name": "Familie", "on": True, "who": "", "err": ""},
+    {"id": "calendar.familie", "name": "Familie", "on": True, "who": "", "err": "", "stat": {"found": 23, "tasks": 22, "skip": 1, "why": "x"}},
     {"id": "calendar.feiertage", "name": "Feiertage", "on": False, "who": "", "err": ""}]}
 
 
@@ -73,7 +73,7 @@ def test_einstellungen_kalender(t, browser):
         p.pg.click("[data-go=cal]")
         p.pg.wait_for_timeout(400)
         rows = p.js("[...document.querySelectorAll('[data-set^=\"cal:\"]')].map(b=>b.textContent+(b.classList.contains('on')?'✓':''))")
-        t.check("Kalender aus Home Assistant mit Auswahl", rows == ["Familie✓", "Feiertage"], rows)
+        t.check("Kalender aus Home Assistant mit Auswahl und Zählung", rows == ["Familie23 Termine in 4 Wochen, 1 übersprungen✓", "Feiertage"], rows)
         t.check("Anleitung für Outlook und Remote Calendar", "Remote Calendar" in p.js("document.getElementById('s_body').textContent"))
         p.pg.click("[data-set='cal:calendar.feiertage']")
         p.pg.wait_for_timeout(400)

@@ -105,7 +105,8 @@ check("Abruf fehlgeschlagen: Aufgaben dieses Kalenders bleiben", not srv.state["
 FAIL["on"] = False
 srv.state["tasks"][gid] = dict(srv.state["tasks"][gid], **{"del": False})  # (Kontrolle: Wiederherstellen ist möglich)
 EV["calendar.familie"].append({"uid": "u3", "summary": "Geburtstag Tom", "start": {"date": "2026-12-03"}, "end": {"date": "2026-12-04"}})
-srv.state["tasks"][gid] = dict(srv.state["tasks"][gid], **{"del": True})
+g_ = srv.state["tasks"][gid]
+srv.state["tasks"][gid] = dict(g_, **{"del": True, "log": g_["log"] + [{"t": "2026-11-30T08:00", "a": "Lasse", "k": "h", "x": "In den Papierkorb gelegt"}]})
 srv.cal_sync(NOW)
 check("Vom Nutzer gelöscht: kommt nicht zurück", srv.state["tasks"][gid].get("del") is True)
 
@@ -123,6 +124,27 @@ check("Abgeschlossen: Kalender ändert nichts mehr", srv.state["tasks"][eid]["st
 conf({"calendar.familie": {"on": True, "who": ""}, "calendar.arbeit": {"on": False, "who": "Lasse"}})
 srv.cal_sync(datetime.datetime(2026, 11, 30, 10, 0, tzinfo=TZ))
 check("Kalender abgewählt: seine künftigen offenen Termine liegen im Papierkorb", srv.state["tasks"][w["id"]].get("del") is True)
+
+# 1.55.2: kurz ab- und wieder angewählt → Termine kommen zurück; ein kaputter Termin bricht den Abgleich nicht ab
+conf({"calendar.familie": {"on": True, "who": ""}, "calendar.arbeit": {"on": True, "who": "Lasse"}})
+EV["calendar.arbeit"] = [{"uid": "kaputt", "summary": "Ohne Datum", "start": {}, "end": {}}] + EV["calendar.arbeit"] + [
+    {"uid": "a2", "summary": "Freitagstermin", "start": {"dateTime": "2026-12-04T10:00:00+01:00"}, "end": {"dateTime": "2026-12-04T11:00:00+01:00"}}]
+srv.cal_sync(datetime.datetime(2026, 11, 30, 10, 0, tzinfo=TZ))
+w2 = srv.state["tasks"][w["id"]]
+check("Kalender wieder angewählt: vom Abgleich entfernte Termine kommen zurück", not w2.get("del") and w2["log"][-1]["x"] == "Termin wieder im Kalender", w2.get("log", [])[-1:])
+check("Kaputter Termin wird übersprungen, alle anderen kommen an", any(t["title"] == "10:00 Freitagstermin" for t in srv.state["tasks"].values()))
+# Serie ohne recurrence_id (gleiche UID mehrfach): trotzdem jede Wiederholung eine Aufgabe
+EV["calendar.arbeit"] += [{"uid": "serie", "summary": "Yoga", "rrule": "FREQ=WEEKLY", "start": {"dateTime": "2026-12-%02dT19:00:00+01:00" % d},
+                           "end": {"dateTime": "2026-12-%02dT20:00:00+01:00" % d}} for d in (2, 9, 16)]
+EV["calendar.arbeit"] += [{"uid": "dopp", "summary": "Gleiche UID", "start": {"date": "2026-12-%02d" % d}, "end": {"date": "2026-12-%02d" % (d + 1)}} for d in (3, 10)]
+srv.cal_sync(datetime.datetime(2026, 11, 30, 10, 0, tzinfo=TZ))
+yoga = sorted(t["start"] for t in srv.state["tasks"].values() if t["title"] == "19:00 Yoga" and not t.get("del"))
+check("Serie ohne recurrence_id: jede Wiederholung eine Aufgabe", yoga == ["2026-12-02", "2026-12-09", "2026-12-16"], yoga)
+check("Gleiche UID zweimal im Abruf: beide da", len([t for t in srv.state["tasks"].values() if t["title"] == "Gleiche UID" and not t.get("del")]) == 2)
+EV["calendar.arbeit"] = EV["calendar.arbeit"][:3]
+srv.cal_sync(datetime.datetime(2026, 11, 30, 10, 0, tzinfo=TZ))
+st = srv.CAL_STATE["stat"]["calendar.arbeit"]
+check("Zählung je Kalender: gefunden, übernommen, übersprungen mit Grund", st["found"] == 3 and st["tasks"] == 2 and st["skip"] == 1 and "Datum" in st["why"], st)
 
 # clean() lässt die Herkunft durch, verwirft Unsinn
 c = srv.clean({"id": "x1", "title": "X", "start": "2026-12-01", "end": "2026-12-01", "cal": {"src": "calendar.familie", "end": "2026-12-01T10:00", "time": "09:00"}})

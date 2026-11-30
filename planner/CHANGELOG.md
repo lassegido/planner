@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.55.2
+- **Kalender: es kamen nicht alle Termine an.** Wiederkehrende Termine, die der Kalender ohne eigene Kennung je Wiederholung liefert, landeten alle in einer einzigen Aufgabe. Jetzt wird jede Wiederholung eine eigene Aufgabe.
+- Ein einzelner fehlerhafter Termin bricht den Abgleich nicht mehr ab; die übrigen kommen an.
+- Wird ein Kalender kurz ab- und wieder angewählt, kommen seine Termine aus dem Papierkorb zurück. Selbst gelöschte bleiben weg (Papierkorb steht jetzt im Verlauf).
+- Einstellungen → Kalender zeigt je Kalender „23 Termine in 4 Wochen“ (und ggf. „1 übersprungen“); das Add-on-Protokoll nennt den Grund.
+
 ## 1.55.1
 - Kalender-Anleitung nennt die Integration so, wie Home Assistant sie auf Deutsch zeigt: „Externer Kalender“ (englisch „Remote Calendar“).
 

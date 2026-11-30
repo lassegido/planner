@@ -1039,7 +1039,8 @@ def ha_loop():
 CAL_DAYS = 28
 CAL_EVERY = 15
 CAL_TAG = "Kalender"
-CAL_STATE = {"last": "", "err": {}}
+CAL_GONE = "Termin im Kalender gelöscht oder Kalender abgewählt"
+CAL_STATE = {"last": "", "err": {}, "stat": {}}
 CAL_LOCK = threading.Lock()
 
 
@@ -1088,9 +1089,13 @@ def cal_task_fields(ev, name):
                     "time": "" if multi else st}}
 
 
-def cal_id(entity, ev):
-    key = "%s|%s|%s" % (entity, ev.get("uid") or ev.get("summary"), ev.get("recurrence_id") or ("" if ev.get("uid") else json.dumps(ev.get("start"))))
-    return "cal-" + hashlib.sha1(key.encode()).hexdigest()[:20]
+def cal_id(entity, ev, taken=()):
+    """Feste Id je Termin. Wiederholungen unterscheidet recurrence_id; fehlt sie (manche Kalender liefern sie nicht, 1.55.2),
+    oder kommt dieselbe UID im selben Abruf mehrfach vor, zählt zusätzlich der Beginn."""
+    occ = ev.get("recurrence_id") or ("" if ev.get("uid") and not ev.get("rrule") else json.dumps(ev.get("start"), sort_keys=True))
+    mk = lambda o: "cal-" + hashlib.sha1(("%s|%s|%s" % (entity, ev.get("uid") or ev.get("summary"), o)).encode()).hexdigest()[:20]
+    i = mk(occ)
+    return mk(json.dumps(ev.get("start"), sort_keys=True)) if i in taken else i
 
 
 def cal_notes(notes, old_loc, loc):
@@ -1129,7 +1134,7 @@ def cal_sync(now=None):
         except Exception as e:
             CAL_STATE["err"] = {"*": str(e)[:200]}
             return 0
-        got, err = {}, {}
+        got, err, stat = {}, {}, {}
         a = datetime.datetime.combine(now.date(), datetime.time(), now.tzinfo)
         for ent, c in conf.items():
             if not c["on"] or ent not in names:
@@ -1147,35 +1152,49 @@ def cal_sync(now=None):
             seen = set()
             for ent, evs in got.items():
                 name = names.get(ent, ent)
+                st_ = stat[ent] = {"found": len(evs) if isinstance(evs, list) else 0, "tasks": 0, "skip": 0, "why": ""}
                 for ev in evs if isinstance(evs, list) else []:
-                    f = cal_task_fields(ev, name) if isinstance(ev, dict) else None
-                    if not f:
-                        continue
-                    f["cal"]["src"] = ent
-                    i = cal_id(ent, ev)
-                    seen.add(i)
-                    old = T.get(i)
-                    tags = [CAL_TAG, name[:30]]
-                    if old is None:
-                        n = clean({"id": i, **f, "tags": tags, "who": conf[ent]["who"], "status": "todo",
-                                   "notes": cal_notes("", "", f["cal"]["loc"])})
-                        n["log"] = log(n, "Aus Kalender „%s“ übernommen" % name)
-                        T[i] = n
-                        changed += 1
-                        continue
-                    if old.get("del") or old.get("status") == "done":
-                        continue  # im Papierkorb oder abgeschlossen: nicht mehr anfassen
-                    oc = old.get("cal") or {}
-                    n = dict(old, title=f["title"], start=f["start"], end=f["end"], cal=f["cal"],
-                             tags=list(dict.fromkeys(tags + [x for x in old.get("tags", []) if x not in tags]))[:20],
-                             notes=cal_notes(old.get("notes", ""), oc.get("loc", ""), f["cal"]["loc"]))
-                    n["area"] = n["tags"][0]
-                    if any(n.get(k) != old.get(k) for k in ("title", "start", "end", "notes", "cal", "tags")):
-                        if (n["start"], n["end"]) != (old["start"], old["end"]):
-                            n["log"] = log(old, "Termin im Kalender verschoben")
-                        n["v"] = old.get("v", 0) + 1
-                        T[i] = n
-                        changed += 1
+                    # 1.55.2: ein fehlerhafter Termin darf den Abgleich der übrigen nie abbrechen
+                    try:
+                        f = cal_task_fields(ev, name) if isinstance(ev, dict) else None
+                        if not f:
+                            raise ValueError("ohne gültiges Datum: %r" % (ev.get("start") if isinstance(ev, dict) else ev,))
+                        f["cal"]["src"] = ent
+                        i = cal_id(ent, ev, seen)
+                        seen.add(i)
+                        st_["tasks"] += 1
+                        old = T.get(i)
+                        tags = [CAL_TAG, name[:30]]
+                        if old is None:
+                            n = clean({"id": i, **f, "tags": tags, "who": conf[ent]["who"], "status": "todo",
+                                       "notes": cal_notes("", "", f["cal"]["loc"])})
+                            if not n:
+                                raise ValueError("ungültig: %s %s–%s" % (f["title"][:40], f["start"], f["end"]))
+                            n["log"] = log(n, "Aus Kalender „%s“ übernommen" % name)
+                            T[i] = n
+                            changed += 1
+                            continue
+                        if old.get("del") and old.get("log") and old["log"][-1].get("x") == CAL_GONE and conf[ent]["on"]:
+                            old = dict(old, **{"del": False, "delAt": ""})  # vom Abgleich entfernt (z. B. Kalender kurz abgewählt): wieder da
+                            old["log"] = log(old, "Termin wieder im Kalender")
+                            T[i] = old
+                            changed += 1
+                        if old.get("del") or old.get("status") == "done":
+                            continue  # vom Nutzer gelöscht oder abgeschlossen: nicht mehr anfassen
+                        oc = old.get("cal") or {}
+                        n = dict(old, title=f["title"], start=f["start"], end=f["end"], cal=f["cal"],
+                                 tags=list(dict.fromkeys(tags + [x for x in old.get("tags", []) if x not in tags]))[:20],
+                                 notes=cal_notes(old.get("notes", ""), oc.get("loc", ""), f["cal"]["loc"]))
+                        n["area"] = n["tags"][0]
+                        if any(n.get(k) != old.get(k) for k in ("title", "start", "end", "notes", "cal", "tags")):
+                            if (n["start"], n["end"]) != (old["start"], old["end"]):
+                                n["log"] = log(old, "Termin im Kalender verschoben")
+                            n["v"] = old.get("v", 0) + 1
+                            T[i] = n
+                            changed += 1
+                    except Exception as e:
+                        st_["skip"] += 1
+                        st_["why"] = st_["why"] or str(e)[:160]
             for i, t in list(T.items()):
                 c = t.get("cal")
                 if not c or t.get("del") or t.get("status") == "done":
@@ -1183,7 +1202,7 @@ def cal_sync(now=None):
                 src = c.get("src")
                 gone = (src in got and i not in seen and t["end"] >= today) or (not conf.get(src, {}).get("on") and src in names and t["start"] >= today)
                 if gone:
-                    T[i] = dict(t, **{"del": True, "delAt": today, "v": t.get("v", 0) + 1, "log": log(t, "Termin im Kalender gelöscht oder Kalender abgewählt")})
+                    T[i] = dict(t, **{"del": True, "delAt": today, "v": t.get("v", 0) + 1, "log": log(t, CAL_GONE)})
                     changed += 1
                 elif not str(t.get("who") or "").strip() and (c.get("end") or t["end"]) < (stamp if "T" in (c.get("end") or "") else today):
                     T[i] = dict(t, status="done", v=t.get("v", 0) + 1, log=log(t, "Status: Offen → Erledigt (Termin vorbei)"))
@@ -1195,6 +1214,11 @@ def cal_sync(now=None):
                 save()
         CAL_STATE["last"] = utc
         CAL_STATE["err"] = err
+        CAL_STATE["stat"] = stat
+        for ent, x in stat.items():
+            if x["skip"] or changed:
+                print("Kalender %s: %d Termine gefunden, %d als Aufgaben, %d übersprungen%s, %d Aufgaben geändert" % (
+                    ent, x["found"], x["tasks"], x["skip"], (" (" + x["why"] + ")") if x["why"] else "", changed), flush=True)
         return changed
 
 
@@ -1479,7 +1503,7 @@ class H(BaseHTTPRequestHandler):
                     raise RuntimeError("Keine Verbindung zu Home Assistant")
                 conf = cal_conf()
                 cals = [{**c, "on": conf.get(c["id"], {}).get("on", False), "who": conf.get(c["id"], {}).get("who", ""),
-                         "err": CAL_STATE["err"].get(c["id"], "")} for c in cal_list()]
+                         "err": CAL_STATE["err"].get(c["id"], ""), "stat": CAL_STATE["stat"].get(c["id"])} for c in cal_list()]
                 return self.out(200, {"ok": True, "cals": cals, "last": CAL_STATE["last"], "days": CAL_DAYS})
             except Exception as e:
                 return self.out(200, {"ok": False, "error": str(e)[:200], "cals": []})

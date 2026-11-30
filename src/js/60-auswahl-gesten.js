@@ -51,7 +51,7 @@ $("selbar").onclick=async e=>{
     else if(v==="proj"){const p=await pick("Projekt",[...allProjs().map(x=>[x,x]),["__none","Ohne Projekt"]]);if(p)fire("selproj",p)}
     else if(v==="all"){filtered().forEach(t=>sel.add(t.id));applySel()}
     else if(v==="arch"){await saveMany(L.map(t=>({...t,arch:true})));toast(T+" archiviert",()=>saveMany(L));sel.clear();applySel()}
-    else if(v==="del"){const d=iso(new Date());await saveMany(L.map(t=>({...t,del:true,delAt:d,arch:false})));toast(T+" im Papierkorb",()=>saveMany(L));sel.clear();applySel()}}
+    else if(v==="del"){const d=iso(new Date());await saveMany(L.map(t=>{const u={...t,del:true,delAt:d,arch:false};u.log=diffLog(t,u);return u}));toast(T+" im Papierkorb",()=>saveMany(L));sel.clear();applySel()}}
 };
 $("selwho").onchange=async()=>{const v=$("selwho").value,L=selList();if(!v||!L.length)return;
   await saveMany(L.map(t=>lg(t,{...t,who:v==="__none"?"":v})));toast(L.length+" Aufgaben: "+(v==="__none"?"niemand verantwortlich":v));sel.clear();applySel()};
