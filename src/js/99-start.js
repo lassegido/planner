@@ -22,4 +22,7 @@ init();
  $("sidetog").onclick=()=>{on=!document.documentElement.classList.contains("mini");set(on);try{localStorage.setItem("haus-mini",on?"1":"0")}catch(_){}render()}}
 /* 1.56: Ansichtswechsel zählen, langsame Darstellung (> 200 ms) für die Diagnose merken */
 {const r0=render;let lastV=null;render=function(){const a=performance.now();r0.apply(this,arguments);const ms=Math.round(performance.now()-a);
-  if(view!==lastV){lastV=view;CSTAT.ansichten[view]=(CSTAT.ansichten[view]||0)+1}if(ms>200){CSTAT.langsam++;clog("Darstellung langsam",{ansicht:view,ms,aufgaben:RAW.length})}}}
+  if(view!==lastV){lastV=view;CSTAT.ansichten[view]=(CSTAT.ansichten[view]||0)+1}
+  if(document.visibilityState!=="hidden")sViewChange(view);if(ms>200){CSTAT.langsam++;clog("Darstellung langsam",{ansicht:view,ms,aufgaben:RAW.length})}}}
+/* 1.57: Hinweis zur Nutzungsstatistik einmal nach dem Start (wenn Anmeldung und Einstellungen geladen sind) */
+setTimeout(statMaybe,3000);setTimeout(statMaybe,8000);

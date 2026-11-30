@@ -96,6 +96,8 @@ def test_diagnose_bericht(t, browser):
         p.pg.wait_for_timeout(300)
         p.js("openSettings()")
         p.pg.wait_for_timeout(300)
+        p.pg.click("[data-go=adv]")
+        p.pg.wait_for_timeout(200)
         p.pg.click("[data-go=diag]")
         p.pg.wait_for_function("document.querySelector('.diagpre')", timeout=5000)
         txt = p.js("diagTxt")

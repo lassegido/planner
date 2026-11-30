@@ -1285,8 +1285,13 @@ tr.grp2 td{padding-left:1.8rem;font-size:.8rem;background:color-mix(in srgb,var(
 .ssteps{margin:.2rem 1rem 1rem;padding-left:1.2rem;color:var(--mut);font-size:.84rem;line-height:1.45}.ssteps li{margin:.35rem 0}.ssteps b{color:var(--tx);font-weight:600}
 /* 1.56: Diagnose-Vorschau */
 .diagpre{margin:0 1rem 1rem;padding:.8rem;border-radius:.8rem;background:var(--grp);font:.72rem/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-all;max-height:22rem;overflow:auto;color:var(--mut)}
+/* 1.57: einmaliger Hinweis zur Nutzungsstatistik */
+dialog.consent{max-width:26rem;width:calc(100% - 2rem);border:0;border-radius:1.2rem;padding:1.4rem 1.3rem 1.1rem;background:var(--card);color:var(--tx);box-shadow:var(--sh2)}
+dialog.consent::backdrop{background:rgba(10,20,30,.35)}
+dialog.consent h2{margin:0 0 .5rem;font-size:1.15rem}dialog.consent p{margin:0 0 .7rem;line-height:1.45;font-size:.95rem;color:var(--mut)}dialog.consent b{color:var(--tx)}
+dialog.consent .cbtn{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem}dialog.consent .btn{min-height:2.85rem;padding-inline:1.1rem}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Planner"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>(function(){var n=0,seen={};function send(m,w){try{m=String(m||"").slice(0,400);w=String(w||"");if(n>=8||seen[m+w])return;seen[m+w]=1;n++;var v=(document.body&&document.body.dataset.view)||"";fetch("api/log",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","X-Planner":"1"},body:JSON.stringify({msg:m,where:w,ver:"1.56.0",view:v,ua:navigator.userAgent.slice(0,120)})}).catch(function(){})}catch(_){}}addEventListener("error",function(e){var t=e.target;if(t&&t!==window){if(t.tagName==="SCRIPT"||t.tagName==="LINK")send("Datei nicht geladen: "+String(t.src||t.href).split("/").pop().split("?")[0],"");return}send(e.message,String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)},true);addEventListener("unhandledrejection",function(e){var r=e.reason||{};send("Unbehandelt: "+(r.message||r),String(r.stack||"").split("\n")[1]||"")})})();</script></head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Planner"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>(function(){var n=0,seen={};function send(m,w){try{m=String(m||"").slice(0,400);w=String(w||"");if(n>=8||seen[m+w])return;seen[m+w]=1;n++;var v=(document.body&&document.body.dataset.view)||"";fetch("api/log",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","X-Planner":"1"},body:JSON.stringify({msg:m,where:w,ver:"1.57.0",view:v,ua:navigator.userAgent.slice(0,120)})}).catch(function(){})}catch(_){}}addEventListener("error",function(e){var t=e.target;if(t&&t!==window){if(t.tagName==="SCRIPT"||t.tagName==="LINK")send("Datei nicht geladen: "+String(t.src||t.href).split("/").pop().split("?")[0],"");return}send(e.message,String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)},true);addEventListener("unhandledrejection",function(e){var r=e.reason||{};send("Unbehandelt: "+(r.message||r),String(r.stack||"").split("\n")[1]||"")})})();</script></head>
 <body>
 <svg id="icsp" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bad" viewBox="0 0 24 24"><path d="M3 12h18v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-2z"/><path d="M6 12V6.5A2.5 2.5 0 0 1 8.5 4 2.5 2.5 0 0 1 11 6.5"/><path d="M7 18l-1 2M17 18l1 2"/></symbol><symbol id="i-kueche" viewBox="0 0 24 24"><path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7z"/><path d="M3 10h2M19 10h2M9 6.5c0-1.2 1-1.2 1-2.5M14 6.5c0-1.2 1-1.2 1-2.5"/></symbol><symbol id="i-sofa" viewBox="0 0 24 24"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v4H3v-4z"/><path d="M6 17v2M18 17v2"/></symbol><symbol id="i-bett" viewBox="0 0 24 24"><path d="M3 19V6M3 14.5h18V19M21 14.5V12a3 3 0 0 0-3-3h-7v5.5"/><circle cx="7" cy="11" r="1.8"/></symbol><symbol id="i-kind" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="6.5"/><circle cx="6.6" cy="6.8" r="2.2"/><circle cx="17.4" cy="6.8" r="2.2"/><circle cx="12" cy="15.2" r="2"/><path d="M9.6 11.6h.01M14.4 11.6h.01"/></symbol><symbol id="i-tuer" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16"/><circle cx="15" cy="12.5" r=".9" fill="currentColor"/></symbol><symbol id="i-pflanze" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6.5 7-6.5 0 4-2.5 6.5-7 6.5z"/><path d="M12 15.5c0-3-2.3-5-6-5 0 3.2 2 5 6 5z"/></symbol><symbol id="i-baum" viewBox="0 0 24 24"><path d="M12 21v-6"/><path d="M12 15c-4 0-6.5-2.5-6.5-5.5C5.5 6 8.5 3.5 12 3.5s6.5 2.5 6.5 6c0 3-2.5 5.5-6.5 5.5z"/></symbol><symbol id="i-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol><symbol id="i-treppe" viewBox="0 0 24 24"><path d="M3.5 20.5h17M5 20.5v-4h4v-4h4v-4h4v-4"/></symbol><symbol id="i-dach" viewBox="0 0 24 24"><path d="M2.5 13L12 5l9.5 8"/><path d="M17 8.5V5h2v5.2"/><path d="M6 11.5V19h12v-7.5"/></symbol><symbol id="i-fenster" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="1.5"/><path d="M12 3.5v17M4.5 12h15"/></symbol><symbol id="i-flamme" viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6-2.5-6-5.7 0-3.6 3.2-5.5 3.7-9.3C12.4 7.4 18 10.2 18 15.3c0 3.2-2.1 5.7-6 5.7z"/><path d="M12 21c-1.6 0-2.6-1-2.6-2.5 0-1.5 1.6-2.2 2.6-3.7 1 1.5 2.6 2.2 2.6 3.7 0 1.5-1 2.5-2.6 2.5z"/></symbol><symbol id="i-blitz" viewBox="0 0 24 24"><path d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12L13 3z"/></symbol><symbol id="i-tropfen" viewBox="0 0 24 24"><path d="M12 3.5c3.2 4 6 7 6 10.2a6 6 0 0 1-12 0C6 10.5 8.8 7.5 12 3.5z"/></symbol><symbol id="i-werkzeug" viewBox="0 0 24 24"><path d="M14 4.5l5.5 5.5-2.8 2.8-5.5-5.5z"/><path d="M12.2 9.7L4.8 17.1a1.9 1.9 0 0 0 2.7 2.7l7.4-7.4"/></symbol><symbol id="i-roller" viewBox="0 0 24 24"><rect x="4" y="3.5" width="14" height="5.5" rx="1.5"/><path d="M18 6h2.5v5.5h-8V14"/><rect x="10.7" y="14" width="3.6" height="6.5" rx="1.2"/></symbol><symbol id="i-boden" viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 13.5l9 5 9-5"/></symbol><symbol id="i-dokument" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-16z"/><path d="M14 3.5v4h4M9.5 12.5h5M9.5 16h5"/></symbol><symbol id="i-muenze" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 9.2a4 4 0 1 0 0 5.6M8.3 11h5M8.3 13h5"/></symbol><symbol id="i-schild" viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="M4 16v-3.5L6 7.5h12l2 5V16"/><path d="M4 12.5h16M4 16h16"/><circle cx="7.5" cy="16.5" r="1.7"/><circle cx="16.5" cy="16.5" r="1.7"/></symbol><symbol id="i-wagen" viewBox="0 0 24 24"><path d="M3 4.5h2.5l2 10.5h10.5l2-8H7"/><circle cx="9.2" cy="19" r="1.2"/><circle cx="16.8" cy="19" r="1.2"/></symbol><symbol id="i-eimer" viewBox="0 0 24 24"><path d="M5 9h14l-1.6 11H6.6z"/><path d="M5 9c0-2.6 3-4.2 7-4.2s7 1.6 7 4.2"/></symbol><symbol id="i-karton" viewBox="0 0 24 24"><path d="M3.5 8L12 4l8.5 4v8.5L12 20.5l-8.5-4z"/><path d="M3.5 8L12 12l8.5-4M12 12v8.5"/></symbol><symbol id="i-pfote" viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="4" ry="3.2"/><circle cx="6.3" cy="11" r="1.6"/><circle cx="9.7" cy="6.8" r="1.6"/><circle cx="14.3" cy="6.8" r="1.6"/><circle cx="17.7" cy="11" r="1.6"/></symbol><symbol id="i-herz" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.5-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10C19.5 15.5 12 20 12 20z"/></symbol><symbol id="i-koffer" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2M4 13.5h16"/></symbol><symbol id="i-geschenk" viewBox="0 0 24 24"><rect x="4" y="9.5" width="16" height="10.5" rx="1.5"/><path d="M3 9.5h18M12 9.5V20"/><path d="M12 9.5C11 6 7.5 6 8 8c.3 1.4 4 1.5 4 1.5zM12 9.5c1-3.5 4.5-3.5 4-1.5-.3 1.4-4 1.5-4 1.5z"/></symbol><symbol id="i-schloss" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1"/></symbol><symbol id="i-wlan" viewBox="0 0 24 24"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 12.8a7.8 7.8 0 0 1 11 0M9.5 16a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="19" r=".9" fill="currentColor"/></symbol><symbol id="i-birne" viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.5a5.5 5.5 0 0 0-3.2 10c.6.5 1.2 1.3 1.2 2.5h4c0-1.2.6-2 1.2-2.5A5.5 5.5 0 0 0 12 3.5z"/></symbol><symbol id="i-waschmaschine" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 7h.01M11 7h2"/></symbol><symbol id="i-kalender" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/></symbol><symbol id="i-tonne" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></symbol><symbol id="i-stuhl" viewBox="0 0 24 24"><path d="M7 12V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 17 5v7"/><path d="M5.5 12h13v3.5h-13zM7.5 15.5V21M16.5 15.5V21"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8L21 12l-8.5 8.5z"/><circle cx="8" cy="8" r="1.2"/></symbol></defs></svg>
 
@@ -1459,7 +1464,7 @@ async function saveMany(list){
 }
 const aiAvail=()=>!!(haInfo&&haInfo.ai);
 async function aiJson(prompt,raw){const r=await api("api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,raw:!!raw})});if(!r.ok)throw new Error(r.error||"KI-Fehler");return r.data}
-const PK=["theme","design","font","me","sort","glw","hwho","htile","fun"];
+const PK=["theme","design","font","me","sort","glw","hwho","htile","fun","stat"];
 function prefSync(k,v){if(!USER||!PK.includes(k))return;fetch("api/me",{method:"POST",headers:{"Content-Type":"application/json","X-Planner":"1"},body:JSON.stringify({[k]:v||""})}).catch(()=>{})}
 async function initUser(){
   try{const r=await fetch("api/me",{cache:"no-store"}),j=await r.json();if(!j.user)return;USER=j.user;const sp=j.prefs||{};
@@ -1794,7 +1799,7 @@ applyTheme();
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyTheme);
 
 /* Fremdcode-Adressen. Das Add-on bekommt lokale Dateien aus planner/vendor/ (tools/build.py ersetzt diese Zeile). */
-const LIB={pdf:"vendor/jspdf.umd.min.js?v=1.56.0",xlsx:"vendor/exceljs.min.js?v=1.56.0",font:()=>"vendor/fonts.css?v=1.56.0"};
+const LIB={pdf:"vendor/jspdf.umd.min.js?v=1.57.0",xlsx:"vendor/exceljs.min.js?v=1.57.0",font:()=>"vendor/fonts.css?v=1.57.0"};
 const SYSF='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
 const FONTS=[["figtree","Figtree","Figtree:wght@400;500;600;700;800",'"Figtree",'+SYSF,"Freundlich und klar (Standard)"],
  ["sys","Systemschrift","",SYSF,"Sachlich wie iOS (auf dem iPhone San Francisco), lädt sofort"],
@@ -1829,7 +1834,7 @@ $("a_empty").onclick=async()=>{const T=RAW.filter(t=>t.del);if(T.length&&await c
 /* Einstellungen */
 let sPage="main";
 const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',CK='<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={diag:"Diagnose",cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
+const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={adv:"Erweitert",diag:"Diagnose",cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
 const PREV='<div class="prev" aria-label="Vorschau"><div class="pv-side"><i></i><i></i><i></i></div><div class="pv-main"><div class="pv-h">Planner</div><div class="pv-cols"><div><em class="c1"></em><span>Dachrinne reinigen</span></div><div><em class="c2"></em><span>Kinderzimmer streichen</span></div><div><em class="c3"></em><span>Steuer abheften</span></div></div><div class="pv-b"><b>Speichern</b><u>Abbrechen</u></div></div></div>';
 const srow=(a,l,v,x,chev=true)=>`<button class="srow" ${a}>${x||""}<span>${l}</span>${v!=null?`<em>${v}</em>`:""}${chev?CH:""}</button>`;
 const REMT=[];for(let h=5;h<=22;h++){REMT.push(String(h).padStart(2,"0")+":00");if(h<22)REMT.push(String(h).padStart(2,"0")+":30")}
@@ -1868,20 +1873,25 @@ function drawSettings(){
     const dn=tasks.filter(t=>t.status==="done").length,A=RAW.filter(t=>t.arch&&!t.del).length,T=RAW.filter(t=>t.del).length;
     const dsx=DES.find(x=>x[0]===ds)||DES[0];
     h=`<p class="sgt sgh">Nur für dich${USER?" · "+esc(USER):""}</p>`+cap(USER?"Gilt für dich auf all deinen Geräten, die anderen behalten ihre eigene Auswahl.":"Gilt nur für dieses Gerät.")
-     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus"))
+     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus")+(statAddon()?srow('data-act="stat"',"Nutzungsstatistik",statOn()?"An":"Aus",null,false):""))
      +`<p class="sgt sgh">Für alle im Haushalt</p>`+cap("Änderungen hier gelten für alle, die den Planner nutzen.")
      +`<p class="sgt">Aufgaben</p>`+grp(srow(`data-act="arch"${dn?"":" disabled"}`,"Erledigte archivieren",dn?String(dn):"Keine",null,false)+srow('data-act="open"',"Archiv und Papierkorb",A+T?(A+T)+(A+T===1?" Eintrag":" Einträge"):"Leer"));
     const hi=haInfo;
     if(hi){const n=(hi.notify||[]).length;
+      /* 1.57: oben nur, was man im Alltag braucht; Einmaliges unter „Erweitert“ */
       h+=`<p class="sgt">Home Assistant</p>`+grp(
+        (hi.api?srow('data-go="rem"',`Erinnerung`,n?n+" Gerät"+(n===1?"":"e")+" · "+esc(hi.time)+" Uhr":"Aus"):srow("",`Erinnerung`,"Nicht verbunden",null,false))
+       +(hi.api?srow('data-go="cal"',`Kalender`,hi.cal?hi.cal+" Kalender":"Aus"):""))}
+    h+=`<p class="sgt">Mehr</p>`+grp(srow('data-go="adv"',"Erweitert",hi?"Alexa, KI, Diagnose …":"Diagnose …"));
+  }else if(sPage==="adv"){
+    const hi=haInfo,n=hi?(hi.notify||[]).length:0;
+    if(hi)h=`<p class="sgt">Home Assistant</p>`+grp(
         srow("",`Verbindung`,hi.api?"Aktiv":"Nicht verfügbar",null,false)
-       +(hi.api?srow('data-go="rem"',`Erinnerung`,n?n+" Gerät"+(n===1?"":"e")+" · "+esc(hi.time)+" Uhr":"Aus"):srow("",`Erinnerung`,"Aus",null,false))
        +(hi.api?srow('data-go="alexa"',`Alexa`,hi.alexa?(hi.echos?hi.echos+" Echo"+(hi.echos===1?"":"s"):"An"):"Aus"):"")
-       +(hi.api?srow('data-go="cal"',`Kalender`,hi.cal?hi.cal+" Kalender":"Aus"):"")
        +srow('data-go="show"',`Anzeige für Echo Show`,"Link")
        +srow('data-go="ki"',`KI-Assistent`,hi.ai?"Gemini":"Aus")
        +srow("","Sensoren",hi.sensors?"Aktiv":"Aus",null,false)
-       +srow(`data-act="hatest"${hi.api&&n?"":" disabled"}`,"Testnachricht senden",null,null,false))}
+       +srow(`data-act="hatest"${hi.api&&n?"":" disabled"}`,"Testnachricht senden",null,null,false));
     h+=`<p class="sgt">Hilfe</p>`+grp((matchMedia("(hover:hover)").matches?srow('data-go="keys"',"Tastaturkürzel"):"")+srow('data-go="diag"',"Diagnose für Claude","anonym"));
   }else if(sPage==="rem"){
     const sel=new Set((haInfo&&haInfo.notify)||[]),av=haAvail;
@@ -1937,6 +1947,8 @@ function drawSettings(){
     /* 1.56: anonymer Bericht zum Weitergeben an Claude */
     h=cap("Ein Bericht über den Zustand des Planners, damit Claude Fehler schneller findet. <b>Ohne Inhalte:</b> keine Titel, Notizen, Namen, Orte, Links oder Schlüssel. Personen, Kalender und Tags erscheinen als Kürzel wie „Person#3fa2c1“; nur dieser Planner kann sie zuordnen. Enthalten sind Zahlen, Einstellungen, Gerätetyp, Fehlermeldungen und der Aufbau (nicht der Inhalt) von Kalenderterminen.")
       +grp(srow('data-act="diagcopy"',"Bericht kopieren",null,null,false)+srow('data-act="diagsave"',"Als Datei sichern",null,null,false))
+      +(statAddon()?`<p class="sgt">Nutzungsstatistik</p>`+grp(srow('data-act="stat"',"Bei mir mitzählen",statOn()?"An":"Aus",null,false)+srow('data-act="usagecsv"',"Datensatz herunterladen (CSV)",null,null,false))
+        +cap("Eine Zeile je Ereignis: Zeit, Person als Kürzel, Gerätetyp, Ansicht, Knopf oder Art der Änderung, Dauer. Ohne Inhalte. Zählt nur bei Personen, die zugestimmt haben; Ausschalten löscht deine bisherigen Einträge."):"")
       +(diagTxt?`<p class="sgt">Vorschau</p><pre class="diagpre">${esc(diagTxt.slice(0,6000))}${diagTxt.length>6000?"\n…":""}</pre>`:cap("Bericht wird erstellt …"))
   }else if(sPage==="cal"){
     /* 1.55: Kalender aus Home Assistant wählen; je Kalender optional eine zuständige Person */
@@ -1968,7 +1980,7 @@ function drawSettings(){
 function openSettings(){sPage="main";drawSettings();$("dls").showModal();$("dls").scrollTop=0}
 $("cfg").onclick=openSettings;$("s_close").onclick=()=>$("dls").close();
 $("s_body").addEventListener("keydown",e=>{if(e.target.id==="ki_key"&&e.key==="Enter"){e.preventDefault();const b=document.querySelector('#s_body [data-act="kisave"]');if(b)b.click()}});
-$("s_back").onclick=()=>{sPage=sPage==="remt"?"rem":"main";drawSettings();$("dls").scrollTop=0};
+$("s_back").onclick=()=>{sPage=sPage==="remt"?"rem":["alexa","show","ki","keys","diag"].includes(sPage)?"adv":"main";drawSettings();$("dls").scrollTop=0};
 $("s_body").onclick=async e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
   if(d.nw){const sv=d.nw,cur=((haInfo&&haInfo.nwho)||{})[sv]||"";
@@ -2009,12 +2021,60 @@ $("s_body").onclick=async e=>{
     drawSettings()}
   else if(d.act==="kidel"){if(!await confirmSheet("Gemini-Schlüssel entfernen?","Entfernen"))return;await haSave({ai_key:""});kiMsg=["Schlüssel entfernt.",0];drawSettings()}
   else if(d.act==="kitest"){kiMsg=["Teste …",0];drawSettings();const err=await kiCheck();kiMsg=err?["Prüfung fehlgeschlagen: "+err,1]:["Die KI antwortet, alles ist bereit.",0];drawSettings()}
+  else if(d.act==="stat"){await statSet(!statOn());toast(statOn()?"Nutzungsstatistik an":"Nutzungsstatistik aus, deine Einträge sind gelöscht");drawSettings();return}
+  else if(d.act==="usagecsv"){try{const r=await fetch("api/usage.csv",{cache:"no-store"});if(!r.ok)throw new Error(r.status);await dl("planner-nutzung-"+iso(new Date())+".csv",new Blob([await r.text()],{type:"text/csv"}))}catch(e){toast("Herunterladen fehlgeschlagen")}}
   else if(d.act==="diagcopy"){const x=diagTxt||await diagBuild();try{await navigator.clipboard.writeText(x);toast("Bericht kopiert – einfach bei Claude einfügen")}catch(e){const ta=document.createElement("textarea");ta.value=x;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Bericht kopiert")}catch(_){toast("Kopieren nicht möglich – „Als Datei sichern“ nehmen")}ta.remove()}}
   else if(d.act==="diagsave"){const x=diagTxt||await diagBuild();await dl("planner-diagnose-"+iso(new Date())+".json",new Blob([x],{type:"application/json"}))}
   else if(d.act==="calsync"){b.disabled=true;await calSave({});toast("Kalender abgeglichen")}
   else if(d.act==="hatest"){try{const r=await api("api/ha-test",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});$("dls").close();toast(r.ok?"Testnachricht gesendet":"Fehlgeschlagen: "+r.error)}catch(e){toast("Server nicht erreichbar")}}
 };
 
+/* 1.57: Nutzungsstatistik – nur mit Zustimmung (Einstellung „stat“, je Person, einmal gefragt). Gezählt wird, WAS benutzt wird:
+   Ansicht und Verweildauer, Knopf (feste Kennung, nie Text aus Aufgaben), Art einer Änderung (z. B. „status:done“, „datum“).
+   Keine Titel, Notizen, Namen, Tags oder Projekte. Wird gebündelt an api/usage geschickt (alle 20 s und beim Verlassen). */
+const statOn=()=>prefGet("stat")==="1",statAddon=()=>!!haInfo&&!KIOSK;
+let SQ=[],sFlushT=null,sView=null,sViewAt=0;const SID=Math.random().toString(16).slice(2,10);
+function devId(){try{let v=localStorage.getItem("haus-dev");if(!v){v=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem("haus-dev",v)}return v}catch(_){return""}}
+const fKind=()=>innerWidth<700?"handy":innerWidth<1000?"tablet":"gross";
+function track(k,n,o){if(!statOn()||!statAddon())return;SQ.push({k,n:String(n).replace(/[^\wäöüÄÖÜß .:=/+#‹›-]/g,"").slice(0,60)||"?",v:view,s:SID,g:devKind(),f:fKind(),...(o||{})});
+  if(SQ.length>150)SQ.shift();if(!sFlushT)sFlushT=setTimeout(sFlush,20000)}
+function sFlush(keep){clearTimeout(sFlushT);sFlushT=null;if(!SQ.length)return;const e=SQ.splice(0);
+  fetch("api/usage",{method:"POST",keepalive:!!keep,headers:{"Content-Type":"application/json","X-Planner":"1"},body:JSON.stringify({e,dev:devId(),ok:statOn()})}).catch(()=>{})}
+function sDwell(){if(sView&&sViewAt)track("dauer",sView,{ms:Math.round(performance.now()-sViewAt)});sView=null}
+function sViewChange(v){if(v===sView)return;sDwell();sView=v;sViewAt=performance.now();track("ansicht",v)}
+addEventListener("pagehide",()=>{sDwell();sFlush(true)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){sDwell();sFlush(true)}else{sViewChange(view);track("sitzung","zurück")}});
+/* Klicks: Name aus festen Kennungen der Oberfläche. Werte nur bei Attributen, deren Werte selbst Kennungen sind. */
+const SATTR=[["data-a","filterchip",1],["data-fa","filter",1],["data-pasg","planen-zuweisen"],["data-pgrip","planen-griff"],["data-padd","planen-plus"],["data-pin","planen-eingabe"],
+  ["data-planw","planen-wochen",1],["data-pnav","planen-blättern",1],["data-calm","kalender",1],["data-gm","zeitstrahl",1],["data-gtoday","zeitstrahl-heute"],["data-h","zeitstrahl-griff",1],
+  ["data-hw","start-person"],["data-act","aktion",1],["data-go","einst",1],["data-set","einst-wert",2],["data-s","status",1],["data-v","tab",1]];
+function clickName(e){
+  const sh=e.target.closest("#dsh button");
+  if(sh){const l=(sh.textContent||"").trim(),bad=new Set([...allWho(),...allTags(),...allProjs()].map(x=>x.toLowerCase()));
+    return sh.classList.contains("cancel")?"menü:abbrechen":!l||l.length>32||bad.has(l.toLowerCase())||RAW.some(t=>t.title&&l.includes(t.title))?"menü:‹eintrag›":"menü:"+l}
+  for(const[a,n,val]of SATTR){const el=e.target.closest("["+a+"]");if(el&&!(a==="data-v"&&el.closest("#tchips"))){const v=el.getAttribute(a)||"";return n+(val===1&&v?":"+v:val===2?":"+v.split(":")[0]:"")}}
+  const ide=e.target.closest("[id]");const card=e.target.closest("[data-id]");
+  if(card&&(!ide||card.contains(ide)||!card.contains(ide)&&ide.contains(card)))return"aufgabe:"+((card.className||"").split(" ")[0]||card.tagName.toLowerCase());
+  return ide?"id:"+ide.id:null}
+document.addEventListener("click",e=>{if(!statOn()||!statAddon())return;try{const n=clickName(e);if(n)track("klick",n)}catch(_){}},true);
+/* Art einer Änderung an einer Aufgabe */
+function sChange(o,n){if(!o)return"neu";const c=[];
+  if(o.status!==n.status||!!o.fail!==!!n.fail)c.push("status:"+(n.fail?"nicht-geschafft":n.status));
+  [["start","datum"],["end","datum"],["who","zuweisung"],["title","titel"],["notes","notiz"],["proj","projekt"],["prio","prio"],["ord","reihenfolge"],["del","papierkorb"],["arch","archiv"],["inbox","sammelkorb"],["ms","meilenstein"]]
+    .forEach(([k,l])=>{if(JSON.stringify(o[k]??"")!==JSON.stringify(n[k]??"")&&!c.includes(l))c.push(l)});
+  [["tags","tags"],["checklist","checkliste"],["deps","abhängigkeit"],["rec","wiederholung"],["files","dateien"]].forEach(([k,l])=>{if(JSON.stringify(o[k]||[])!==JSON.stringify(n[k]||[]))c.push(l)});
+  return c.slice(0,3).join("+")||"ohne-änderung"}
+{const s0=saveTask;saveTask=function(t,o){try{if(!(o&&o.sched))track("aktion",sChange(RAW.find(x=>x.id===t.id),t))}catch(_){}return s0.apply(this,arguments)}}
+/* Einmal fragen (je Person; mit Home-Assistant-Anmeldung über alle Geräte), danach nur noch in den Einstellungen */
+let statAsked=false;
+function statMaybe(){if(statAsked||!statAddon()||!loaded||prefGet("stat")||document.querySelector("dialog[open]"))return;statAsked=true;
+  const d=document.createElement("dialog");d.className="consent";d.id="dstat";
+  d.innerHTML=`<h2>Kurzer Hinweis</h2><p>Damit wir den Planner einfacher machen können, würde er gern mitzählen, <b>welche Ansichten und Knöpfe</b> du benutzt und wie lange – <b>ohne Inhalte</b>: keine Titel, Notizen, Namen oder Termine.</p><p>Du kannst das jederzeit in den Einstellungen ändern.</p><div class="cbtn"><button type="button" class="btn ghost" data-st="0">Nein danke</button><button type="button" class="btn" data-st="1">Einverstanden</button></div>`;
+  document.body.appendChild(d);d.showModal();
+  d.onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;prefSet("stat",b.dataset.st);d.close();d.remove();if(b.dataset.st==="1"){track("sitzung","zustimmung");sViewChange(view)}toast(b.dataset.st==="1"?"Danke! Änderbar unter Einstellungen.":"Alles klar, es wird nichts gezählt.")};
+  d.addEventListener("cancel",e=>e.preventDefault())}
+async function statSet(on){prefSet("stat",on?"1":"0");if(on){track("sitzung","zustimmung");sViewChange(view)}
+  else{SQ=[];try{await api("api/usage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clear:true,dev:devId()})})}catch(_){}}}
 /* Mehrfachauswahl */
 function applySel(){
   document.body.classList.toggle("selmode",selMode);
@@ -2375,10 +2435,11 @@ function migrateReg(){if(migrated||!regLoaded||!tasks.length)return;migrated=tru
 const fCount=()=>ftags.size+fprojs.size+fprios.size+fwho.size;
 function drawTbar(){
   const names=allTags(),pn=allProjs(),box=$("tchips");
-  ftags=new Set([...ftags].filter(x=>x==="__none"||names.includes(x)));fprojs=new Set([...fprojs].filter(x=>x==="__none"||pn.includes(x)));
+  if(loaded&&RAW.length){ftags=new Set([...ftags].filter(x=>x==="__none"||names.includes(x)));fprojs=new Set([...fprojs].filter(x=>x==="__none"||pn.includes(x)))}
+  fSave();
   const ac=(a,k,l,col,pre)=>`<button class="tc on" data-a="${a}" data-v="${esc(k)}"${col?` style="--tc:${col}"`:""}>${pre||""}<span>${esc(l)}</span><em>×</em></button>`;
   const act=[...fprojs].map(k=>ac("p",k,k==="__none"?"Ohne Projekt":k,k==="__none"?"var(--faint)":pcol(k),"<i></i>")).concat([...ftags].map(k=>ac("t",k,k==="__none"?"Ohne Tag":k,k==="__none"?"var(--faint)":tcol(k),k==="__none"?"<i></i>":tIc(k))),[...fprios].sort().map(r=>ac("r",String(r),r?"Prio "+r:"Ohne Prio",r?`var(--p${r})`:"var(--faint)","<i></i>")),[...fwho].map(w=>ac("w",w,w==="__none"?"Nicht zugewiesen":w,"var(--sea)","<i></i>")));
-  if(act.length>1)act.push('<button class="tclr" data-a="all">Alle entfernen</button>');
+  if(act.length)act.push('<button class="tclr" data-a="all">Filter entfernen</button>');
   box.innerHTML=act.join("");
   const n=fCount();$("fcnt").textContent=n||"";$("fbtn").classList.toggle("on",n>0);
   $("grp").value=grp;$("srt").value=sortm;
@@ -2396,6 +2457,9 @@ function drawF(){
   const c=filtered().length;$("f_cnt").textContent=fCount()?`${c} von ${tasks.length} Aufgaben passen`:`${tasks.length} Aufgaben, kein Filter aktiv`;$("f_reset").disabled=!fCount();
 }
 function fClear(){ftags.clear();fprojs.clear();fprios.clear();fwho.clear()}
+/* 1.57: Filter bleiben auf diesem Gerät gespeichert, bis man sie entfernt (nicht über Geräte oder Personen hinweg) */
+function fSave(){try{localStorage.setItem("haus-filter",JSON.stringify({t:[...ftags],p:[...fprojs],r:[...fprios],w:[...fwho]}))}catch(_){}}
+(function fLoad(){try{const o=JSON.parse(localStorage.getItem("haus-filter")||"null");if(!o)return;ftags=new Set(o.t||[]);fprojs=new Set(o.p||[]);fprios=new Set((o.r||[]).map(Number));fwho=new Set(o.w||[])}catch(_){}})();
 function fToggle(a,v){
   if(a==="p")fprojs.has(v)?fprojs.delete(v):fprojs.add(v);
   else if(a==="t")ftags.has(v)?ftags.delete(v):ftags.add(v);
@@ -3530,7 +3594,10 @@ init();
  $("sidetog").onclick=()=>{on=!document.documentElement.classList.contains("mini");set(on);try{localStorage.setItem("haus-mini",on?"1":"0")}catch(_){}render()}}
 /* 1.56: Ansichtswechsel zählen, langsame Darstellung (> 200 ms) für die Diagnose merken */
 {const r0=render;let lastV=null;render=function(){const a=performance.now();r0.apply(this,arguments);const ms=Math.round(performance.now()-a);
-  if(view!==lastV){lastV=view;CSTAT.ansichten[view]=(CSTAT.ansichten[view]||0)+1}if(ms>200){CSTAT.langsam++;clog("Darstellung langsam",{ansicht:view,ms,aufgaben:RAW.length})}}}
+  if(view!==lastV){lastV=view;CSTAT.ansichten[view]=(CSTAT.ansichten[view]||0)+1}
+  if(document.visibilityState!=="hidden")sViewChange(view);if(ms>200){CSTAT.langsam++;clog("Darstellung langsam",{ansicht:view,ms,aufgaben:RAW.length})}}}
+/* 1.57: Hinweis zur Nutzungsstatistik einmal nach dem Start (wenn Anmeldung und Einstellungen geladen sind) */
+setTimeout(statMaybe,3000);setTimeout(statMaybe,8000);
 </script>
 </body>
 </html>

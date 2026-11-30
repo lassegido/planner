@@ -1508,7 +1508,74 @@ BROWSER_LOG = []  # Zeitpunkte der letzten Browser-Fehlermeldungen (Begrenzung)
 LOG_LOCK = threading.Lock()
 PREFS = os.path.join(D, "prefs.json")  # persönliche Einstellungen je Home-Assistant-Benutzer
 PREFS_LOCK = threading.Lock()
-PREF_KEYS = ("theme", "design", "font", "me", "sort", "glw", "hwho", "htile", "fun")
+PREF_KEYS = ("theme", "design", "font", "me", "sort", "glw", "hwho", "htile", "fun", "stat")
+
+
+# ---- 1.57: Nutzungsstatistik (nur mit Zustimmung je Person, Einstellung „stat“ = "1"). Gezählt wird, WAS benutzt wird
+# (Ansicht, Knopf, Art der Änderung, Dauer), nie Inhalte. Person als Kürzel (anon). Datei /data/usage.jsonl, höchstens USAGE_MAX Bytes.
+USAGE = os.path.join(D, "usage.jsonl")
+USAGE_MAX = 3_000_000
+USAGE_LOCK = threading.Lock()
+USAGE_KINDS = ("sitzung", "ansicht", "dauer", "klick", "aktion")
+USAGE_NAME = re.compile(r"[\w .:=/+#‹›-]{1,60}")
+
+
+def usage_add(person, events):
+    rows = []
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    for e in events[:200] if isinstance(events, list) else []:
+        if not isinstance(e, dict) or e.get("k") not in USAGE_KINDS or not USAGE_NAME.fullmatch(str(e.get("n", ""))):
+            continue
+        r = {"t": now, "p": person, "k": e["k"], "n": str(e["n"])[:60]}
+        for k, rx in (("v", r"[a-z]{2,12}"), ("s", r"[0-9a-f]{6,16}"), ("g", r"[A-Za-z]{2,10}/[A-Za-z -]{2,20}"), ("f", r"[a-z]{2,8}")):
+            if re.fullmatch(rx, str(e.get(k, ""))):
+                r[k] = e[k]
+        if isinstance(e.get("ms"), (int, float)) and 0 <= e["ms"] < 86_400_000:
+            r["ms"] = int(e["ms"])
+        rows.append(json.dumps(r, ensure_ascii=False))
+    if not rows:
+        return 0
+    with USAGE_LOCK:
+        with open(USAGE, "a", encoding="utf-8") as f:
+            f.write("\n".join(rows) + "\n")
+        if os.path.getsize(USAGE) > USAGE_MAX:  # älteste 40 % verwerfen
+            with open(USAGE, encoding="utf-8") as f:
+                lines = f.readlines()
+            with open(USAGE + ".tmp", "w", encoding="utf-8") as f:
+                f.writelines(lines[int(len(lines) * 0.4):])
+            os.replace(USAGE + ".tmp", USAGE)
+    return len(rows)
+
+
+def usage_rows():
+    out = []
+    try:
+        with open(USAGE, encoding="utf-8") as f:
+            for ln in f:
+                try:
+                    out.append(json.loads(ln))
+                except ValueError:
+                    pass
+    except OSError:
+        pass
+    return out
+
+
+def usage_drop(person):
+    with USAGE_LOCK:
+        rows = [r for r in usage_rows() if r.get("p") != person]
+        with open(USAGE + ".tmp", "w", encoding="utf-8") as f:
+            f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+        os.replace(USAGE + ".tmp", USAGE)
+
+
+def usage_summary():
+    rows = usage_rows()
+    if not rows:
+        return {"ereignisse": 0}
+    c = collections.Counter("%s:%s" % (r["k"], r["n"]) for r in rows if r["k"] in ("ansicht", "klick", "aktion"))
+    return {"ereignisse": len(rows), "von": rows[0]["t"][:10], "bis": rows[-1]["t"][:10],
+            "personen": dict(collections.Counter(r["p"] for r in rows)), "haeufigste": c.most_common(40)}
 
 
 def prefs_all():
@@ -1592,6 +1659,16 @@ class H(BaseHTTPRequestHandler):
     def get(self, u):
         if u.path.endswith("/api/diag"):
             return self.out(200, self.diag_report())
+        if u.path.endswith("/api/usage.csv"):
+            # 1.57: Datensatz zum Weitergeben (anonym): eine Zeile je Ereignis
+            cols = ("t", "p", "g", "s", "k", "n", "v", "f", "ms")
+            body = ("\n".join([";".join(cols)] + [";".join(str(r.get(c, "")) for c in cols) for r in usage_rows()]) + "\n").encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", 'attachment; filename="planner-nutzung.csv"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         if u.path.endswith("/api/calendars"):
             # 1.55: Kalender aus Home Assistant mit Auswahl
             try:
@@ -1707,7 +1784,7 @@ class H(BaseHTTPRequestHandler):
                    "/api/quick": ("post_quick", 20_000), "/api/ha-settings": ("post_ha_settings", 50_000),
                    "/api/ha-test": ("post_ha_test", 1_000), "/api/tags": ("post_tags", 200_000), "/api/task": ("post_task", 2_000_000),
                    "/api/import": ("post_import", 25_000_000), "/api/log": ("post_log", 8_000),
-                   "/api/gif": ("post_gif", 4_000), "/api/calendars": ("post_calendars", 20_000)}
+                   "/api/gif": ("post_gif", 4_000), "/api/calendars": ("post_calendars", 20_000), "/api/usage": ("post_usage", 60_000)}
 
     def do_POST(self):
         if not self.guard() or not self.csrf_ok():
@@ -1930,7 +2007,28 @@ class H(BaseHTTPRequestHandler):
                              "wiederkehrend": cnt(lambda t: t.get("rec")), "mit_vorgaengern": cnt(lambda t: t.get("deps")), "ohne_zustaendigen": cnt(lambda t: not t.get("who")),
                              "mit_checkliste": cnt(lambda t: t.get("checklist")), "mit_dateien": cnt(lambda t: t.get("files"))},
                 "personen": [anon(p, "Person") for p in people], "tags": len(tags), "projekte": len({t.get("proj") for t in live if t.get("proj")}),
-                "kalender": cals, "ereignisse": list(DIAG)[-150:]}
+                "kalender": cals, "nutzung": usage_summary(), "ereignisse": list(DIAG)[-150:]}
+
+    def usage_person(self, data):
+        """Kürzel der Person, wenn sie zugestimmt hat; sonst None. Ohne Home-Assistant-Anmeldung (Port 8099) zählt das Gerät."""
+        usr = self.ha_user()
+        if usr:
+            p = prefs_all().get(usr["id"])
+            return anon(usr["id"], "Person") if isinstance(p, dict) and p.get("stat") == "1" else None
+        dev = str((data or {}).get("dev") or "")
+        return anon("geraet:" + dev, "Geraet") if re.fullmatch(r"[0-9a-f]{12,32}", dev) and (data or {}).get("ok") is True else None
+
+    def post_usage(self, data):
+        d = data if isinstance(data, dict) else {}
+        if d.get("clear"):
+            usr = self.ha_user()
+            dev = str(d.get("dev") or "")
+            who = anon(usr["id"], "Person") if usr else anon("geraet:" + dev, "Geraet") if re.fullmatch(r"[0-9a-f]{12,32}", dev) else None
+            if who:
+                usage_drop(who)
+            return self.out(200, {"ok": True})
+        who = self.usage_person(d)
+        return self.out(200, {"ok": True, "n": usage_add(who, d.get("e")) if who else 0})
 
     def post_calendars(self, data):
         """1.55: Auswahl speichern ({"cal": {"calendar.x": {"on": bool, "who": "Name"}}}) und sofort abgleichen. {"sync": true} gleicht nur ab."""

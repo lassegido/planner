@@ -62,10 +62,11 @@ function migrateReg(){if(migrated||!regLoaded||!tasks.length)return;migrated=tru
 const fCount=()=>ftags.size+fprojs.size+fprios.size+fwho.size;
 function drawTbar(){
   const names=allTags(),pn=allProjs(),box=$("tchips");
-  ftags=new Set([...ftags].filter(x=>x==="__none"||names.includes(x)));fprojs=new Set([...fprojs].filter(x=>x==="__none"||pn.includes(x)));
+  if(loaded&&RAW.length){ftags=new Set([...ftags].filter(x=>x==="__none"||names.includes(x)));fprojs=new Set([...fprojs].filter(x=>x==="__none"||pn.includes(x)))}
+  fSave();
   const ac=(a,k,l,col,pre)=>`<button class="tc on" data-a="${a}" data-v="${esc(k)}"${col?` style="--tc:${col}"`:""}>${pre||""}<span>${esc(l)}</span><em>×</em></button>`;
   const act=[...fprojs].map(k=>ac("p",k,k==="__none"?"Ohne Projekt":k,k==="__none"?"var(--faint)":pcol(k),"<i></i>")).concat([...ftags].map(k=>ac("t",k,k==="__none"?"Ohne Tag":k,k==="__none"?"var(--faint)":tcol(k),k==="__none"?"<i></i>":tIc(k))),[...fprios].sort().map(r=>ac("r",String(r),r?"Prio "+r:"Ohne Prio",r?`var(--p${r})`:"var(--faint)","<i></i>")),[...fwho].map(w=>ac("w",w,w==="__none"?"Nicht zugewiesen":w,"var(--sea)","<i></i>")));
-  if(act.length>1)act.push('<button class="tclr" data-a="all">Alle entfernen</button>');
+  if(act.length)act.push('<button class="tclr" data-a="all">Filter entfernen</button>');
   box.innerHTML=act.join("");
   const n=fCount();$("fcnt").textContent=n||"";$("fbtn").classList.toggle("on",n>0);
   $("grp").value=grp;$("srt").value=sortm;
@@ -83,6 +84,9 @@ function drawF(){
   const c=filtered().length;$("f_cnt").textContent=fCount()?`${c} von ${tasks.length} Aufgaben passen`:`${tasks.length} Aufgaben, kein Filter aktiv`;$("f_reset").disabled=!fCount();
 }
 function fClear(){ftags.clear();fprojs.clear();fprios.clear();fwho.clear()}
+/* 1.57: Filter bleiben auf diesem Gerät gespeichert, bis man sie entfernt (nicht über Geräte oder Personen hinweg) */
+function fSave(){try{localStorage.setItem("haus-filter",JSON.stringify({t:[...ftags],p:[...fprojs],r:[...fprios],w:[...fwho]}))}catch(_){}}
+(function fLoad(){try{const o=JSON.parse(localStorage.getItem("haus-filter")||"null");if(!o)return;ftags=new Set(o.t||[]);fprojs=new Set(o.p||[]);fprios=new Set((o.r||[]).map(Number));fwho=new Set(o.w||[])}catch(_){}})();
 function fToggle(a,v){
   if(a==="p")fprojs.has(v)?fprojs.delete(v):fprojs.add(v);
   else if(a==="t")ftags.has(v)?ftags.delete(v):ftags.add(v);

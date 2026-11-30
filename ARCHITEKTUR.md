@@ -122,3 +122,6 @@ Im Browser (`localStorage`, Präfix `haus-`): `grp` und `grp2` (Gruppierung, zwe
 
 ## Diagnose (ab 1.56)
 Server: `diag(level, bereich, text, **zahlen)` schreibt in den Ringpuffer `DIAG` (300 Einträge, nur im Speicher). `scrub()` entfernt Anführungen, Links, Mailadressen, Schlüssel; `anon()` macht aus Namen Kürzel (Salz in `/data/diag_salt`); `shape()` beschreibt den Aufbau eines Werts ohne Inhalt. `api/diag` liefert den Bericht. Browser: `clog()`/`CSTAT` in `00-grundlagen.js`, Bericht in `diagBuild()` (`50-einstellungen.js`). **Regel:** In `diag()`/`clog()` nie Titel, Notizen, Namen oder Orte übergeben; `tools/test_kalender.py` prüft, dass keiner davon im Bericht landet.
+
+## Nutzungsstatistik (ab 1.57)
+Browser `58-nutzung.js`: `track(art, name)` (Arten: sitzung, ansicht, dauer, klick, aktion), gesammelt und alle 20 s an `api/usage`. Zustimmung = persönliche Einstellung `stat` ("1"/"0"; mit HA-Anmeldung über `api/me` auf allen Geräten). Server `usage_add()` prüft Zustimmung (HA-Benutzer: gespeicherte Einstellung; ohne Anmeldung: Gerätekennung + `ok`), lässt nur Namen nach `USAGE_NAME` zu, speichert in `/data/usage.jsonl` (höchstens 3 MB, älteste 40 % fallen weg). `api/usage.csv` = Datensatz, `{clear:true}` löscht die eigenen Einträge. Test: `tools/e2e/test_nutzung.py` (auch: keine Titel/Namen in der Datei).

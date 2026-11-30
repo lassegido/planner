@@ -22,7 +22,7 @@ $("a_empty").onclick=async()=>{const T=RAW.filter(t=>t.del);if(T.length&&await c
 /* Einstellungen */
 let sPage="main";
 const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',CK='<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={diag:"Diagnose",cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
+const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={adv:"Erweitert",diag:"Diagnose",cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
 const PREV='<div class="prev" aria-label="Vorschau"><div class="pv-side"><i></i><i></i><i></i></div><div class="pv-main"><div class="pv-h">Planner</div><div class="pv-cols"><div><em class="c1"></em><span>Dachrinne reinigen</span></div><div><em class="c2"></em><span>Kinderzimmer streichen</span></div><div><em class="c3"></em><span>Steuer abheften</span></div></div><div class="pv-b"><b>Speichern</b><u>Abbrechen</u></div></div></div>';
 const srow=(a,l,v,x,chev=true)=>`<button class="srow" ${a}>${x||""}<span>${l}</span>${v!=null?`<em>${v}</em>`:""}${chev?CH:""}</button>`;
 const REMT=[];for(let h=5;h<=22;h++){REMT.push(String(h).padStart(2,"0")+":00");if(h<22)REMT.push(String(h).padStart(2,"0")+":30")}
@@ -61,20 +61,25 @@ function drawSettings(){
     const dn=tasks.filter(t=>t.status==="done").length,A=RAW.filter(t=>t.arch&&!t.del).length,T=RAW.filter(t=>t.del).length;
     const dsx=DES.find(x=>x[0]===ds)||DES[0];
     h=`<p class="sgt sgh">Nur für dich${USER?" · "+esc(USER):""}</p>`+cap(USER?"Gilt für dich auf all deinen Geräten, die anderen behalten ihre eigene Auswahl.":"Gilt nur für dieses Gerät.")
-     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus"))
+     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus")+(statAddon()?srow('data-act="stat"',"Nutzungsstatistik",statOn()?"An":"Aus",null,false):""))
      +`<p class="sgt sgh">Für alle im Haushalt</p>`+cap("Änderungen hier gelten für alle, die den Planner nutzen.")
      +`<p class="sgt">Aufgaben</p>`+grp(srow(`data-act="arch"${dn?"":" disabled"}`,"Erledigte archivieren",dn?String(dn):"Keine",null,false)+srow('data-act="open"',"Archiv und Papierkorb",A+T?(A+T)+(A+T===1?" Eintrag":" Einträge"):"Leer"));
     const hi=haInfo;
     if(hi){const n=(hi.notify||[]).length;
+      /* 1.57: oben nur, was man im Alltag braucht; Einmaliges unter „Erweitert“ */
       h+=`<p class="sgt">Home Assistant</p>`+grp(
+        (hi.api?srow('data-go="rem"',`Erinnerung`,n?n+" Gerät"+(n===1?"":"e")+" · "+esc(hi.time)+" Uhr":"Aus"):srow("",`Erinnerung`,"Nicht verbunden",null,false))
+       +(hi.api?srow('data-go="cal"',`Kalender`,hi.cal?hi.cal+" Kalender":"Aus"):""))}
+    h+=`<p class="sgt">Mehr</p>`+grp(srow('data-go="adv"',"Erweitert",hi?"Alexa, KI, Diagnose …":"Diagnose …"));
+  }else if(sPage==="adv"){
+    const hi=haInfo,n=hi?(hi.notify||[]).length:0;
+    if(hi)h=`<p class="sgt">Home Assistant</p>`+grp(
         srow("",`Verbindung`,hi.api?"Aktiv":"Nicht verfügbar",null,false)
-       +(hi.api?srow('data-go="rem"',`Erinnerung`,n?n+" Gerät"+(n===1?"":"e")+" · "+esc(hi.time)+" Uhr":"Aus"):srow("",`Erinnerung`,"Aus",null,false))
        +(hi.api?srow('data-go="alexa"',`Alexa`,hi.alexa?(hi.echos?hi.echos+" Echo"+(hi.echos===1?"":"s"):"An"):"Aus"):"")
-       +(hi.api?srow('data-go="cal"',`Kalender`,hi.cal?hi.cal+" Kalender":"Aus"):"")
        +srow('data-go="show"',`Anzeige für Echo Show`,"Link")
        +srow('data-go="ki"',`KI-Assistent`,hi.ai?"Gemini":"Aus")
        +srow("","Sensoren",hi.sensors?"Aktiv":"Aus",null,false)
-       +srow(`data-act="hatest"${hi.api&&n?"":" disabled"}`,"Testnachricht senden",null,null,false))}
+       +srow(`data-act="hatest"${hi.api&&n?"":" disabled"}`,"Testnachricht senden",null,null,false));
     h+=`<p class="sgt">Hilfe</p>`+grp((matchMedia("(hover:hover)").matches?srow('data-go="keys"',"Tastaturkürzel"):"")+srow('data-go="diag"',"Diagnose für Claude","anonym"));
   }else if(sPage==="rem"){
     const sel=new Set((haInfo&&haInfo.notify)||[]),av=haAvail;
@@ -130,6 +135,8 @@ function drawSettings(){
     /* 1.56: anonymer Bericht zum Weitergeben an Claude */
     h=cap("Ein Bericht über den Zustand des Planners, damit Claude Fehler schneller findet. <b>Ohne Inhalte:</b> keine Titel, Notizen, Namen, Orte, Links oder Schlüssel. Personen, Kalender und Tags erscheinen als Kürzel wie „Person#3fa2c1“; nur dieser Planner kann sie zuordnen. Enthalten sind Zahlen, Einstellungen, Gerätetyp, Fehlermeldungen und der Aufbau (nicht der Inhalt) von Kalenderterminen.")
       +grp(srow('data-act="diagcopy"',"Bericht kopieren",null,null,false)+srow('data-act="diagsave"',"Als Datei sichern",null,null,false))
+      +(statAddon()?`<p class="sgt">Nutzungsstatistik</p>`+grp(srow('data-act="stat"',"Bei mir mitzählen",statOn()?"An":"Aus",null,false)+srow('data-act="usagecsv"',"Datensatz herunterladen (CSV)",null,null,false))
+        +cap("Eine Zeile je Ereignis: Zeit, Person als Kürzel, Gerätetyp, Ansicht, Knopf oder Art der Änderung, Dauer. Ohne Inhalte. Zählt nur bei Personen, die zugestimmt haben; Ausschalten löscht deine bisherigen Einträge."):"")
       +(diagTxt?`<p class="sgt">Vorschau</p><pre class="diagpre">${esc(diagTxt.slice(0,6000))}${diagTxt.length>6000?"\n…":""}</pre>`:cap("Bericht wird erstellt …"))
   }else if(sPage==="cal"){
     /* 1.55: Kalender aus Home Assistant wählen; je Kalender optional eine zuständige Person */
@@ -161,7 +168,7 @@ function drawSettings(){
 function openSettings(){sPage="main";drawSettings();$("dls").showModal();$("dls").scrollTop=0}
 $("cfg").onclick=openSettings;$("s_close").onclick=()=>$("dls").close();
 $("s_body").addEventListener("keydown",e=>{if(e.target.id==="ki_key"&&e.key==="Enter"){e.preventDefault();const b=document.querySelector('#s_body [data-act="kisave"]');if(b)b.click()}});
-$("s_back").onclick=()=>{sPage=sPage==="remt"?"rem":"main";drawSettings();$("dls").scrollTop=0};
+$("s_back").onclick=()=>{sPage=sPage==="remt"?"rem":["alexa","show","ki","keys","diag"].includes(sPage)?"adv":"main";drawSettings();$("dls").scrollTop=0};
 $("s_body").onclick=async e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
   if(d.nw){const sv=d.nw,cur=((haInfo&&haInfo.nwho)||{})[sv]||"";
@@ -202,6 +209,8 @@ $("s_body").onclick=async e=>{
     drawSettings()}
   else if(d.act==="kidel"){if(!await confirmSheet("Gemini-Schlüssel entfernen?","Entfernen"))return;await haSave({ai_key:""});kiMsg=["Schlüssel entfernt.",0];drawSettings()}
   else if(d.act==="kitest"){kiMsg=["Teste …",0];drawSettings();const err=await kiCheck();kiMsg=err?["Prüfung fehlgeschlagen: "+err,1]:["Die KI antwortet, alles ist bereit.",0];drawSettings()}
+  else if(d.act==="stat"){await statSet(!statOn());toast(statOn()?"Nutzungsstatistik an":"Nutzungsstatistik aus, deine Einträge sind gelöscht");drawSettings();return}
+  else if(d.act==="usagecsv"){try{const r=await fetch("api/usage.csv",{cache:"no-store"});if(!r.ok)throw new Error(r.status);await dl("planner-nutzung-"+iso(new Date())+".csv",new Blob([await r.text()],{type:"text/csv"}))}catch(e){toast("Herunterladen fehlgeschlagen")}}
   else if(d.act==="diagcopy"){const x=diagTxt||await diagBuild();try{await navigator.clipboard.writeText(x);toast("Bericht kopiert – einfach bei Claude einfügen")}catch(e){const ta=document.createElement("textarea");ta.value=x;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Bericht kopiert")}catch(_){toast("Kopieren nicht möglich – „Als Datei sichern“ nehmen")}ta.remove()}}
   else if(d.act==="diagsave"){const x=diagTxt||await diagBuild();await dl("planner-diagnose-"+iso(new Date())+".json",new Blob([x],{type:"application/json"}))}
   else if(d.act==="calsync"){b.disabled=true;await calSave({});toast("Kalender abgeglichen")}

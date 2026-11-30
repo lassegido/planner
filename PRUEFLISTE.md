@@ -20,6 +20,10 @@ Zuletzt vollständig geprüft: _noch nie_ (Version: –)
 - [ ] Checkliste (1.54): auf dem **Text** eines Punkts kurz gedrückt halten, dann ziehen: Punkt hebt sich, die anderen rutschen weg, nichts bleibt dazwischen hängen; danach geht keine Tastatur auf. Kurz antippen öffnet weiter die Tastatur.
 - [ ] Zeitstrahl (1.54, iPad): Balken antippen öffnet die Aufgabe; Zoom-Regler ziehen; „Wochen“; Seitenleiste einklappen und wieder ausklappen.
 
+## Nutzungsstatistik und Filter (1.57)
+- [ ] Nach dem Update fragt der Planner einmal (Lasse und Melanie je einmal, nicht auf jedem Gerät erneut).
+- [ ] Zeitstrahl filtern, App schließen, wieder öffnen: Filter noch da; „Filter entfernen“ räumt alles ab.
+
 ## Kalender (1.55, einmalig einrichten)
 - [ ] Outlook-Kalender veröffentlichen, in Home Assistant als „Externer Kalender“ (Remote Calendar) anlegen, im Planner unter Einstellungen → Kalender einschalten.
 - [ ] Nach „Jetzt abgleichen“: Termine mit Kalenderzeichen, Uhrzeit im Titel, Ort in der Notiz; mehrtägige über mehrere Tage im Zeitstrahl.

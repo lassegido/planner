@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.57.0
+- **Filter bleiben gespeichert** – auf dem Gerät, auf dem man sie gesetzt hat, bis man sie entfernt. Andere Geräte und Personen behalten ihre eigenen. Neben den aktiven Filtern steht jetzt immer „Filter entfernen“ (ein Tipp, alles weg).
+- **Nutzungsstatistik (freiwillig):** Beim ersten Öffnen fragt der Planner jede Person einmal, ob er mitzählen darf, welche Ansichten und Knöpfe sie nutzt und wie lange – ohne Inhalte (keine Titel, Notizen, Namen, Termine). Danach nie wieder; änderbar unter Einstellungen → „Nutzungsstatistik“. Ausschalten löscht die eigenen Einträge. Mit Home-Assistant-Anmeldung gilt die Wahl auf allen Geräten der Person.
+  - Einstellungen → Erweitert → Diagnose: **Datensatz herunterladen (CSV)** zum Weitergeben an Claude; der Diagnosebericht enthält eine Zusammenfassung.
+- **Einstellungen aufgeräumt:** oben nur Alltägliches (Darstellung, Erinnerung, Kalender …). Einmal Eingerichtetes (Verbindung, Alexa, Echo Show, KI-Assistent, Sensoren, Testnachricht, Diagnose, Tastaturkürzel) liegt unter **Erweitert**.
+
 ## 1.56.0
 - **Diagnose für Claude** (Einstellungen → Hilfe → „Diagnose für Claude“): ein Bericht zum Kopieren oder Sichern, den man ohne Sorge weitergeben kann.
   - **Ohne Inhalte:** keine Titel, Notizen, Namen, Orte, Links oder Schlüssel. Personen, Kalender und Tags erscheinen als Kürzel wie „Person#3fa2c1“ (mit zufälligem Salz dieser Installation, nicht umkehrbar).
