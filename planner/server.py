@@ -1,6 +1,6 @@
 import base64, datetime, hashlib, ipaddress, json, math, os, re, secrets, shutil, socket, struct, threading, time, traceback, urllib.error, urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse, parse_qs, unquote
+from urllib.parse import urlparse, parse_qs, unquote, quote
 
 # /data bleibt bei Updates und Neu-Bauen des Add-ons erhalten.
 # Zusätzlich wird jede Änderung nach /share/planner gespiegelt (überlebt sogar Deinstallation).
@@ -212,6 +212,18 @@ def real_date(x):
         return False
 
 
+CAL_ENT = re.compile(r"calendar\.[a-z0-9_]{1,80}")
+CAL_END = re.compile(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?")
+
+
+def clean_cal(c):
+    if not isinstance(c, dict) or not CAL_ENT.fullmatch(str(c.get("src", ""))):
+        return None
+    end = str(c.get("end", ""))
+    return {"src": c["src"], "name": str(c.get("name", ""))[:30], "end": end if CAL_END.fullmatch(end) else "",
+            "loc": str(c.get("loc", ""))[:200], "time": str(c.get("time", ""))[:5] if re.fullmatch(r"\d{2}:\d{2}", str(c.get("time", ""))) else ""}
+
+
 def clean(t):
     if not isinstance(t, dict):
         return None
@@ -243,6 +255,8 @@ def clean(t):
             **({"inbox": True} if st != "done" and t.get("inbox") is True else {}),
             # 1.52: „frühestens ab“ bei abhängigen Aufgaben
             **({"snet": t["snet"]} if isinstance(t.get("snet"), str) and real_date(t["snet"]) else {}),
+            # 1.55: Termin aus einem Home-Assistant-Kalender (Herkunft und Ende, damit der Abgleich ihn wiederfindet und nach dem Ende abschließt)
+            **({"cal": clean_cal(t["cal"])} if clean_cal(t.get("cal")) else {}),
             # 1.48: eigene Reihenfolge (Zahl; fehlt sie, gilt das Startdatum)
             **({"ord": round(float(t["ord"]), 3)} if isinstance(t.get("ord"), (int, float)) and not isinstance(t.get("ord"), bool) and math.isfinite(t["ord"]) and abs(t["ord"]) < 1e9 else {})}
 
@@ -332,7 +346,7 @@ def ha_info():
             "sensors": bool(o.get("sensors", True)),
             "ai": bool(ai_key()), "model": ai_model(), "aiapp": bool(app_settings().get("ai_key")),
             "aicfg": bool(str(o.get("gemini_api_key") or "").strip()), "aiuse": ai_usage_info(),
-            "alexa": bool(app_settings().get("alexa")), "echos": ALEXA["n"], "wsok": wsok["ok"],
+            "alexa": bool(app_settings().get("alexa")), "cal": sum(1 for c in cal_conf().values() if c["on"]), "echos": ALEXA["n"], "wsok": wsok["ok"],
             # GIPHY-Schlüssel ist ein öffentlicher Browser-Schlüssel: GIPHY verlangt, dass die Suche im Browser läuft
             "giphy": str(app_settings().get("giphy_key") or ""), "gifterms": app_settings().get("gif_terms") or []}
 
@@ -1003,12 +1017,185 @@ def ha_tick():
 def ha_loop():
     time.sleep(5)
     init_tz()
+    n = 0
     while True:
         try:
             ha_tick()
         except Exception as e:
             print("Home-Assistant-Abgleich:", e, flush=True)
+        if n % CAL_EVERY == 0:
+            try:
+                cal_sync()
+            except Exception as e:
+                log_once("calsync:" + str(e)[:60], "Kalender-Abgleich: %s" % e)
+        n += 1
         time.sleep(60)
+
+
+# ---- 1.55: Termine aus Home-Assistant-Kalendern (z. B. Outlook über „Remote Calendar“) als Aufgaben
+# Auswahl in settings.json: "cal": {"calendar.familie": {"on": true, "who": "Melanie"}}. Abgleich alle CAL_EVERY Minuten und auf Knopfdruck.
+# Regeln: Titel/Datum/Ort folgen dem Kalender, solange die Aufgabe offen ist; Zuweisung, Notizen, Checkliste bleiben.
+# Im Kalender gelöscht → offene Aufgabe in den Papierkorb. Ohne Zuständigen nach dem Ende automatisch erledigt.
+CAL_DAYS = 28
+CAL_EVERY = 15
+CAL_TAG = "Kalender"
+CAL_STATE = {"last": "", "err": {}}
+CAL_LOCK = threading.Lock()
+
+
+def cal_conf():
+    c = app_settings().get("cal")
+    out = {}
+    for k, v in (c.items() if isinstance(c, dict) else []):
+        if CAL_ENT.fullmatch(str(k)) and isinstance(v, dict):
+            out[k] = {"on": bool(v.get("on")), "who": str(v.get("who") or "")[:30]}
+    return out
+
+
+def cal_local(x):
+    """HA liefert {"dateTime": "...+01:00"} oder {"date": "YYYY-MM-DD"} (ganztägig). Ergebnis: (Datum, Uhrzeit oder "")."""
+    if not isinstance(x, dict):
+        return None, ""
+    if x.get("date") and real_date(str(x["date"])):
+        return str(x["date"]), ""
+    try:
+        d = datetime.datetime.fromisoformat(str(x.get("dateTime", "")).replace("Z", "+00:00"))
+    except ValueError:
+        return None, ""
+    if d.tzinfo and ha["tz"]:
+        d = d.astimezone(ha["tz"])
+    return d.strftime("%Y-%m-%d"), d.strftime("%H:%M")
+
+
+def cal_task_fields(ev, name):
+    """Ein Termin → Felder der Aufgabe. Ganztägig: Ende in HA ist exklusiv (Tag danach). Mehrtägig: ohne Uhrzeit im Titel."""
+    title = re.sub(r"\s+", " ", str(ev.get("summary") or "")).strip()[:180] or "Termin"
+    sd, st = cal_local(ev.get("start"))
+    ed, et = cal_local(ev.get("end"))
+    if not sd:
+        return None
+    ed = ed or sd
+    if not st:  # ganztägig
+        ed = (datetime.date.fromisoformat(ed) - datetime.timedelta(days=1)).isoformat() if ed > sd else sd
+        end = ed
+    else:
+        end = ed + "T" + (et or st)
+        if et == "00:00" and ed > sd:  # endet um Mitternacht: gehört zum Vortag
+            ed = (datetime.date.fromisoformat(ed) - datetime.timedelta(days=1)).isoformat()
+    multi = ed > sd
+    return {"title": (title if multi or not st else st + " " + title), "start": sd, "end": ed,
+            "cal": {"src": "", "name": name[:30], "end": end, "loc": re.sub(r"\s+", " ", str(ev.get("location") or "")).strip()[:200],
+                    "time": "" if multi else st}}
+
+
+def cal_id(entity, ev):
+    key = "%s|%s|%s" % (entity, ev.get("uid") or ev.get("summary"), ev.get("recurrence_id") or ("" if ev.get("uid") else json.dumps(ev.get("start"))))
+    return "cal-" + hashlib.sha1(key.encode()).hexdigest()[:20]
+
+
+def cal_notes(notes, old_loc, loc):
+    """Ort als erste Zeile „Ort: …“ der Notiz; eigene Notizen bleiben stehen."""
+    lines = (notes or "").split("\n")
+    if old_loc and lines and lines[0] == "Ort: " + old_loc:
+        lines = lines[1:]
+    if loc:
+        lines = ["Ort: " + loc] + ([] if lines == [""] else lines)
+    return "\n".join(lines).strip("\n")[:4000]
+
+
+def cal_list():
+    out = []
+    for c in ha_call("GET", "/calendars") or []:
+        e = str(c.get("entity_id", ""))
+        if CAL_ENT.fullmatch(e):
+            out.append({"id": e, "name": str(c.get("name") or e)[:60]})
+    return out
+
+
+def cal_sync(now=None):
+    """Gewählte Kalender abgleichen. Gibt die Zahl geänderter Aufgaben zurück. Fehler je Kalender stehen in CAL_STATE["err"]."""
+    if not TOKEN:
+        return 0
+    with CAL_LOCK:
+        now = now or (datetime.datetime.now(ha["tz"]) if ha["tz"] else datetime.datetime.now())
+        today = now.strftime("%Y-%m-%d")
+        stamp = now.strftime("%Y-%m-%dT%H:%M")
+        conf = cal_conf()
+        if not conf:
+            return 0
+        names = {}
+        try:
+            names = {c["id"]: c["name"] for c in cal_list()}
+        except Exception as e:
+            CAL_STATE["err"] = {"*": str(e)[:200]}
+            return 0
+        got, err = {}, {}
+        a = datetime.datetime.combine(now.date(), datetime.time(), now.tzinfo)
+        for ent, c in conf.items():
+            if not c["on"] or ent not in names:
+                continue
+            q = "start=%s&end=%s" % (quote(a.isoformat()), quote((a + datetime.timedelta(days=CAL_DAYS + 1)).isoformat()))
+            try:
+                got[ent] = ha_call("GET", "/calendars/%s?%s" % (ent, q)) or []
+            except Exception as e:
+                err[ent] = str(e)[:200]
+        changed = 0
+        utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+        log = lambda t, x: ((t.get("log") or []) + [{"t": utc, "a": "Kalender", "k": "h", "x": x}])[-120:]
+        with LOCK:
+            T = state["tasks"]
+            seen = set()
+            for ent, evs in got.items():
+                name = names.get(ent, ent)
+                for ev in evs if isinstance(evs, list) else []:
+                    f = cal_task_fields(ev, name) if isinstance(ev, dict) else None
+                    if not f:
+                        continue
+                    f["cal"]["src"] = ent
+                    i = cal_id(ent, ev)
+                    seen.add(i)
+                    old = T.get(i)
+                    tags = [CAL_TAG, name[:30]]
+                    if old is None:
+                        n = clean({"id": i, **f, "tags": tags, "who": conf[ent]["who"], "status": "todo",
+                                   "notes": cal_notes("", "", f["cal"]["loc"])})
+                        n["log"] = log(n, "Aus Kalender „%s“ übernommen" % name)
+                        T[i] = n
+                        changed += 1
+                        continue
+                    if old.get("del") or old.get("status") == "done":
+                        continue  # im Papierkorb oder abgeschlossen: nicht mehr anfassen
+                    oc = old.get("cal") or {}
+                    n = dict(old, title=f["title"], start=f["start"], end=f["end"], cal=f["cal"],
+                             tags=list(dict.fromkeys(tags + [x for x in old.get("tags", []) if x not in tags]))[:20],
+                             notes=cal_notes(old.get("notes", ""), oc.get("loc", ""), f["cal"]["loc"]))
+                    n["area"] = n["tags"][0]
+                    if any(n.get(k) != old.get(k) for k in ("title", "start", "end", "notes", "cal", "tags")):
+                        if (n["start"], n["end"]) != (old["start"], old["end"]):
+                            n["log"] = log(old, "Termin im Kalender verschoben")
+                        n["v"] = old.get("v", 0) + 1
+                        T[i] = n
+                        changed += 1
+            for i, t in list(T.items()):
+                c = t.get("cal")
+                if not c or t.get("del") or t.get("status") == "done":
+                    continue
+                src = c.get("src")
+                gone = (src in got and i not in seen and t["end"] >= today) or (not conf.get(src, {}).get("on") and src in names and t["start"] >= today)
+                if gone:
+                    T[i] = dict(t, **{"del": True, "delAt": today, "v": t.get("v", 0) + 1, "log": log(t, "Termin im Kalender gelöscht oder Kalender abgewählt")})
+                    changed += 1
+                elif not str(t.get("who") or "").strip() and (c.get("end") or t["end"]) < (stamp if "T" in (c.get("end") or "") else today):
+                    T[i] = dict(t, status="done", v=t.get("v", 0) + 1, log=log(t, "Status: Offen → Erledigt (Termin vorbei)"))
+                    changed += 1
+            if changed:
+                if not any(x.get("n") == CAL_TAG and not x.get("p") for x in state["tags"]):
+                    state["tags"] = state["tags"] + [{"n": CAL_TAG, "c": "lilac"}]
+                state["rev"] += 1
+                save()
+        CAL_STATE["last"] = utc
+        CAL_STATE["err"] = err
+        return changed
 
 
 
@@ -1285,6 +1472,17 @@ class H(BaseHTTPRequestHandler):
             self.fail("GET", urlparse(self.path).path)
 
     def get(self, u):
+        if u.path.endswith("/api/calendars"):
+            # 1.55: Kalender aus Home Assistant mit Auswahl
+            try:
+                if not TOKEN:
+                    raise RuntimeError("Keine Verbindung zu Home Assistant")
+                conf = cal_conf()
+                cals = [{**c, "on": conf.get(c["id"], {}).get("on", False), "who": conf.get(c["id"], {}).get("who", ""),
+                         "err": CAL_STATE["err"].get(c["id"], "")} for c in cal_list()]
+                return self.out(200, {"ok": True, "cals": cals, "last": CAL_STATE["last"], "days": CAL_DAYS})
+            except Exception as e:
+                return self.out(200, {"ok": False, "error": str(e)[:200], "cals": []})
         if u.path.endswith("/api/ha-notify"):
             try:
                 if not TOKEN:
@@ -1389,7 +1587,7 @@ class H(BaseHTTPRequestHandler):
                    "/api/quick": ("post_quick", 20_000), "/api/ha-settings": ("post_ha_settings", 50_000),
                    "/api/ha-test": ("post_ha_test", 1_000), "/api/tags": ("post_tags", 200_000), "/api/task": ("post_task", 2_000_000),
                    "/api/import": ("post_import", 25_000_000), "/api/log": ("post_log", 8_000),
-                   "/api/gif": ("post_gif", 4_000)}
+                   "/api/gif": ("post_gif", 4_000), "/api/calendars": ("post_calendars", 20_000)}
 
     def do_POST(self):
         if not self.guard() or not self.csrf_ok():
@@ -1580,6 +1778,23 @@ class H(BaseHTTPRequestHandler):
             state["rev"] += 1
             save()
             return self.out(200, {"rev": state["rev"], "count": len(items), "v": items[0]["v"]})
+
+    def post_calendars(self, data):
+        """1.55: Auswahl speichern ({"cal": {"calendar.x": {"on": bool, "who": "Name"}}}) und sofort abgleichen. {"sync": true} gleicht nur ab."""
+        d = data if isinstance(data, dict) else {}
+        if isinstance(d.get("cal"), dict):
+            st = app_settings()
+            cur = st.get("cal") if isinstance(st.get("cal"), dict) else {}
+            for k, v in list(d["cal"].items())[:40]:
+                if CAL_ENT.fullmatch(str(k)) and isinstance(v, dict):
+                    cur[k] = {"on": bool(v.get("on")), "who": re.sub(r"[^\w ÄÖÜäöüß.-]", "", str(v.get("who") or ""))[:30]}
+            st["cal"] = cur
+            save_app_settings(st)
+        try:
+            n = cal_sync()
+        except Exception as e:
+            return self.out(200, {"ok": False, "error": str(e)[:200]})
+        return self.out(200, {"ok": True, "changed": n, "err": CAL_STATE["err"]})
 
     def post_gif(self, data):
         # GIF je Lage und Tag (für alle gleich), ausgesucht im Browser über GIPHY. Nur Adressen von GIPHY. {"reset": true} löscht.

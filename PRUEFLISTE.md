@@ -20,6 +20,12 @@ Zuletzt vollständig geprüft: _noch nie_ (Version: –)
 - [ ] Checkliste (1.54): auf dem **Text** eines Punkts kurz gedrückt halten, dann ziehen: Punkt hebt sich, die anderen rutschen weg, nichts bleibt dazwischen hängen; danach geht keine Tastatur auf. Kurz antippen öffnet weiter die Tastatur.
 - [ ] Zeitstrahl (1.54, iPad): Balken antippen öffnet die Aufgabe; Zoom-Regler ziehen; „Wochen“; Seitenleiste einklappen und wieder ausklappen.
 
+## Kalender (1.55, einmalig einrichten)
+- [ ] Outlook-Kalender veröffentlichen, in Home Assistant als „Remote Calendar“ anlegen, im Planner unter Einstellungen → Kalender einschalten.
+- [ ] Nach „Jetzt abgleichen“: Termine mit Kalenderzeichen, Uhrzeit im Titel, Ort in der Notiz; mehrtägige über mehrere Tage im Zeitstrahl.
+- [ ] Termin in Outlook verschieben: nach höchstens 15 Minuten (oder „Jetzt abgleichen“) folgt die Aufgabe. Outlook aktualisiert veröffentlichte Kalender selbst nur alle paar Stunden.
+- [ ] Kalender → Planen → „Termine zuweisen“: Kürzel antippen weist zu.
+
 ## 3. Aufgabenblatt
 - [ ] „Wiederholen und Abhängigkeiten“ öffnen, im Suchfeld z. B. „garten“ tippen: nur passende Aufgaben, Zähler „x von y“.
 - [ ] Haken setzen, Suche ändern: gewählte Aufgabe bleibt sichtbar. Speichern: Abhängigkeit ist gespeichert.

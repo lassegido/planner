@@ -1273,6 +1273,16 @@ tr.grp2 td{padding-left:1.8rem;font-size:.8rem;background:color-mix(in srgb,var(
 #f_ck .ck input.ct{-webkit-touch-callout:none}
 /* 1.54.1: Kopfzeile des Zeitstrahls bleibt über den Balken (Safari zeichnete animierte Balken sonst über die feststehende Kopfzeile) */
 .gb{position:relative;z-index:0;isolation:isolate}.gh{z-index:3;transform:translateZ(0)}
+/* 1.55: Kalenderzeichen vor Terminen aus dem Kalender */
+.cali{display:inline-block;width:.95em;height:.95em;margin-right:.3em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.7;flex:none}
+/* 1.55: Planen – Termine zuweisen */
+.pasgh{margin-top:1rem}.pasgl{display:flex;flex-direction:column;gap:.4rem}
+.pasg{display:flex;align-items:center;gap:.5rem;padding:.45rem .5rem .45rem .7rem;border-radius:.8rem;background:var(--card);box-shadow:var(--sh1);cursor:pointer}
+.pasg .pct{flex:1;min-width:0;display:flex;flex-direction:column}.pasg .pct b{font-size:.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pasg .pct small{color:var(--mut);font-size:.75rem}
+.pasg .pwho{display:flex;gap:.3rem;flex:none}
+.pasg .pwho .av{width:2.2rem;height:2.2rem;font-size:.8rem;border:0;cursor:pointer;position:relative}
+.pasg .pwho .av::after{content:"";position:absolute;inset:-.3rem}
+.ssteps{margin:.2rem 1rem 1rem;padding-left:1.2rem;color:var(--mut);font-size:.84rem;line-height:1.45}.ssteps li{margin:.35rem 0}.ssteps b{color:var(--tx);font-weight:600}
 </style>
 </head>
 <body>
@@ -1799,12 +1809,18 @@ $("a_empty").onclick=async()=>{const T=RAW.filter(t=>t.del);if(T.length&&await c
 /* Einstellungen */
 let sPage="main";
 const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',CK='<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
+const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
 const PREV='<div class="prev" aria-label="Vorschau"><div class="pv-side"><i></i><i></i><i></i></div><div class="pv-main"><div class="pv-h">Planner</div><div class="pv-cols"><div><em class="c1"></em><span>Dachrinne reinigen</span></div><div><em class="c2"></em><span>Kinderzimmer streichen</span></div><div><em class="c3"></em><span>Steuer abheften</span></div></div><div class="pv-b"><b>Speichern</b><u>Abbrechen</u></div></div></div>';
 const srow=(a,l,v,x,chev=true)=>`<button class="srow" ${a}>${x||""}<span>${l}</span>${v!=null?`<em>${v}</em>`:""}${chev?CH:""}</button>`;
 const REMT=[];for(let h=5;h<=22;h++){REMT.push(String(h).padStart(2,"0")+":00");if(h<22)REMT.push(String(h).padStart(2,"0")+":30")}
 const ntfName=x=>x.replace(/^mobile_app_/,"").split("_").map(w=>w==="von"?w:w==="iphone"?"iPhone":w==="ipad"?"iPad":w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
 async function haSave(o){try{const r=await api("api/ha-settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});if(r.ha)haInfo=r.ha}catch(e){toast("Speichern fehlgeschlagen")}}
+/* 1.55: Kalender */
+let calInfo=null;
+async function loadCals(){try{calInfo=await api("api/calendars")}catch(e){calInfo={ok:false,error:"Server nicht erreichbar",cals:[]}}if($("dls").open&&sPage==="cal")drawSettings()}
+async function calSave(cal){try{const r=await api("api/calendars",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cal})});if(!r.ok)toast("Abgleich fehlgeschlagen: "+(r.error||""));else if(r.changed)toast(r.changed+(r.changed===1?" Termin":" Termine")+" übernommen oder aktualisiert")}catch(e){toast("Speichern fehlgeschlagen")}
+  await loadCals();try{await pull(true)}catch(_){}}
+const fTime=u=>{const d=new Date(u+"Z");return isNaN(d)?"":d.toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr"};
 async function loadAvail(){try{const r=await api("api/ha-notify");haAvail=r.services||[]}catch(e){haAvail=[]}if($("dls").open&&sPage==="rem")drawSettings()}
 const sopt=(a,l,on,x,st)=>`<button class="srow opt${on?" on":""}" ${a}>${x||""}<span${st?` style="${st}"`:""}>${l}</span>${on?CK:""}</button>`;
 function dpHtml(l,d){const dk=isDark(),v=l?(dk?d:l):null,c=v?[v[0],v[9],v[11]]:dk?["#0E1E27","#0A171E","#6CB6E4"]:["#F5F3EB","#2D6786","#387CA3"];return `<span class="dp" style="background:${c[0]}"><i style="background:${c[1]}"></i><b style="background:${c[2]}"></b><u style="background:${c[2]}"></u></span>`}
@@ -1829,6 +1845,7 @@ function drawSettings(){
         srow("",`Verbindung`,hi.api?"Aktiv":"Nicht verfügbar",null,false)
        +(hi.api?srow('data-go="rem"',`Erinnerung`,n?n+" Gerät"+(n===1?"":"e")+" · "+esc(hi.time)+" Uhr":"Aus"):srow("",`Erinnerung`,"Aus",null,false))
        +(hi.api?srow('data-go="alexa"',`Alexa`,hi.alexa?(hi.echos?hi.echos+" Echo"+(hi.echos===1?"":"s"):"An"):"Aus"):"")
+       +(hi.api?srow('data-go="cal"',`Kalender`,hi.cal?hi.cal+" Kalender":"Aus"):"")
        +srow('data-go="show"',`Anzeige für Echo Show`,"Link")
        +srow('data-go="ki"',`KI-Assistent`,hi.ai?"Gemini":"Aus")
        +srow("","Sensoren",hi.sensors?"Aktiv":"Aus",null,false)
@@ -1884,6 +1901,18 @@ function drawSettings(){
      +(hi.aiapp?grp(srow('data-act="kidel"',"<span class=\"bad\">Schlüssel entfernen</span>",null,null,false)):"")
      +`<p class="sgt">Modell</p>`+grp([["gemini-flash-lite-latest","Flash-Lite","schnell, größtes Gratis-Kontingent"],["gemini-flash-latest","Flash","gründlicher, kleineres Kontingent"]].map(([k,l,d])=>sopt(`data-set="aimodel:${k}"`,`${l}<small>${d}</small>`,(hi.model||"gemini-flash-lite-latest")===k)).join(""))
      +cap("Die KI arbeitet nur auf Knopfdruck („Mit KI ausfüllen“) und einmal für neue Tag-Symbole. Der Planner begrenzt sie selbst: Flash-Lite höchstens 100, Flash höchstens 15 Anfragen am Tag, 20 pro Stunde, weit unter Googles Gratis-Grenze. Meldet Google trotzdem ein Limit, ruht sie bis morgen. Gesendet wird nur der Aufgabentext."+(hi.aicfg&&hi.aiapp?" Der hier gesicherte Schlüssel hat Vorrang vor dem aus der Add-on-Konfiguration.":""));
+  }else if(sPage==="cal"){
+    /* 1.55: Kalender aus Home Assistant wählen; je Kalender optional eine zuständige Person */
+    const c=calInfo;
+    if(c===null)h=cap("Kalender werden geladen …");
+    else if(!c.ok)h=cap("Home Assistant ist gerade nicht erreichbar: "+esc(c.error||""));
+    else{const on=c.cals.filter(x=>x.on);
+      h=`<p class="sgt">Als Aufgaben übernehmen</p>`+(c.cals.length?grp(c.cals.map(x=>sopt(`data-set="cal:${esc(x.id)}"`,esc(x.name)+(x.err?`<small class="bad">Abruf fehlgeschlagen</small>`:""),x.on)).join("")):cap("In Home Assistant ist noch kein Kalender eingerichtet. So geht es unten."))
+       +cap(`Termine der nächsten ${c.days/7} Wochen werden zu Aufgaben mit Kalenderzeichen und den Tags „Kalender“ und dem Kalendernamen. Ändert sich ein Termin, zieht die Aufgabe mit; wird er gelöscht, landet sie im Papierkorb. Zuständigkeit, Notizen und Checkliste bleiben.`)
+       +(on.length?`<p class="sgt">Zuständig</p>`+grp(on.map(x=>srow(`data-calw="${esc(x.id)}"`,esc(x.name),x.who?esc(x.who):"Niemand")).join(""))
+         +cap("Bei „Niemand“ steht der Termin bei allen, bis ihn jemand übernimmt (Kalender → Planen → Termine zuweisen). Ohne Zuständigen gilt er nach dem Ende als erledigt."):"")
+       +grp(srow(`data-act="calsync"${on.length?"":" disabled"}`,"Jetzt abgleichen",c.last?"zuletzt "+esc(fTime(c.last)):null,null,false))
+       +`<p class="sgt">Outlook einrichten (einmalig)</p>`+`<ol class="ssteps"><li><b>Outlook im Web:</b> Einstellungen → Kalender → Freigegebene Kalender → „Kalender veröffentlichen“. Kalender wählen, „Kann alle Details anzeigen“, Veröffentlichen, den <b>ICS-Link</b> kopieren.</li><li><b>Home Assistant:</b> Einstellungen → Geräte &amp; Dienste → Integration hinzufügen → „Remote Calendar“. Namen eingeben (z. B. Familie), Link einfügen. Für jeden Kalender wiederholen.</li><li><b>Hier</b> den Kalender oben einschalten.</li></ol>`+cap("Wer den ICS-Link hat, kann den Kalender lesen. Nicht weitergeben; in Outlook lässt er sich jederzeit zurücksetzen.")}
   }else if(sPage==="remt"){
     h=grp(REMT.map(t=>sopt(`data-set="rtime:${t}"`,t+" Uhr",t===(haInfo&&haInfo.time))).join(""));
   }else if(sPage==="theme"){
@@ -1908,12 +1937,16 @@ $("s_body").onclick=async e=>{
   if(d.nw){const sv=d.nw,cur=((haInfo&&haInfo.nwho)||{})[sv]||"";
     const v=await sheet("Erinnerung auf „"+ntfName(sv)+"“ für",[{items:[...allWho().map(w=>({t:w,v:w,cur:w===cur})),{t:"Alle Aufgaben",v:"__all",cur:!cur}]}]);
     if(v){await haSave({notify_who:{[sv]:v==="__all"?"":v}});drawSettings()}return}
-  if(d.go){sPage=d.go;if(d.go==="ki")kiMsg=null;if(d.go==="rem"&&haAvail===null)loadAvail();drawSettings();$("dls").scrollTop=0;return}
+  if(d.calw){const x=(calInfo&&calInfo.cals||[]).find(c=>c.id===d.calw);if(!x)return;
+    const v=await sheet("Termine aus „"+x.name+"“ zuständig",[{items:[...allWho().map(w=>({t:w,v:w,cur:w===x.who})),{t:"Niemand (alle sehen sie)",v:"__none",cur:!x.who}]}]);
+    if(v){await calSave({[x.id]:{on:true,who:v==="__none"?"":v}})}return}
+  if(d.go){sPage=d.go;if(d.go==="ki")kiMsg=null;if(d.go==="cal")loadCals();if(d.go==="rem"&&haAvail===null)loadAvail();drawSettings();$("dls").scrollTop=0;return}
   if(d.set){const i=d.set.indexOf(":"),k=d.set.slice(0,i),v=d.set.slice(i+1);
     if(k==="theme"){prefSet("theme",v);applyTheme()}else if(k==="des"){prefSet("design",v);prefSet("acc","");applyTheme()}
     else if(k==="ntf"){const cur=new Set((haInfo&&haInfo.notify)||[]);cur.has(v)?cur.delete(v):cur.add(v);await haSave({notify:[...cur]})}
     else if(k==="rtime"){await haSave({time:v});sPage="rem"}
     else if(k==="aimodel")await haSave({ai_model:v});
+    else if(k==="cal"){const x=(calInfo&&calInfo.cals||[]).find(c=>c.id===v);if(x){await calSave({[v]:{on:!x.on,who:x.who}});return}}
     else if(k==="alexa"){await haSave({alexa:v==="1"});setTimeout(async()=>{try{if(typeof pull==="function")await pull(true)}catch(_){}if(sPage==="alexa")drawSettings()},6000)}
     else if(k==="fun"){prefSet("fun",v==="1"?"":"0");render()}
     else if(k==="acc"){prefSet("acc",v);applyTheme()}else if(k==="font"){prefSet("font",v);applyFont()}else if(k==="me")prefSet("me",v);
@@ -1939,6 +1972,7 @@ $("s_body").onclick=async e=>{
     drawSettings()}
   else if(d.act==="kidel"){if(!await confirmSheet("Gemini-Schlüssel entfernen?","Entfernen"))return;await haSave({ai_key:""});kiMsg=["Schlüssel entfernt.",0];drawSettings()}
   else if(d.act==="kitest"){kiMsg=["Teste …",0];drawSettings();const err=await kiCheck();kiMsg=err?["Prüfung fehlgeschlagen: "+err,1]:["Die KI antwortet, alles ist bereit.",0];drawSettings()}
+  else if(d.act==="calsync"){b.disabled=true;await calSave({});toast("Kalender abgeglichen")}
   else if(d.act==="hatest"){try{const r=await api("api/ha-test",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});$("dls").close();toast(r.ok?"Testnachricht gesendet":"Fehlgeschlagen: "+r.error)}catch(e){toast("Server nicht erreichbar")}}
 };
 
@@ -2147,10 +2181,10 @@ const monOf=d=>d-(fromDn(d).getUTCDay()+6)%7;
 const pLabel=d=>WDS[(fromDn(d).getUTCDay()+6)%7]+" "+fd(iso(fromDn(d)));
 const inboxL=()=>RAW.filter(t=>t.inbox&&!t.del&&!t.arch&&t.status!=="done");
 function calSwitch(){const m=calModeNow();return`<div class="calmode hpick" role="tablist" aria-label="Ansicht">${[["monat","Monat"],["plan","Planen"]].map(([k,n])=>`<button type="button" role="tab" data-calm="${k}" class="${m===k?"on":""}" aria-selected="${m===k}">${n}</button>`).join("")}</div>`}
-function pChip(t,i){const meta=tgs(t).slice(0,1),dur=dn(t.end)-dn(t.start);
+function pChip(t,i){const meta=t.cal?[t.cal.time,t.cal.name].filter(Boolean):tgs(t).slice(0,1),dur=dn(t.end)-dn(t.start);
   return`<div class="pch${t.status==="done"?" done":""}${isFail(t)?" fail":""}${planPick===t.id?" picked":""}${t.prio?" p"+t.prio:""}" data-id="${t.id}" style="--i:${Math.min(i,8)}">`
    +`<span class="pgrip" data-pgrip="${t.id}" role="button" tabindex="0" aria-label="„${esc(t.title)}“ verschieben"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`
-   +`<span class="pct"><b>${esc(t.title)}</b>${meta.length||dur>0||t.rec?`<small>${[...meta.map(esc),dur>0?(dur+1)+" Tage":"",t.rec?"↻":""].filter(Boolean).join(" · ")}</small>`:""}</span>${avsH(t,2)}</div>`}
+   +`<span class="pct"><b>${calI(t)}${esc(calT(t))}</b>${meta.length||dur>0||t.rec?`<small>${[...meta.map(esc),dur>0?(dur+1)+" Tage":"",t.rec?"↻":""].filter(Boolean).join(" · ")}</small>`:""}</span>${avsH(t,2)}</div>`}
 const pSort=(a,b)=>(a.status==="done")-(b.status==="done")||(a.prio||9)-(b.prio||9)||a.title.localeCompare(b.title,"de");
 function plan(list){
   const T=today(),W=planWeeks();if(planFrom===null)planFrom=monOf(T);const from=planFrom,to=from+W*7-1;
@@ -2171,8 +2205,19 @@ function plan(list){
    +`<div class="plan${planPick?" picking":""}"><aside class="pbox" data-pbox="1" aria-label="Sammelkorb"><h3>Sammelkorb <em>${box.length}</em></h3>`
    +`<input class="pin" data-pin="box" placeholder="Neue Aufgabe ohne Tag, Enter" enterkeyhint="done" autocomplete="off">`
    +`<div class="pchips">${box.length?box.map(pChip).join(""):`<p class="pnone">Hier sammeln, was noch keinen Tag hat. Dann auf einen Tag ziehen.</p>`}</div>`
+   +asgBox(list,T)
    +(late.length?`<h3 class="plate">Liegen geblieben <em>${late.length}</em></h3><div class="pchips">${late.map(pChip).join("")}</div>`:"")
    +`</aside><div class="pgrid">${weeks}</div></div>`}
+/* 1.55: Termine aus dem Kalender ohne Zuständigen, nächste 14 Tage: Person antippen weist zu. Bis dahin sehen ihn alle. */
+const ASG_DAYS=14;
+function asgL(list,T){return list.filter(t=>t.cal&&!wl(t).length&&t.status!=="done"&&dn(t.end)>=T&&dn(t.start)<T+ASG_DAYS).sort((a,b)=>dn(a.start)-dn(b.start)||a.title.localeCompare(b.title,"de"))}
+function asgBox(list,T){const L=asgL(list,T);if(!L.length)return"";const P=allWho().slice(0,6);
+  return`<h3 class="pasgh">Termine zuweisen <em>${L.length}</em></h3><p class="pnone">Nächste ${ASG_DAYS} Tage aus dem Kalender, noch ohne Zuständigen. Bis dahin stehen sie bei allen.</p><div class="pasgl">`
+   +L.map(t=>`<div class="pasg" data-id="${t.id}"><span class="pct"><b>${calI(t)}${esc(calT(t))}</b><small>${[pLabel(dn(t.start))+(t.end>t.start?" – "+pLabel(dn(t.end)):""),t.cal.time&&t.cal.time+" Uhr",t.cal.name].filter(Boolean).map(esc).join(" · ")}</small></span>`
+     +`<span class="pwho">${P.map(w=>`<button type="button" class="av ${avc(w)}" data-pasg="${t.id}" data-w="${esc(w)}" aria-label="${esc(w)} zuweisen" title="${esc(w)}">${esc(w[0].toUpperCase())}</button>`).join("")}</span></div>`).join("")+`</div>`}
+async function asgDo(id,w){const t=byId(id);if(!t)return;const u={...t,who:w};u.log=diffLog(t,u);lastMoved=id;await saveTask(u);hap(8);
+  toast(`„${t.title}“ → ${w}`,()=>{const c=byId(id);if(c)saveTask({...c,who:t.who||""})})}
+$("main").addEventListener("click",e=>{const b=e.target.closest("[data-pasg]");if(!b)return;e.stopPropagation();e.preventDefault();asgDo(b.dataset.pasg,b.dataset.w)},true);
 /* Kalenderwoche nach ISO: zählt nach dem Donnerstag der Woche */
 function kw(d){const th=monOf(d)+3,y=fromDn(th).getUTCFullYear();return 1+Math.floor((th-Date.UTC(y,0,1)/864e5)/7)}
 const fActive=()=>!!fwho.size||!!($("q")&&$("q").value.trim());
@@ -2263,7 +2308,9 @@ const projChip=t=>t.proj?`<span class="tag proj" style="--tc:${pcol(t.proj)}">${
 const fullReg=()=>[...allTags().map(n=>{const o={n,c:colorKey(n)},i=tagIconStored(n);if(i)o.i=i;return o}),...allProjs().map(n=>({n,c:pcolorKey(n),p:1}))];
 /* 1.51: Verantwortlich ist jetzt auch Mehrfachauswahl (wie Tag, Projekt, Priorität); „__none“ = nicht zugewiesen */
 let fwho=new Set();
-const whoOk=t=>!fwho.size||[...fwho].some(k=>k==="__none"?!t.who:wl(t).includes(k));
+/* 1.55: Termin aus dem Kalender ohne Zuständigen gehört allen, bis jemand ihn übernimmt */
+const CALTAG="Kalender",forAll=t=>!!t.cal&&!wl(t).length;
+const whoOk=t=>!fwho.size||[...fwho].some(k=>k==="__none"?!t.who:wl(t).includes(k)||forAll(t));
 const tagOk=t=>(!ftags.size||[...ftags].some(k=>k==="__none"?!tgs(t).length:tgs(t).includes(k)))&&(!fprojs.size||[...fprojs].some(k=>k==="__none"?!t.proj:t.proj===k))&&(!fprios.size||fprios.has(t.prio||0));
 /* Gruppen nach einem Merkmal (by: tag, proj, prio, who). 1.54: zweite Ebene über grp2 („Dann gruppieren“), siehe groups2 */
 const GSEP="\u001f";
@@ -2391,8 +2438,8 @@ $("tm_pnew").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();manAdd("p")}};
 function enter(){const m=$("main");m.classList.add("enter");clearTimeout(enterT);enterT=setTimeout(()=>m.classList.remove("enter"),1300);animateNums()}
 function animateNums(){if(reduced())return;document.querySelectorAll("[data-n]").forEach(el=>{const n=+el.dataset.n;if(!n)return;const t0=performance.now(),step=t=>{const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);el.textContent=Math.round(n*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 function rel(t){const d=dn(t.end)-today();return d<0?`${-d} ${-d===1?"Tag":"Tage"} überfällig`:d===0?"heute":d===1?"morgen":d<=14?`in ${d} Tagen`:fd(t.end)}
-function hrow(t,i){if(t.pre)return`<div class="hrow pre" data-id="${t.id}" style="--i:${Math.min(i,8)}"><span class="ring pre" aria-hidden="true"></span><div class="hm"><div class="ht">${esc(t.title)}</div><div class="hs">${["wiederholt sich, sobald heute abgehakt",t.who].filter(Boolean).map(esc).join(" · ")}</div></div><span class="hd">morgen</span></div>`;
-  return`<div class="hrow" data-id="${t.id}" style="--i:${Math.min(i,8)}"><button class="ring ${t.status}" data-adv="${t.id}" aria-label="Status: ${ST[t.status]}. Weiterschalten"></button><div class="hm"><div class="ht">${esc(t.title)}</div><div class="hs">${[t.proj,...tgs(t),t.who].filter(Boolean).map(esc).join(" · ")||"&nbsp;"}</div></div><span class="hd ${isLate(t)?"late":""}">${rel(t)}</span></div>`}
+function hrow(t,i){if(t.pre)return`<div class="hrow pre" data-id="${t.id}" style="--i:${Math.min(i,8)}"><span class="ring pre" aria-hidden="true"></span><div class="hm"><div class="ht">${calI(t)}${esc(t.title)}</div><div class="hs">${["wiederholt sich, sobald heute abgehakt",t.who].filter(Boolean).map(esc).join(" · ")}</div></div><span class="hd">morgen</span></div>`;
+  return`<div class="hrow" data-id="${t.id}" style="--i:${Math.min(i,8)}"><button class="ring ${t.status}" data-adv="${t.id}" aria-label="Status: ${ST[t.status]}. Weiterschalten"></button><div class="hm"><div class="ht">${calI(t)}${esc(t.title)}</div><div class="hs">${metaL(t).map(esc).join(" · ")||"&nbsp;"}</div></div><span class="hd ${isLate(t)?"late":""}">${rel(t)}</span></div>`}
 /* 1.33: Tag, an dem eine Aufgabe erledigt wurde (aus dem Verlauf, Ortszeit); NaN, wenn unbekannt */
 const DONE_RX=/^Status: (?:[^→]*→ )?Erledigt(?: \(|$)/;
 /* Abgeschlossen = erledigt oder nicht geschafft (1.42) */
@@ -2479,7 +2526,7 @@ const homeW=()=>{let v=null;try{v=localStorage.getItem("haus-hwho")}catch(_){}co
 function home(){
   const hw=homeW(),me=prefGet("me")||"",who=allWho(),opts=[...(me?[me]:[]),...who.filter(w=>w!==me)];
   /* 1.51: Auf Start gilt von den Filtern nur „Verantwortlich“ (Tag, Projekt, Priorität, Suche nicht) */
-  const sc=fwho.size?tasks.filter(whoOk):hw==="__all"?tasks:tasks.filter(t=>wl(t).includes(hw)),on=w=>fwho.size?fwho.has(w):w===hw;
+  const sc=fwho.size?tasks.filter(whoOk):hw==="__all"?tasks:tasks.filter(t=>wl(t).includes(hw)||forAll(t)),on=w=>fwho.size?fwho.has(w):w===hw;
   const pick=`<div class="hpick" role="group" aria-label="Aufgaben von">`+opts.map(w=>`<button type="button" data-hw="${esc(w)}" class="${on(w)?"on":""}">${w===me?"Meine":esc(w)}</button>`).join("")+`<button type="button" data-hw="__all" class="${!fwho.size&&hw==="__all"?"on":""}">Alle</button></div>`;
   return homeBody(sc,tasks).replace('<div class="home">','<div class="home">'+pick)}
 function filtered(){
@@ -2525,7 +2572,7 @@ if(KIOSK){document.documentElement.classList.add("kiosk");if(KQ.has("dunkel"))tr
 function kiosk(){
   const T=today(),who=KQ.get("wer")||"",mine=t=>!who||wl(t).includes(who),opn=tasks.filter(t=>t.status!=="done"&&mine(t)),be=(a,b)=>dn(a.end)-dn(b.end);
   const late=opn.filter(isLate).sort(be),now=opn.filter(t=>!isLate(t)&&dn(t.start)<=T).sort(be),next=opn.filter(t=>dn(t.start)>T&&dn(t.start)<=T+7).sort((a,b)=>dn(a.start)-dn(b.start));
-  const L=[...late,...now],row=t=>`<div class="krow"><button class="ring ${t.status}" data-adv="${t.id}" aria-label="Status weiterschalten"></button><div class="km"><b>${esc(t.title)}</b><span>${[t.proj,...tgs(t),who?"":t.who].filter(Boolean).map(esc).join(" · ")}</span></div><em class="${isLate(t)?"late":""}">${rel(t)}</em></div>`;
+  const L=[...late,...now],row=t=>`<div class="krow"><button class="ring ${t.status}" data-adv="${t.id}" aria-label="Status weiterschalten"></button><div class="km"><b>${calI(t)}${esc(t.title)}</b><span>${[t.proj,...tgs(t),who?"":t.who].filter(Boolean).map(esc).join(" · ")}</span></div><em class="${isLate(t)?"late":""}">${rel(t)}</em></div>`;
   const nx=next.slice(0,Math.max(0,6-L.length));
   return`<div class="kio"><section class="kl"><div class="kclock" id="kclock">${new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}</div><div class="kdate">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</div>
     <div class="kst"><div><b>${L.length}</b><span>heute</span></div><div class="${late.length?"hot":""}"><b>${late.length}</b><span>überfällig</span></div><div><b>${next.length}</b><span>7 Tage</span></div></div>${who?`<div class="kwho">${esc(who)}</div>`:""}</section>
@@ -2563,6 +2610,12 @@ function render(){
 }
 const avc=w=>/^melanie/i.test(w)?"am":/^lasse/i.test(w)?"al":"ao";
 const pjh=t=>t.proj?`<div class="pjh" style="--tc:${pcol(t.proj)}"><i></i>${esc(t.proj)}</div>`:"";
+/* 1.55: Metazeile: Tag „Kalender“ steckt schon im Zeichen; Termin ohne Zuständigen gehört „allen“ */
+const metaL=t=>[t.proj,...tgs(t).filter(x=>x!==CALTAG),forAll(t)?"alle":t.who].filter(Boolean);
+/* enge Karten (Planen): Uhrzeit aus dem Titel in die Metazeile */
+const calT=t=>t.cal&&t.cal.time&&t.title.startsWith(t.cal.time+" ")?t.title.slice(t.cal.time.length+1):t.title;
+/* 1.55: Termin aus dem Kalender – kleines Kalenderzeichen vor dem Titel (Herkunft), Titel trägt die Uhrzeit */
+const calI=t=>t.cal?`<svg class="cali" viewBox="0 0 24 24" role="img" aria-label="Termin aus Kalender ${esc(t.cal.name||"")}"><title>Aus Kalender ${esc(t.cal.name||"")}</title><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>`:"";
 /* 1.54: Wer ist verantwortlich – Kürzel in Personenfarbe (Melanie Ziegel, Lasse Meer, andere Himmel) */
 const avsH=(t,max=3)=>{const w=wl(t);return w.length?`<span class="avs" title="${esc(w.join(", "))}">${w.slice(0,max).map(n=>`<i class="av ${avc(n)}">${esc(n[0].toUpperCase())}</i>`).join("")}${w.length>max?`<i class="av ao">+${w.length-max}</i>`:""}</span>`:""};
 const pb=t=>t.prio?`<span class="pr p${t.prio}" title="Prio ${t.prio}">P${t.prio}</span>`:"";
@@ -2570,7 +2623,7 @@ const cl=t=>{const a=t.checklist||[];return a.length?`<span class="ckc">${a.filt
 function card(t,s,i=0){
   const a=t.checklist||[],k=a.filter(x=>x.d).length,late=isLate(t),fl=isFail(t)?" fail":"";
   const tg=pb(t)+tgs(t).map(chip).join("")+(isBlocked(t)?'<span class="blk">blockiert</span>':"");
-  return`<div class="card ${s}${fl}${t.id===lastMoved?" pop":""}"${t.prio?` data-pr="${t.prio}"`:""} draggable="true" data-id="${t.id}" style="--i:${Math.min(i,8)}">${pjh(t)}<div class="ch"><button class="ring ${s}${fl}" data-adv="${t.id}" aria-label="Status: ${stName(t)}. Weiterschalten"></button><div class="t">${esc(t.title)}</div>${avsH(t)}</div>${tg?`<div class="tg">${tg}</div>`:""}${a.length?`<div class="cb"><i style="width:${Math.round(k/a.length*100)}%"></i></div>`:""}<div class="cm"><span class="${late?"late":""}">${fl?'<b class="nfail">Nicht geschafft</b> · ':""}${dr(t)}</span><span class="ic">${t.ms?MSI:""}${t.rec?RECI:""}${extra(t)}${cl(t)}</span></div></div>`}
+  return`<div class="card ${s}${fl}${t.id===lastMoved?" pop":""}"${t.prio?` data-pr="${t.prio}"`:""} draggable="true" data-id="${t.id}" style="--i:${Math.min(i,8)}">${pjh(t)}<div class="ch"><button class="ring ${s}${fl}" data-adv="${t.id}" aria-label="Status: ${stName(t)}. Weiterschalten"></button><div class="t">${calI(t)}${esc(t.title)}</div>${avsH(t)}</div>${tg?`<div class="tg">${tg}</div>`:""}${a.length?`<div class="cb"><i style="width:${Math.round(k/a.length*100)}%"></i></div>`:""}<div class="cm"><span class="${late?"late":""}">${fl?'<b class="nfail">Nicht geschafft</b> · ':""}${dr(t)}</span><span class="ic">${t.ms?MSI:""}${t.rec?RECI:""}${extra(t)}${cl(t)}</span></div></div>`}
 let showDone=false;const DONE_MAX=20;
 function board(list){
   return`<div class="board">`+Object.keys(ST).map(s=>{let L=list.filter(t=>t.status===s);const all=L.length;
@@ -2580,12 +2633,12 @@ function board(list){
     return`<div class="colm" data-s="${s}"><h3><i class="dt ${s}"></i><span>${ST[s]}</span><em>${all}</em></h3>`+(L.length?L.map((t,i)=>card(t,s,i)).join(""):'<div class="none">Keine Aufgaben</div>')+(cut?`<button class="btn ghost sm more" onclick="showDone=true;render()">Alle ${all} anzeigen</button>`:"")+`</div>`}).join("")+`</div>`;
 }
 const isPhone=()=>matchMedia("(max-width:699px)").matches;
-function lrow(t,i){const dn_=t.status==="done",fl=isFail(t);return`<div class="hrow lrow${fl?" fail":""}" data-id="${t.id}"${t.prio?` data-pr="${t.prio}"`:""} style="--i:${Math.min(i,8)}"><button class="ring ${t.status}${fl?" fail":""}" data-adv="${t.id}" aria-label="Status: ${stName(t)}. Weiterschalten"></button><div class="hm"><div class="ht">${pb(t)}<span>${esc(t.title)}</span>${t.ms?MSI:""}${t.rec?RECI:""}</div><div class="hs">${[t.proj,...tgs(t),t.who].filter(Boolean).map(esc).join(" · ")||"&nbsp;"}${isBlocked(t)?' · <span class="blk">blockiert</span>':""}</div></div><span class="hd${isLate(t)?" late":""}">${fl?"nicht geschafft":dn_?fd(t.end):rel(t)}</span></div>`}
+function lrow(t,i){const dn_=t.status==="done",fl=isFail(t);return`<div class="hrow lrow${fl?" fail":""}" data-id="${t.id}"${t.prio?` data-pr="${t.prio}"`:""} style="--i:${Math.min(i,8)}"><button class="ring ${t.status}${fl?" fail":""}" data-adv="${t.id}" aria-label="Status: ${stName(t)}. Weiterschalten"></button><div class="hm"><div class="ht">${pb(t)}${calI(t)}<span>${esc(t.title)}</span>${t.ms?MSI:""}${t.rec?RECI:""}</div><div class="hs">${metaL(t).map(esc).join(" · ")||"&nbsp;"}${isBlocked(t)?' · <span class="blk">blockiert</span>':""}</div></div><span class="hd${isLate(t)?" late":""}">${fl?"nicht geschafft":dn_?fd(t.end):rel(t)}</span></div>`}
 function table(list){
   const ih=(g,c="")=>`<h3 class="igh${c}"><i class="dt" style="background:${g.c}"></i><span>${esc(g.l)}</span><em>${g.L.length}</em></h3>`;
   if(isPhone())return`<div class="ilist">`+groups2(list).map(g=>(g.l!=null?ih(g):"")+(g.S?g.S.map(h=>ih(h," igh2")+`<div class="igrp">${h.L.map(lrow).join("")}</div>`).join(""):`<div class="igrp">${g.L.map(lrow).join("")}</div>`)).join("")+`</div>`;
   const th=(g,c="")=>`<tr class="grp${c}"><td colspan="6"><i class="dt" style="background:${g.c}"></i>${esc(g.l)}<em>${g.L.length}</em></td></tr>`;
-  const row=t=>`<tr class="row" data-id="${t.id}"${t.prio?` data-pr="${t.prio}"`:""}><td>${pjh(t)}${pb(t)}${esc(t.title)} ${isBlocked(t)?'<span class="blk">blockiert</span>':""}<span class="ic">${t.ms?MSI:""}${t.rec?RECI:""}${extra(t)}</span></td><td>${tgs(t).map(chip).join("")}</td><td>${esc(t.who)}</td><td>${fd(t.start)}</td><td class="${isLate(t)?"late":""}">${fd(t.end)}</td><td><span class="st ${t.status}${isFail(t)?" fail":""}">${stName(t)}</span></td></tr>`;
+  const row=t=>`<tr class="row" data-id="${t.id}"${t.prio?` data-pr="${t.prio}"`:""}><td>${pjh(t)}${pb(t)}${calI(t)}${esc(t.title)} ${isBlocked(t)?'<span class="blk">blockiert</span>':""}<span class="ic">${t.ms?MSI:""}${t.rec?RECI:""}${extra(t)}</span></td><td>${tgs(t).map(chip).join("")}</td><td>${forAll(t)?'<span class="mut" title="Termin ohne Zuständigen: steht bei allen">alle</span>':esc(t.who)}</td><td>${fd(t.start)}</td><td class="${isLate(t)?"late":""}">${fd(t.end)}</td><td><span class="st ${t.status}${isFail(t)?" fail":""}">${stName(t)}</span></td></tr>`;
   return`<div class="wrap"><table><tr><th>Aufgabe</th><th>Tags</th><th>Wer</th><th>Beginn</th><th>Ende</th><th>Status</th></tr>`+
   groups2(list).map(g=>(g.l!=null?th(g):"")+(g.S?g.S.map(h=>th(h," grp2")+h.L.map(row).join("")).join(""):g.L.map(row).join(""))).join("")+`</table></div>`;
 }
@@ -2682,7 +2735,7 @@ function gantt(list){
     /* 1.50: Enden zum Verkürzen/Verlängern: sichtbarer Griff, große Greiffläche (auch mit dem Finger sofort ziehbar) */
     const hw=Math.min(16,Math.max(8,p.w/3)),hd2=t.ms?"":`<rect data-h="s" class="gh1" x="${p.x-6}" y="${p.y+4}" width="${hw+6}" height="${ROW-8}"/><rect data-h="e" class="gh1" x="${p.x+p.w-hw}" y="${p.y+4}" width="${hw+4}" height="${ROW-8}"/><rect class="ghv" x="${p.x+3}" y="${cy-6}" width="3" height="12" rx="1.5"/><rect class="ghv" x="${p.x+p.w-6}" y="${cy-6}" width="3" height="12" rx="1.5"/>`;
     gd+=`<g data-id="${t.id}" data-gk="${esc(gkOf.get(t.id)||"")}" class="gbar${isFail(t)?" gfail":""}"${t.status==="done"?' opacity=".72"':""}>${body}${lbl}${t.status==="done"?"":hd2+`<circle data-h="dep" class="gdh" cx="${p.x+p.w+(t.ms?1:0)+16}" cy="${cy}" r="11"/><circle data-h="dep" class="gdep" cx="${p.x+p.w+(t.ms?1:0)+11}" cy="${cy}" r="5"/>`}</g>`});
-  const rows=items.map(it=>it.g?`<div class="gr gh2${it.lv===2?" gh3":""}" data-lv="${it.lv}" data-gk="${esc(it.g.k)}" style="--tc:${it.g.c}"><i class="dt" style="background:${it.g.c}"></i><span>${esc(it.g.l)}</span><em>${it.g.L.length}</em></div>`:`<div class="gr${linkFrom===it.t.id?" lfrom":""}" data-id="${it.t.id}" data-gk="${esc(it.gk||"")}" title="${esc(it.t.title)}"><span class="ggrip" data-ggrip="${it.t.id}" aria-label="Reihenfolge ändern"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></span><i class="dt ${it.t.status}"></i>${pb(it.t)}<span>${esc(it.t.title)}</span>${avsH(it.t,2)}</div>`).join("");
+  const rows=items.map(it=>it.g?`<div class="gr gh2${it.lv===2?" gh3":""}" data-lv="${it.lv}" data-gk="${esc(it.g.k)}" style="--tc:${it.g.c}"><i class="dt" style="background:${it.g.c}"></i><span>${esc(it.g.l)}</span><em>${it.g.L.length}</em></div>`:`<div class="gr${linkFrom===it.t.id?" lfrom":""}" data-id="${it.t.id}" data-gk="${esc(it.gk||"")}" title="${esc(it.t.title)}"><span class="ggrip" data-ggrip="${it.t.id}" aria-label="Reihenfolge ändern"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></span><i class="dt ${it.t.status}"></i>${pb(it.t)}${calI(it.t)}<span>${esc(it.t.title)}</span>${avsH(it.t,2)}</div>`).join("");
   const seg=[["day","Tage"],["week","Wochen"],["month","Monate"],["year","Jahre"]].map(([k,l])=>`<button data-gm="${k}" class="${k===mode?"on":""}">${l}</button>`).join("");
   return`<div class="gctl"><div class="seg">${seg}</div><label class="gzoom" title="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M20 20l-4.6-4.6"/></svg><input type="range" id="gzoom" min="50" max="250" step="10" value="${Math.round(gzoom*100)}" aria-label="Zoom des Zeitstrahls"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M11 8.5v5M20 20l-4.6-4.6"/></svg></label><button class="btn ghost sm" data-gtoday>Heute</button></div>`+(linkFrom?`<div class="phint">„${esc((byId(linkFrom)||{}).title||"")}“ verknüpfen: Aufgabe antippen, die danach kommt.</div>`:"")+
   `<div class="gwrap"><div class="gl"><div class="glh" style="--hd:${HEAD}px"></div>${rows}<div class="glg" style="--hd:${HEAD}px" role="separator" aria-label="Breite der Beschriftung ändern" title="Ziehen zum Ändern, Doppeltippen zum Zurücksetzen"></div></div><div class="gs" style="width:${W}px"><svg class="gh" width="${W}" height="${HEAD}">${hd}</svg><svg class="gb" width="${W}" height="${BH}" data-tx="${tdx}" data-ppd="${PPD}"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--acc)"/></marker><linearGradient id="gGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${gd}</svg></div></div>`;

@@ -10,10 +10,10 @@ const monOf=d=>d-(fromDn(d).getUTCDay()+6)%7;
 const pLabel=d=>WDS[(fromDn(d).getUTCDay()+6)%7]+" "+fd(iso(fromDn(d)));
 const inboxL=()=>RAW.filter(t=>t.inbox&&!t.del&&!t.arch&&t.status!=="done");
 function calSwitch(){const m=calModeNow();return`<div class="calmode hpick" role="tablist" aria-label="Ansicht">${[["monat","Monat"],["plan","Planen"]].map(([k,n])=>`<button type="button" role="tab" data-calm="${k}" class="${m===k?"on":""}" aria-selected="${m===k}">${n}</button>`).join("")}</div>`}
-function pChip(t,i){const meta=tgs(t).slice(0,1),dur=dn(t.end)-dn(t.start);
+function pChip(t,i){const meta=t.cal?[t.cal.time,t.cal.name].filter(Boolean):tgs(t).slice(0,1),dur=dn(t.end)-dn(t.start);
   return`<div class="pch${t.status==="done"?" done":""}${isFail(t)?" fail":""}${planPick===t.id?" picked":""}${t.prio?" p"+t.prio:""}" data-id="${t.id}" style="--i:${Math.min(i,8)}">`
    +`<span class="pgrip" data-pgrip="${t.id}" role="button" tabindex="0" aria-label="„${esc(t.title)}“ verschieben"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`
-   +`<span class="pct"><b>${esc(t.title)}</b>${meta.length||dur>0||t.rec?`<small>${[...meta.map(esc),dur>0?(dur+1)+" Tage":"",t.rec?"↻":""].filter(Boolean).join(" · ")}</small>`:""}</span>${avsH(t,2)}</div>`}
+   +`<span class="pct"><b>${calI(t)}${esc(calT(t))}</b>${meta.length||dur>0||t.rec?`<small>${[...meta.map(esc),dur>0?(dur+1)+" Tage":"",t.rec?"↻":""].filter(Boolean).join(" · ")}</small>`:""}</span>${avsH(t,2)}</div>`}
 const pSort=(a,b)=>(a.status==="done")-(b.status==="done")||(a.prio||9)-(b.prio||9)||a.title.localeCompare(b.title,"de");
 function plan(list){
   const T=today(),W=planWeeks();if(planFrom===null)planFrom=monOf(T);const from=planFrom,to=from+W*7-1;
@@ -34,8 +34,19 @@ function plan(list){
    +`<div class="plan${planPick?" picking":""}"><aside class="pbox" data-pbox="1" aria-label="Sammelkorb"><h3>Sammelkorb <em>${box.length}</em></h3>`
    +`<input class="pin" data-pin="box" placeholder="Neue Aufgabe ohne Tag, Enter" enterkeyhint="done" autocomplete="off">`
    +`<div class="pchips">${box.length?box.map(pChip).join(""):`<p class="pnone">Hier sammeln, was noch keinen Tag hat. Dann auf einen Tag ziehen.</p>`}</div>`
+   +asgBox(list,T)
    +(late.length?`<h3 class="plate">Liegen geblieben <em>${late.length}</em></h3><div class="pchips">${late.map(pChip).join("")}</div>`:"")
    +`</aside><div class="pgrid">${weeks}</div></div>`}
+/* 1.55: Termine aus dem Kalender ohne Zuständigen, nächste 14 Tage: Person antippen weist zu. Bis dahin sehen ihn alle. */
+const ASG_DAYS=14;
+function asgL(list,T){return list.filter(t=>t.cal&&!wl(t).length&&t.status!=="done"&&dn(t.end)>=T&&dn(t.start)<T+ASG_DAYS).sort((a,b)=>dn(a.start)-dn(b.start)||a.title.localeCompare(b.title,"de"))}
+function asgBox(list,T){const L=asgL(list,T);if(!L.length)return"";const P=allWho().slice(0,6);
+  return`<h3 class="pasgh">Termine zuweisen <em>${L.length}</em></h3><p class="pnone">Nächste ${ASG_DAYS} Tage aus dem Kalender, noch ohne Zuständigen. Bis dahin stehen sie bei allen.</p><div class="pasgl">`
+   +L.map(t=>`<div class="pasg" data-id="${t.id}"><span class="pct"><b>${calI(t)}${esc(calT(t))}</b><small>${[pLabel(dn(t.start))+(t.end>t.start?" – "+pLabel(dn(t.end)):""),t.cal.time&&t.cal.time+" Uhr",t.cal.name].filter(Boolean).map(esc).join(" · ")}</small></span>`
+     +`<span class="pwho">${P.map(w=>`<button type="button" class="av ${avc(w)}" data-pasg="${t.id}" data-w="${esc(w)}" aria-label="${esc(w)} zuweisen" title="${esc(w)}">${esc(w[0].toUpperCase())}</button>`).join("")}</span></div>`).join("")+`</div>`}
+async function asgDo(id,w){const t=byId(id);if(!t)return;const u={...t,who:w};u.log=diffLog(t,u);lastMoved=id;await saveTask(u);hap(8);
+  toast(`„${t.title}“ → ${w}`,()=>{const c=byId(id);if(c)saveTask({...c,who:t.who||""})})}
+$("main").addEventListener("click",e=>{const b=e.target.closest("[data-pasg]");if(!b)return;e.stopPropagation();e.preventDefault();asgDo(b.dataset.pasg,b.dataset.w)},true);
 /* Kalenderwoche nach ISO: zählt nach dem Donnerstag der Woche */
 function kw(d){const th=monOf(d)+3,y=fromDn(th).getUTCFullYear();return 1+Math.floor((th-Date.UTC(y,0,1)/864e5)/7)}
 const fActive=()=>!!fwho.size||!!($("q")&&$("q").value.trim());

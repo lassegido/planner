@@ -36,7 +36,9 @@ const projChip=t=>t.proj?`<span class="tag proj" style="--tc:${pcol(t.proj)}">${
 const fullReg=()=>[...allTags().map(n=>{const o={n,c:colorKey(n)},i=tagIconStored(n);if(i)o.i=i;return o}),...allProjs().map(n=>({n,c:pcolorKey(n),p:1}))];
 /* 1.51: Verantwortlich ist jetzt auch Mehrfachauswahl (wie Tag, Projekt, Priorität); „__none“ = nicht zugewiesen */
 let fwho=new Set();
-const whoOk=t=>!fwho.size||[...fwho].some(k=>k==="__none"?!t.who:wl(t).includes(k));
+/* 1.55: Termin aus dem Kalender ohne Zuständigen gehört allen, bis jemand ihn übernimmt */
+const CALTAG="Kalender",forAll=t=>!!t.cal&&!wl(t).length;
+const whoOk=t=>!fwho.size||[...fwho].some(k=>k==="__none"?!t.who:wl(t).includes(k)||forAll(t));
 const tagOk=t=>(!ftags.size||[...ftags].some(k=>k==="__none"?!tgs(t).length:tgs(t).includes(k)))&&(!fprojs.size||[...fprojs].some(k=>k==="__none"?!t.proj:t.proj===k))&&(!fprios.size||fprios.has(t.prio||0));
 /* Gruppen nach einem Merkmal (by: tag, proj, prio, who). 1.54: zweite Ebene über grp2 („Dann gruppieren“), siehe groups2 */
 const GSEP="\u001f";

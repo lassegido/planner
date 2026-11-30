@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.55.0
+- **Termine aus dem Kalender als Aufgaben** (Outlook über Home Assistant):
+  - Einstellungen → Home Assistant → **Kalender**: alle Kalender aus Home Assistant, einzeln ein- und ausschaltbar. Je Kalender optional eine zuständige Person (z. B. „Arbeit Lasse“ → Lasse). Anleitung für Outlook und „Remote Calendar“ steht dort.
+  - Termine der nächsten 4 Wochen werden Aufgaben mit **Kalenderzeichen**, **Uhrzeit vorn im Titel** („14:30 Kinderarzt“), Tags **„Kalender“** und **Kalendername**, Ort in der Notiz. Mehrtägige Termine laufen über mehrere Tage, ohne Uhrzeit.
+  - **Mitziehen:** Ändert sich ein Termin, folgen Titel, Datum und Ort, solange die Aufgabe offen ist. Zuständigkeit, eigene Notizen, Checkliste und eigene Tags bleiben. Gelöschte Termine landen im Papierkorb, selbst gelöschte kommen nicht wieder. Abgleich alle 15 Minuten und mit „Jetzt abgleichen“.
+  - **Ohne Zuständigen gehört ein Termin allen:** Er steht bei jeder Person (Start „Meine“, Personenfilter, Erinnerung), mit „alle“ in der Metazeile. Nach dem Ende gilt er als erledigt. Zugewiesene Termine hakt man wie jede Aufgabe ab.
+  - **Kalender → Planen → „Termine zuweisen“:** die nächsten 14 Tage ohne Zuständigen, Kürzel antippen weist zu (mit Rückgängig).
+
 ## 1.54.1
 - **Zeitstrahl: Personen-Kürzel verdecken den Balken nicht mehr.** Statt eines Kreises am Balkenanfang zeigt jetzt eine schmale Linie in Personenfarbe unter dem Balken, wer verantwortlich ist (bei mehreren Personen geteilt). Die Kürzel stehen links in der Zeile, auf dem Handy das erste.
 - **Kopfzeile mit den Tagen bleibt über den Balken**, auch in Safari auf dem iPhone, wenn man im Zeitstrahl nach unten scrollt.

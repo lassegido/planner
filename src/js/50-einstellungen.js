@@ -22,12 +22,18 @@ $("a_empty").onclick=async()=>{const T=RAW.filter(t=>t.del);if(T.length&&await c
 /* Einstellungen */
 let sPage="main";
 const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',CK='<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
+const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
 const PREV='<div class="prev" aria-label="Vorschau"><div class="pv-side"><i></i><i></i><i></i></div><div class="pv-main"><div class="pv-h">Planner</div><div class="pv-cols"><div><em class="c1"></em><span>Dachrinne reinigen</span></div><div><em class="c2"></em><span>Kinderzimmer streichen</span></div><div><em class="c3"></em><span>Steuer abheften</span></div></div><div class="pv-b"><b>Speichern</b><u>Abbrechen</u></div></div></div>';
 const srow=(a,l,v,x,chev=true)=>`<button class="srow" ${a}>${x||""}<span>${l}</span>${v!=null?`<em>${v}</em>`:""}${chev?CH:""}</button>`;
 const REMT=[];for(let h=5;h<=22;h++){REMT.push(String(h).padStart(2,"0")+":00");if(h<22)REMT.push(String(h).padStart(2,"0")+":30")}
 const ntfName=x=>x.replace(/^mobile_app_/,"").split("_").map(w=>w==="von"?w:w==="iphone"?"iPhone":w==="ipad"?"iPad":w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
 async function haSave(o){try{const r=await api("api/ha-settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});if(r.ha)haInfo=r.ha}catch(e){toast("Speichern fehlgeschlagen")}}
+/* 1.55: Kalender */
+let calInfo=null;
+async function loadCals(){try{calInfo=await api("api/calendars")}catch(e){calInfo={ok:false,error:"Server nicht erreichbar",cals:[]}}if($("dls").open&&sPage==="cal")drawSettings()}
+async function calSave(cal){try{const r=await api("api/calendars",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cal})});if(!r.ok)toast("Abgleich fehlgeschlagen: "+(r.error||""));else if(r.changed)toast(r.changed+(r.changed===1?" Termin":" Termine")+" übernommen oder aktualisiert")}catch(e){toast("Speichern fehlgeschlagen")}
+  await loadCals();try{await pull(true)}catch(_){}}
+const fTime=u=>{const d=new Date(u+"Z");return isNaN(d)?"":d.toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr"};
 async function loadAvail(){try{const r=await api("api/ha-notify");haAvail=r.services||[]}catch(e){haAvail=[]}if($("dls").open&&sPage==="rem")drawSettings()}
 const sopt=(a,l,on,x,st)=>`<button class="srow opt${on?" on":""}" ${a}>${x||""}<span${st?` style="${st}"`:""}>${l}</span>${on?CK:""}</button>`;
 function dpHtml(l,d){const dk=isDark(),v=l?(dk?d:l):null,c=v?[v[0],v[9],v[11]]:dk?["#0E1E27","#0A171E","#6CB6E4"]:["#F5F3EB","#2D6786","#387CA3"];return `<span class="dp" style="background:${c[0]}"><i style="background:${c[1]}"></i><b style="background:${c[2]}"></b><u style="background:${c[2]}"></u></span>`}
@@ -52,6 +58,7 @@ function drawSettings(){
         srow("",`Verbindung`,hi.api?"Aktiv":"Nicht verfügbar",null,false)
        +(hi.api?srow('data-go="rem"',`Erinnerung`,n?n+" Gerät"+(n===1?"":"e")+" · "+esc(hi.time)+" Uhr":"Aus"):srow("",`Erinnerung`,"Aus",null,false))
        +(hi.api?srow('data-go="alexa"',`Alexa`,hi.alexa?(hi.echos?hi.echos+" Echo"+(hi.echos===1?"":"s"):"An"):"Aus"):"")
+       +(hi.api?srow('data-go="cal"',`Kalender`,hi.cal?hi.cal+" Kalender":"Aus"):"")
        +srow('data-go="show"',`Anzeige für Echo Show`,"Link")
        +srow('data-go="ki"',`KI-Assistent`,hi.ai?"Gemini":"Aus")
        +srow("","Sensoren",hi.sensors?"Aktiv":"Aus",null,false)
@@ -107,6 +114,18 @@ function drawSettings(){
      +(hi.aiapp?grp(srow('data-act="kidel"',"<span class=\"bad\">Schlüssel entfernen</span>",null,null,false)):"")
      +`<p class="sgt">Modell</p>`+grp([["gemini-flash-lite-latest","Flash-Lite","schnell, größtes Gratis-Kontingent"],["gemini-flash-latest","Flash","gründlicher, kleineres Kontingent"]].map(([k,l,d])=>sopt(`data-set="aimodel:${k}"`,`${l}<small>${d}</small>`,(hi.model||"gemini-flash-lite-latest")===k)).join(""))
      +cap("Die KI arbeitet nur auf Knopfdruck („Mit KI ausfüllen“) und einmal für neue Tag-Symbole. Der Planner begrenzt sie selbst: Flash-Lite höchstens 100, Flash höchstens 15 Anfragen am Tag, 20 pro Stunde, weit unter Googles Gratis-Grenze. Meldet Google trotzdem ein Limit, ruht sie bis morgen. Gesendet wird nur der Aufgabentext."+(hi.aicfg&&hi.aiapp?" Der hier gesicherte Schlüssel hat Vorrang vor dem aus der Add-on-Konfiguration.":""));
+  }else if(sPage==="cal"){
+    /* 1.55: Kalender aus Home Assistant wählen; je Kalender optional eine zuständige Person */
+    const c=calInfo;
+    if(c===null)h=cap("Kalender werden geladen …");
+    else if(!c.ok)h=cap("Home Assistant ist gerade nicht erreichbar: "+esc(c.error||""));
+    else{const on=c.cals.filter(x=>x.on);
+      h=`<p class="sgt">Als Aufgaben übernehmen</p>`+(c.cals.length?grp(c.cals.map(x=>sopt(`data-set="cal:${esc(x.id)}"`,esc(x.name)+(x.err?`<small class="bad">Abruf fehlgeschlagen</small>`:""),x.on)).join("")):cap("In Home Assistant ist noch kein Kalender eingerichtet. So geht es unten."))
+       +cap(`Termine der nächsten ${c.days/7} Wochen werden zu Aufgaben mit Kalenderzeichen und den Tags „Kalender“ und dem Kalendernamen. Ändert sich ein Termin, zieht die Aufgabe mit; wird er gelöscht, landet sie im Papierkorb. Zuständigkeit, Notizen und Checkliste bleiben.`)
+       +(on.length?`<p class="sgt">Zuständig</p>`+grp(on.map(x=>srow(`data-calw="${esc(x.id)}"`,esc(x.name),x.who?esc(x.who):"Niemand")).join(""))
+         +cap("Bei „Niemand“ steht der Termin bei allen, bis ihn jemand übernimmt (Kalender → Planen → Termine zuweisen). Ohne Zuständigen gilt er nach dem Ende als erledigt."):"")
+       +grp(srow(`data-act="calsync"${on.length?"":" disabled"}`,"Jetzt abgleichen",c.last?"zuletzt "+esc(fTime(c.last)):null,null,false))
+       +`<p class="sgt">Outlook einrichten (einmalig)</p>`+`<ol class="ssteps"><li><b>Outlook im Web:</b> Einstellungen → Kalender → Freigegebene Kalender → „Kalender veröffentlichen“. Kalender wählen, „Kann alle Details anzeigen“, Veröffentlichen, den <b>ICS-Link</b> kopieren.</li><li><b>Home Assistant:</b> Einstellungen → Geräte &amp; Dienste → Integration hinzufügen → „Remote Calendar“. Namen eingeben (z. B. Familie), Link einfügen. Für jeden Kalender wiederholen.</li><li><b>Hier</b> den Kalender oben einschalten.</li></ol>`+cap("Wer den ICS-Link hat, kann den Kalender lesen. Nicht weitergeben; in Outlook lässt er sich jederzeit zurücksetzen.")}
   }else if(sPage==="remt"){
     h=grp(REMT.map(t=>sopt(`data-set="rtime:${t}"`,t+" Uhr",t===(haInfo&&haInfo.time))).join(""));
   }else if(sPage==="theme"){
@@ -131,12 +150,16 @@ $("s_body").onclick=async e=>{
   if(d.nw){const sv=d.nw,cur=((haInfo&&haInfo.nwho)||{})[sv]||"";
     const v=await sheet("Erinnerung auf „"+ntfName(sv)+"“ für",[{items:[...allWho().map(w=>({t:w,v:w,cur:w===cur})),{t:"Alle Aufgaben",v:"__all",cur:!cur}]}]);
     if(v){await haSave({notify_who:{[sv]:v==="__all"?"":v}});drawSettings()}return}
-  if(d.go){sPage=d.go;if(d.go==="ki")kiMsg=null;if(d.go==="rem"&&haAvail===null)loadAvail();drawSettings();$("dls").scrollTop=0;return}
+  if(d.calw){const x=(calInfo&&calInfo.cals||[]).find(c=>c.id===d.calw);if(!x)return;
+    const v=await sheet("Termine aus „"+x.name+"“ zuständig",[{items:[...allWho().map(w=>({t:w,v:w,cur:w===x.who})),{t:"Niemand (alle sehen sie)",v:"__none",cur:!x.who}]}]);
+    if(v){await calSave({[x.id]:{on:true,who:v==="__none"?"":v}})}return}
+  if(d.go){sPage=d.go;if(d.go==="ki")kiMsg=null;if(d.go==="cal")loadCals();if(d.go==="rem"&&haAvail===null)loadAvail();drawSettings();$("dls").scrollTop=0;return}
   if(d.set){const i=d.set.indexOf(":"),k=d.set.slice(0,i),v=d.set.slice(i+1);
     if(k==="theme"){prefSet("theme",v);applyTheme()}else if(k==="des"){prefSet("design",v);prefSet("acc","");applyTheme()}
     else if(k==="ntf"){const cur=new Set((haInfo&&haInfo.notify)||[]);cur.has(v)?cur.delete(v):cur.add(v);await haSave({notify:[...cur]})}
     else if(k==="rtime"){await haSave({time:v});sPage="rem"}
     else if(k==="aimodel")await haSave({ai_model:v});
+    else if(k==="cal"){const x=(calInfo&&calInfo.cals||[]).find(c=>c.id===v);if(x){await calSave({[v]:{on:!x.on,who:x.who}});return}}
     else if(k==="alexa"){await haSave({alexa:v==="1"});setTimeout(async()=>{try{if(typeof pull==="function")await pull(true)}catch(_){}if(sPage==="alexa")drawSettings()},6000)}
     else if(k==="fun"){prefSet("fun",v==="1"?"":"0");render()}
     else if(k==="acc"){prefSet("acc",v);applyTheme()}else if(k==="font"){prefSet("font",v);applyFont()}else if(k==="me")prefSet("me",v);
@@ -162,6 +185,7 @@ $("s_body").onclick=async e=>{
     drawSettings()}
   else if(d.act==="kidel"){if(!await confirmSheet("Gemini-Schlüssel entfernen?","Entfernen"))return;await haSave({ai_key:""});kiMsg=["Schlüssel entfernt.",0];drawSettings()}
   else if(d.act==="kitest"){kiMsg=["Teste …",0];drawSettings();const err=await kiCheck();kiMsg=err?["Prüfung fehlgeschlagen: "+err,1]:["Die KI antwortet, alles ist bereit.",0];drawSettings()}
+  else if(d.act==="calsync"){b.disabled=true;await calSave({});toast("Kalender abgeglichen")}
   else if(d.act==="hatest"){try{const r=await api("api/ha-test",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});$("dls").close();toast(r.ok?"Testnachricht gesendet":"Fehlgeschlagen: "+r.error)}catch(e){toast("Server nicht erreichbar")}}
 };
 

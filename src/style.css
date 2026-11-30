@@ -1255,3 +1255,13 @@ tr.grp2 td{padding-left:1.8rem;font-size:.8rem;background:color-mix(in srgb,var(
 #f_ck .ck input.ct{-webkit-touch-callout:none}
 /* 1.54.1: Kopfzeile des Zeitstrahls bleibt über den Balken (Safari zeichnete animierte Balken sonst über die feststehende Kopfzeile) */
 .gb{position:relative;z-index:0;isolation:isolate}.gh{z-index:3;transform:translateZ(0)}
+/* 1.55: Kalenderzeichen vor Terminen aus dem Kalender */
+.cali{display:inline-block;width:.95em;height:.95em;margin-right:.3em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.7;flex:none}
+/* 1.55: Planen – Termine zuweisen */
+.pasgh{margin-top:1rem}.pasgl{display:flex;flex-direction:column;gap:.4rem}
+.pasg{display:flex;align-items:center;gap:.5rem;padding:.45rem .5rem .45rem .7rem;border-radius:.8rem;background:var(--card);box-shadow:var(--sh1);cursor:pointer}
+.pasg .pct{flex:1;min-width:0;display:flex;flex-direction:column}.pasg .pct b{font-size:.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pasg .pct small{color:var(--mut);font-size:.75rem}
+.pasg .pwho{display:flex;gap:.3rem;flex:none}
+.pasg .pwho .av{width:2.2rem;height:2.2rem;font-size:.8rem;border:0;cursor:pointer;position:relative}
+.pasg .pwho .av::after{content:"";position:absolute;inset:-.3rem}
+.ssteps{margin:.2rem 1rem 1rem;padding-left:1.2rem;color:var(--mut);font-size:.84rem;line-height:1.45}.ssteps li{margin:.35rem 0}.ssteps b{color:var(--tx);font-weight:600}

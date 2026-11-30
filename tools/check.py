@@ -31,7 +31,8 @@ def main():
              ("Versionsnummer und Änderungsprotokoll", version_and_changelog),
              ("Python-Syntax Server", lambda: run(["-m", "py_compile", "planner/server.py"])),
              ("Server-Tests", lambda: run(["tools/test_server.py"])),
-             ("Home Assistant, Erinnerungen, Alexa", lambda: run(["tools/test_ha.py"]))]
+             ("Home Assistant, Erinnerungen, Alexa", lambda: run(["tools/test_ha.py"])),
+             ("Kalender-Abgleich", lambda: run(["tools/test_kalender.py"]))]
     if "--ohne-browser" not in sys.argv:
         steps.append(("Browser-Tests (Handy, iPad, Desktop)", lambda: run(["tools/test_browser.py"])))
     results = []
