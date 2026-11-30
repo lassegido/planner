@@ -21,7 +21,7 @@ Zuletzt vollständig geprüft: _noch nie_ (Version: –)
 - [ ] Zeitstrahl (1.54, iPad): Balken antippen öffnet die Aufgabe; Zoom-Regler ziehen; „Wochen“; Seitenleiste einklappen und wieder ausklappen.
 
 ## Kalender (1.55, einmalig einrichten)
-- [ ] Outlook-Kalender veröffentlichen, in Home Assistant als „Remote Calendar“ anlegen, im Planner unter Einstellungen → Kalender einschalten.
+- [ ] Outlook-Kalender veröffentlichen, in Home Assistant als „Externer Kalender“ (Remote Calendar) anlegen, im Planner unter Einstellungen → Kalender einschalten.
 - [ ] Nach „Jetzt abgleichen“: Termine mit Kalenderzeichen, Uhrzeit im Titel, Ort in der Notiz; mehrtägige über mehrere Tage im Zeitstrahl.
 - [ ] Termin in Outlook verschieben: nach höchstens 15 Minuten (oder „Jetzt abgleichen“) folgt die Aufgabe. Outlook aktualisiert veröffentlichte Kalender selbst nur alle paar Stunden.
 - [ ] Kalender → Planen → „Termine zuweisen“: Kürzel antippen weist zu.

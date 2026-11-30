@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.55.1
+- Kalender-Anleitung nennt die Integration so, wie Home Assistant sie auf Deutsch zeigt: „Externer Kalender“ (englisch „Remote Calendar“).
+
 ## 1.55.0
 - **Termine aus dem Kalender als Aufgaben** (Outlook über Home Assistant):
   - Einstellungen → Home Assistant → **Kalender**: alle Kalender aus Home Assistant, einzeln ein- und ausschaltbar. Je Kalender optional eine zuständige Person (z. B. „Arbeit Lasse“ → Lasse). Anleitung für Outlook und „Remote Calendar“ steht dort.
