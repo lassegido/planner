@@ -68,10 +68,39 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* Sprüche und GIFs je Person abschaltbar */
 const funOn=()=>prefGet("fun")!=="0";
 /* Feiern: nach dem Abhaken. Letzte Aufgabe des Tages → Konfetti; neues Abzeichen → Hinweis */
-function confetti(){if(!funOn()||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const box=document.createElement("div");box.className="confetti";box.setAttribute("aria-hidden","true");
-  const C=["var(--acc)","var(--sky)","var(--sun)","var(--sea)","var(--brick)"];
-  box.innerHTML=Array.from({length:48},(_,k)=>`<i style="left:${Math.random()*100}%;background:${C[k%5]};--d:${(Math.random()*.5).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--x:${Math.round(Math.random()*120-60)}px"></i>`).join("");
-  document.body.appendChild(box);setTimeout(()=>box.remove(),2600)}
+/* 1.58.2: Konfetti mit Physik (Canvas): zwei Kanonen unten links/rechts schießen nach oben, dazu ein kleiner Knall an der Stelle,
+   die man zuletzt angetippt hat. Jedes Stück hat Schwerkraft, Luftwiderstand, Flattern (dreht sich um die eigene Achse und zeigt
+   Vorder- und Rückseite) und blendet am Ende aus. Zeitbasiert (gleich schnell bei 60 und 120 Hz), etwa 5 s, spätestens nach 9 s entfernt. */
+let lastTap=null;document.addEventListener("pointerdown",e=>{lastTap={x:e.clientX,y:e.clientY,t:Date.now()}},{passive:true,capture:true});
+function confetti(){if(!funOn()||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const box=document.createElement("div");box.className="confetti";box.setAttribute("aria-hidden","true");
+  const cv=document.createElement("canvas");box.appendChild(cv);document.body.appendChild(box);
+  const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext("2d");if(!g){box.remove();return}g.scale(dpr,dpr);
+  const COL=[["#FF4D6D","#C9184A"],["#FFB703","#D98E04"],["#FFE066","#E0BE36"],["#2EC4B6","#1B998B"],["#3A86FF","#2563C9"],["#8338EC","#5F27B0"],["#FF7EB6","#D9558F"],["#F8F9FA","#C9CED4"]];
+  const S=Math.min(1.25,Math.max(.75,H/800)),G=.22*S,P=[];
+  const burst=(x,y,ang,spread,n,v0,delay)=>{for(let k=0;k<n;k++){const a=(ang+(Math.random()-.5)*spread)*Math.PI/180,v=v0*(.55+Math.random()*.55),c=COL[Math.random()*COL.length|0],r=Math.random();
+    P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:(r<.12?7:5+Math.random()*5)*S,h:(r<.12?7:r<.35?14+Math.random()*6:8+Math.random()*6)*S,f:r<.12?"c":"r",c,
+      rot:Math.random()*6.283,vr:(Math.random()-.5)*.22,tl:Math.random()*6.283,vt:.07+Math.random()*.16,wb:Math.random()*6.283,vw:.04+Math.random()*.07,
+      age:-(delay||0),ttl:240+Math.random()*110,dr:.975+Math.random()*.012})}};
+  const v0=Math.sqrt(2*G*H*.92)*1.42;
+  burst(-10,H+10,-64,38,75,v0);burst(W+10,H+10,-116,38,75,v0);
+  burst(-10,H+10,-70,26,30,v0*.9,14);burst(W+10,H+10,-110,26,30,v0*.9,14);
+  if(lastTap&&Date.now()-lastTap.t<4000)burst(lastTap.x,lastTap.y,-90,150,36,v0*.42);
+  let last=performance.now();
+  const step=now=>{const dt=Math.min(3,(now-last)/16.667);last=now;g.clearRect(0,0,W,H);let alive=0;
+    for(const p of P){p.age+=dt;if(p.age<0){alive++;continue}if(p.age>p.ttl||p.y>H+40)continue;alive++;
+      const d=Math.pow(p.dr,dt);p.vx*=d;p.vy=p.vy*d+G*dt;
+      const term=1.45*S;if(p.vy>term)p.vy+=(term-p.vy)*.12*dt; /* Endgeschwindigkeit: Papier segelt */
+      p.wb+=p.vw*dt;p.tl+=p.vt*dt;p.rot+=p.vr*dt;
+      p.x+=(p.vx+Math.sin(p.wb)*(p.vy>0?1.5:.3)*S)*dt;p.y+=p.vy*dt;
+      const fl=Math.cos(p.tl),a=p.age>p.ttl-50?Math.max(0,(p.ttl-p.age)/50):1;
+      g.save();g.globalAlpha=a;g.translate(p.x,p.y);g.rotate(p.rot);g.scale(1,Math.max(.08,Math.abs(fl)));
+      g.fillStyle=fl>0?p.c[0]:p.c[1];
+      if(p.f==="c"){g.beginPath();g.arc(0,0,p.w/2,0,6.283);g.fill()}else g.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      g.restore()}
+    if(alive)requestAnimationFrame(step);else box.remove()};
+  requestAnimationFrame(step);setTimeout(()=>box.remove(),9000)}
 function badgeKey(){return"haus-badges-"+(prefGet("me")||"alle")}
 function newBadges(){const s=motStats(motScope()),got=BADGES.filter(b=>bOn(b,s)).map(b=>b[0]);let seen=null;try{seen=JSON.parse(localStorage.getItem(badgeKey())||"null")}catch(_){}
   try{localStorage.setItem(badgeKey(),JSON.stringify(got))}catch(_){}

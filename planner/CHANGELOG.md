@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.58.2
+- **Echtes Konfetti:** zwei Konfetti-Kanonen schießen von unten links und rechts bis fast nach oben, dazu ein kleiner Knall dort, wo man gerade getippt hat. Die Schnipsel haben Schwerkraft und Luftwiderstand, flattern und drehen sich (Vorder- und Rückseite in zwei Tönen), segeln langsam herab und blenden aus (etwa 5 Sekunden). Kräftige Partyfarben statt der Farben der Farbwelt; flüssig bei 60 und 120 Hz. Bei „Bewegung reduzieren“ und ausgeschaltetem „Sprüche, GIFs und Konfetti“ weiterhin kein Konfetti.
+
 ## 1.58.1
 - **„Keine Verbindung zum Server“ nach dem Aufwachen:** Die Home-Assistant-App meldet nach längerer Pause (z. B. über Nacht) etwa eine Minute lang „nicht angemeldet“ (401), bis sie die Anmeldung selbst erneuert hat – der Planner-Server war die ganze Zeit erreichbar. Jetzt:
   - Kein Schreck-Hinweis in den ersten 45 Sekunden; der Planner versucht es alle 3 Sekunden leise erneut.

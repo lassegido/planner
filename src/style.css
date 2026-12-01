@@ -1010,8 +1010,7 @@ html.kiosk #main{padding:0;margin:0;max-width:none}
 .bdg.on svg{stroke:var(--sun);fill:color-mix(in srgb,var(--sun) 22%,transparent);opacity:1}
 .bdg:active{background:var(--line)}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
-.confetti i{position:absolute;top:-1rem;width:.5rem;height:.8rem;border-radius:.12rem;animation:cfall 1.9s var(--d) cubic-bezier(.25,.6,.4,1) forwards}
-@keyframes cfall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
+.confetti canvas{display:block}
 .meme{margin:.65rem 0 0;font:italic 600 .95rem/1.35 var(--disp);color:var(--tx);opacity:.85}
 .meme::before{content:"“";margin-right:.15rem;color:var(--acc)}
 /* 1.35: Spiel-Karte ganz oben auf der Startseite (kompakt) */
