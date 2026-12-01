@@ -35,7 +35,7 @@ VENDOR_NEEDED = ("jspdf.umd.min.js", "exceljs.min.js", "fonts.css")
 ARTIFACT_ONLY = {"lsGet", "lsSet", "lsGetReg", "lsSetReg", "metaCol"}
 # Eingebaute Browser-Funktionen und Schlüsselwörter, die in Add-on-Varianten aufgerufen werden dürfen
 BUILTIN = set("""if for while switch catch return function typeof await async new fetch setInterval setTimeout clearTimeout
-JSON Object Array String Number Boolean Error Blob File URL Promise Math Date matchMedia encodeURIComponent""".split())
+JSON Object Array String Number Boolean Error Blob File URL Promise Math Date matchMedia encodeURIComponent Map Set""".split())
 PWA = ('<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
        '<link rel="icon" type="image/png" href="icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes">'
        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Planner">'

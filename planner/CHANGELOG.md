@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.58.1
+- **„Keine Verbindung zum Server“ nach dem Aufwachen:** Die Home-Assistant-App meldet nach längerer Pause (z. B. über Nacht) etwa eine Minute lang „nicht angemeldet“ (401), bis sie die Anmeldung selbst erneuert hat – der Planner-Server war die ganze Zeit erreichbar. Jetzt:
+  - Kein Schreck-Hinweis in den ersten 45 Sekunden; der Planner versucht es alle 3 Sekunden leise erneut.
+  - **Keine Änderung geht verloren:** Was in der Zeit abgehakt oder geändert wird, merkt sich der Planner (auch über Neuladen hinweg) und reicht es nach, sobald die Verbindung steht. Vorher konnte der nächste Abruf die Änderung überschreiben.
+  - Dauert es länger: Hinweis mit Zahl der wartenden Änderungen und Knopf „Neu laden“.
+
 ## 1.58.0
 - **Vereinfacht, ohne etwas wegzunehmen:**
   - **Vier statt fünf Reiter:** Start, Aufgaben, Zeitstrahl, Kalender. „Aufgaben“ hat oben den Umschalter **Liste | Board** und merkt sich die letzte Wahl. Tastenkürzel 2 = Liste, 3 = Board bleiben.
