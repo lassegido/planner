@@ -10,7 +10,7 @@ $("main").addEventListener("click",e=>{const b=e.target.closest("[data-hw]");if(
 $("q").oninput=render;
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;if("cw" in b.dataset){const v=b.dataset.cw;if(!v)fwho.clear();else fwho.has(v)?fwho.delete(v):fwho.add(v)}render()};
 /* 1.58: vier Reiter. „Aufgaben“ öffnet Liste oder Board, je nachdem, was zuletzt gewählt war (Umschalter oben in der Ansicht) */
-$("tabs").onclick=e=>{const bt=e.target.closest("button");let v=bt&&bt.dataset.v;if(!v)return;if(v==="list"&&prefGet("lbm")==="board")v="board";view=v;render()};
+$("tabs").onclick=e=>{const bt=e.target.closest("button");let v=bt&&bt.dataset.v;if(!v)return;if(v==="list"&&prefGet("lbm")==="board"&&!isEasy())v="board";view=v;render()};
 (function(){const s=$("splash");let seen=false;try{seen=sessionStorage.getItem("hp-start")}catch(e){}
   if(seen||reduced()){s.remove();return}
   try{sessionStorage.setItem("hp-start","1")}catch(e){}
@@ -26,4 +26,4 @@ init();
   if(view!==lastV){lastV=view;CSTAT.ansichten[view]=(CSTAT.ansichten[view]||0)+1}
   if(document.visibilityState!=="hidden")sViewChange(view);if(ms>200){CSTAT.langsam++;clog("Darstellung langsam",{ansicht:view,ms,aufgaben:RAW.length})}}}
 /* 1.57: Hinweis zur Nutzungsstatistik einmal nach dem Start (wenn Anmeldung und Einstellungen geladen sind) */
-setTimeout(statMaybe,3000);setTimeout(statMaybe,8000);
+setTimeout(modeMaybe,2000);setTimeout(statMaybe,6000);setTimeout(statMaybe,15000);setTimeout(statMaybe,40000);

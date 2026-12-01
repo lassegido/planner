@@ -152,6 +152,8 @@ function render(){
   if(view!=="home"&&isPhone())$("sub").innerHTML=n?`${fn} ${fn===1?"Aufgabe":"Aufgaben"}${fCount()||$("q").value.trim()?" (gefiltert)":""} · ${pct} % erledigt`+(late?` · <b class="hot">${late} überfällig</b>`:""):"Noch keine Aufgaben";
   else $("sub").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
   $("kpis").innerHTML=view==="home"?"":`<div class="kp"><div class="kn"><b><span data-n="${pct}">${pct}</span><i>%</i></b><span>erledigt · ${d} von ${nv}</span></div><div class="kn"><b data-n="${doing}">${doing}</b><span>in Arbeit</span></div><div class="kn ${late?"hot":""}"><b data-n="${late}">${late}</b><span>überfällig</span></div><div class="kn"><b data-n="${blk}">${blk}</b><span>blockiert</span></div></div>${n?`<div class="stripe" title="Erledigt · In Arbeit · Offen"><i class="s-x" style="flex:${d}"></i><i class="s-d" style="flex:${doing}"></i><i class="s-o" style="flex:${op}"></i></div>`:""}`;
+  /* 1.59: Version „Einfach“ – drei Reiter, kein Board/Zeitstrahl/Planen, schlankes Aufgabenblatt (nur ausgeblendet, Daten bleiben) */
+  document.documentElement.classList.toggle("easy",isEasy());if(isEasy()&&(view==="gantt"||view==="board"))view="list";
   document.body.dataset.view=view;[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.v===(view==="board"?"list":view)));$("ttl").textContent=view==="home"?"Start":{board:"Board",list:"Liste",gantt:"Zeitstrahl",cal:"Kalender"}[view];
     const whos=allWho();
   const ch=(attr,val,label,c,on)=>`<button data-${attr}="${esc(val)}" class="${on?"on":""}"><span>${attr==="cw"&&val&&val!=="__none"?`<i class="wd ${avc(val)}"></i>`:""}${esc(label)}</span><em>${c}</em></button>`;
@@ -189,7 +191,7 @@ function card(t,s,i=0){
   return`<div class="card ${s}${fl}${t.id===lastMoved?" pop":""}"${t.prio?` data-pr="${t.prio}"`:""} draggable="true" data-id="${t.id}" style="--i:${Math.min(i,8)}">${pjh(t)}<div class="ch"><button class="ring ${s}${fl}" data-adv="${t.id}" aria-label="Status: ${stName(t)}. Weiterschalten"></button><div class="t">${calI(t)}${esc(t.title)}</div>${avsH(t)}</div>${tg?`<div class="tg">${tg}</div>`:""}${a.length?`<div class="cb"><i style="width:${Math.round(k/a.length*100)}%"></i></div>`:""}<div class="cm"><span class="${late?"late":""}">${fl?'<b class="nfail">Nicht geschafft</b> · ':""}${dr(t)}</span><span class="ic">${t.ms?MSI:""}${t.rec?RECI:""}${extra(t)}${cl(t)}</span></div></div>`}
 let showDone=false;const DONE_MAX=20;
 /* 1.58: Liste und Board teilen sich den Reiter „Aufgaben“ */
-function lbSwitch(){return`<div class="calmode hpick lbmode" role="tablist" aria-label="Darstellung">${[["list","Liste"],["board","Board"]].map(([k,n])=>`<button type="button" role="tab" data-lbm="${k}" class="${view===k?"on":""}" aria-selected="${view===k}">${n}</button>`).join("")}</div>`}
+function lbSwitch(){if(isEasy())return"";return`<div class="calmode hpick lbmode" role="tablist" aria-label="Darstellung">${[["list","Liste"],["board","Board"]].map(([k,n])=>`<button type="button" role="tab" data-lbm="${k}" class="${view===k?"on":""}" aria-selected="${view===k}">${n}</button>`).join("")}</div>`}
 $("main").addEventListener("click",e=>{const b=e.target.closest("[data-lbm]");if(!b)return;view=b.dataset.lbm;prefSet("lbm",view);render()});
 function board(list){
   return`<div class="board">`+Object.keys(ST).map(s=>{let L=list.filter(t=>t.status===s);const all=L.length;

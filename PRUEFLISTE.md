@@ -20,6 +20,9 @@ Zuletzt vollständig geprüft: _noch nie_ (Version: –)
 - [ ] Checkliste (1.54): auf dem **Text** eines Punkts kurz gedrückt halten, dann ziehen: Punkt hebt sich, die anderen rutschen weg, nichts bleibt dazwischen hängen; danach geht keine Tastatur auf. Kurz antippen öffnet weiter die Tastatur.
 - [ ] Zeitstrahl (1.54, iPad): Balken antippen öffnet die Aufgabe; Zoom-Regler ziehen; „Wochen“; Seitenleiste einklappen und wieder ausklappen.
 
+## Zwei Versionen (1.59)
+- [ ] Lasse und Melanie werden je einmal gefragt (nicht auf jedem Gerät neu); „Einfach“ zeigt drei Reiter und das schlanke Blatt.
+
 ## Verbindung (1.58.1)
 - [ ] Morgens die HA-App öffnen (über Nacht im Hintergrund): kein „Keine Verbindung“ mehr; eine sofort abgehakte Aufgabe ist danach auch auf dem anderen Gerät erledigt.
 

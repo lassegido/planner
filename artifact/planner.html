@@ -1300,6 +1300,11 @@ dialog.consent .cbtn{display:flex;gap:.6rem;justify-content:flex-end;margin-top:
 .hfoot>.ovw:not([open]) summary em,.hfoot>.bdx:not([open]) .bgot{display:none}
 .hfoot>.bdx:not([open]) .pb,.hfoot>.bdx:not([open]) .bleft{display:none}.hfoot>details:not([open])>summary{min-height:3.6rem}
 .hfoot>.bdx:not([open]) .bnext small{display:none}.hfoot>details:not([open])>summary{align-items:center}
+/* 1.59: Version „Einfach“: Zeitstrahl-Reiter und Felder für Fortgeschrittene ausblenden. !important, weil manche Felder ihr display per JS setzen */
+:root.easy .xfull,:root.easy #tabs [data-v=gantt]{display:none!important}
+dialog.modeask .mopt{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;width:100%;margin:.6rem 0 0;padding:.85rem 1rem;border:1.5px solid var(--line);border-radius:1rem;background:var(--grp);color:var(--tx);text-align:left;cursor:pointer;min-height:2.85rem}
+dialog.modeask .mopt b{font-size:1.02rem}dialog.modeask .mopt span{font-size:.86rem;color:var(--mut);line-height:1.35}
+dialog.modeask .mopt:hover,dialog.modeask .mopt:focus-visible{border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -1374,7 +1379,7 @@ dialog.consent .cbtn{display:flex;gap:.6rem;justify-content:flex-end;margin-top:
   <div class="fg fgt"><input id="f_title" class="tin" autocomplete="off" placeholder="Was ist zu tun? z. B. Zaun streichen Sa #Garten" aria-label="Titel"><div class="qprev" id="f_qp"></div><div class="vsug" id="f_sug" role="list" aria-label="Frühere Aufgaben"></div><textarea id="f_notes" rows="2" placeholder="Notizen" aria-label="Notizen"></textarea></div>
   <div class="fg"><button type="button" class="rangebtn" id="f_range" aria-expanded="false"><svg class="ri" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/></svg><span id="f_rtxt"></span><em id="f_rlen"></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   <div class="rp" id="f_rp" hidden></div>
-  <label class="cbl"><span>Meilenstein<small>Nur ein einzelner Tag</small></span><input type="checkbox" id="f_ms" class="sw"></label></div>
+  <label class="cbl xfull"><span>Meilenstein<small>Nur ein einzelner Tag</small></span><input type="checkbox" id="f_ms" class="sw"></label></div>
   <input type="hidden" id="f_start"><input type="hidden" id="f_end">
   <label>Verantwortlich</label>
   <div class="wchips" id="f_whoseg"></div>
@@ -1382,19 +1387,19 @@ dialog.consent .cbtn{display:flex;gap:.6rem;justify-content:flex-end;margin-top:
   <label>Status</label>
   <div class="seg3 st3" id="f_stseg"><button type="button" data-s="todo">Offen</button><button type="button" data-s="doing">In Arbeit</button><button type="button" data-s="done">Erledigt</button><button type="button" data-s="fail">Nicht geschafft</button></div>
   <input type="hidden" id="f_status" value="todo">
-  <label>Priorität</label>
-  <div class="seg3 pr4" id="f_prseg"><button type="button" data-p="0">Keine</button><button type="button" data-p="1">Prio 1</button><button type="button" data-p="2">Prio 2</button><button type="button" data-p="3">Prio 3</button></div>
-  <p class="prh" id="f_prh"></p>
+  <label class="xfull">Priorität</label>
+  <div class="seg3 pr4 xfull" id="f_prseg"><button type="button" data-p="0">Keine</button><button type="button" data-p="1">Prio 1</button><button type="button" data-p="2">Prio 2</button><button type="button" data-p="3">Prio 3</button></div>
+  <p class="prh xfull" id="f_prh"></p>
   <input type="hidden" id="f_prio" value="0">
-  <label for="f_tagin">Tags</label>
-  <div class="tpick" id="f_tpick"><span id="f_tsel" style="display:contents"></span><input id="f_tagin" placeholder="Tag hinzufügen …" enterkeyhint="done" autocomplete="off"></div>
-  <div class="tsug" id="f_tsug"></div><div id="f_sw"></div>
-  <label for="f_proj">Projekt</label>
-  <select id="f_proj"></select><input id="f_projnew" placeholder="Projektname" maxlength="30" style="display:none;margin-top:.5rem" aria-label="Neues Projekt">
+  <label for="f_tagin" class="xfull">Tags</label>
+  <div class="tpick xfull" id="f_tpick"><span id="f_tsel" style="display:contents"></span><input id="f_tagin" placeholder="Tag hinzufügen …" enterkeyhint="done" autocomplete="off"></div>
+  <div class="tsug xfull" id="f_tsug"></div><div id="f_sw" class="xfull"></div>
+  <label for="f_proj" class="xfull">Projekt</label>
+  <select id="f_proj" class="xfull"></select><input id="f_projnew" class="xfull" placeholder="Projektname" maxlength="30" style="display:none;margin-top:.5rem" aria-label="Neues Projekt">
   <div class="dsecs">
   <details class="dsec" id="d_ck"><summary><span>Checkliste</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div id="f_ck"></div><button class="btn ghost" id="ck_add" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Punkt hinzufügen</button><div class="aiw" id="ai_row"><button class="btn ghost sm" id="ai_btn" type="button">Mit KI ausfüllen</button><span class="hint">Notizen und Checkliste vorschlagen</span></div>
   <div class="aibox" id="ai_box" style="display:none"><div class="aih">Vorschlag</div><div id="ai_notes"></div><div id="ai_items"></div><div class="airef"><input id="ai_hint" type="text" autocomplete="off" enterkeyhint="send" placeholder="Was soll anders sein?" aria-label="Hinweis für die KI"><button class="btn ghost sm" id="ai_re" type="button">Neu vorschlagen</button></div><div class="aia"><button class="btn sm" id="ai_ok" type="button">Übernehmen</button><button class="btn ghost sm" id="ai_no" type="button">Verwerfen</button></div></div></details>
-  <details class="dsec" id="d_pl"><summary><span>Wiederholen und Abhängigkeiten</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><label for="f_rec">Wiederholen</label>
+  <details class="dsec xfull" id="d_pl"><summary><span>Wiederholen und Abhängigkeiten</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><label for="f_rec">Wiederholen</label>
   <select id="f_rec"><option value="">Nie</option><option value="1d">Täglich</option><option value="wk">Werktags (Mo–Fr)</option><option value="1w">Wöchentlich</option><option value="2w">Alle 2 Wochen</option><option value="1m">Monatlich</option><option value="3m">Vierteljährlich</option><option value="1y">Jährlich</option><option value="c">Benutzerdefiniert …</option></select>
   <div class="rcus" id="f_rcus" hidden><div class="seg3 rcu" id="f_ru"><button type="button" data-u="d">Tage</button><button type="button" data-u="w">Wochen</button><button type="button" data-u="m">Monate</button><button type="button" data-u="y">Jahre</button></div>
   <div class="rrow"><span>Alle</span><input id="f_rn" type="number" min="1" max="60" value="1" inputmode="numeric" aria-label="Abstand"><span id="f_rnu">Wochen</span></div>
@@ -1402,13 +1407,15 @@ dialog.consent .cbtn{display:flex;gap:.6rem;justify-content:flex-end;margin-top:
   <div class="seg3 rmo" id="f_rmo"><button type="button" data-m="">Am 1.</button><button type="button" data-m="nth">Am 1. Montag</button></div>
   <div class="rrow"><span>Endet am</span><input id="f_runtil" type="date" aria-label="Endet am"><span class="lh">leer = nie</span></div></div>
   <input type="hidden" id="f_recj"><div class="hint" id="f_rechint" style="display:none"></div><label>Abhängig von <span class="lh">muss vorher fertig sein</span></label><div class="dsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="f_depq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Suchen: Titel, Projekt, Tag, Person" aria-label="Abhängigkeiten durchsuchen"></div><div class="deps" id="f_deps"></div><p class="dcnt" id="f_depc"></p></div></details>
-  <details class="dsec" id="f_filesec"><summary><span>Fotos und Dateien</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div class="fls" id="f_files"></div><button class="btn ghost" id="fl_btn" type="button" style="margin-top:.6rem">Foto oder Datei hinzufügen</button><input type="file" id="fl_in" multiple hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"></div></details>
-  <details class="dsec" id="f_logsec"><summary><span>Verlauf und Kommentare</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div class="lgin"><input id="lg_in" placeholder="Kommentar schreiben …" maxlength="500" autocomplete="off"><button class="btn ghost" id="lg_add" type="button">Senden</button></div><div class="lg" id="lg_list"></div></div></details>
+  <details class="dsec xfull" id="f_filesec"><summary><span>Fotos und Dateien</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div class="fls" id="f_files"></div><button class="btn ghost" id="fl_btn" type="button" style="margin-top:.6rem">Foto oder Datei hinzufügen</button><input type="file" id="fl_in" multiple hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"></div></details>
+  <details class="dsec xfull" id="f_logsec"><summary><span>Verlauf und Kommentare</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div class="lgin"><input id="lg_in" placeholder="Kommentar schreiben …" maxlength="500" autocomplete="off"><button class="btn ghost" id="lg_add" type="button">Senden</button></div><div class="lg" id="lg_list"></div></div></details>
   </div>
   <button class="delrow" id="b_del" type="button">Aufgabe löschen</button>
 </dialog>
 
 <script>
+/* 1.59: zwei Versionen je Person: „einfach“ oder „komplett“ (Einstellung mode; leer = noch nicht gewählt, verhält sich wie komplett) */
+const isEasy=()=>{try{return prefGet("mode")==="einfach"}catch(_){return false}};
 /* 1.56: Diagnose im Browser – Ereignisse ohne Inhalte (keine Titel, Namen, Notizen), nur Art, Ansicht, Dauer, Fehlercode */
 const CLOG=[],CSTAT={ansichten:{},speichern:0,konflikte:0,fehler:0,langsam:0};
 function clog(m,d){try{CLOG.push({t:new Date().toISOString().slice(5,19),m:String(m).slice(0,120),...(d||{})});if(CLOG.length>80)CLOG.shift()}catch(_){}}
@@ -1867,7 +1874,7 @@ function drawSettings(){
     const dn=tasks.filter(t=>t.status==="done").length,A=RAW.filter(t=>t.arch&&!t.del).length,T=RAW.filter(t=>t.del).length;
     const dsx=DES.find(x=>x[0]===ds)||DES[0];
     h=`<p class="sgt sgh">Nur für dich${USER?" · "+esc(USER):""}</p>`+cap(USER?"Gilt für dich auf all deinen Geräten, die anderen behalten ihre eigene Auswahl.":"Gilt nur für dieses Gerät.")
-     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus")+(statAddon()?srow('data-act="stat"',"Nutzungsstatistik",statOn()?"An":"Aus",null,false):""))
+     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-act="mode"',"Version",isEasy()?"Einfach":"Komplett")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus")+(statAddon()?srow('data-act="stat"',"Nutzungsstatistik",statOn()?"An":"Aus",null,false):""))
      +`<p class="sgt sgh">Für alle im Haushalt</p>`+cap("Änderungen hier gelten für alle, die den Planner nutzen.")
      +`<p class="sgt">Aufgaben</p>`+grp(srow(`data-act="arch"${dn?"":" disabled"}`,"Erledigte archivieren",dn?String(dn):"Keine",null,false)+srow('data-act="open"',"Archiv und Papierkorb",A+T?(A+T)+(A+T===1?" Eintrag":" Einträge"):"Leer"));
     const hi=haInfo;
@@ -2015,6 +2022,8 @@ $("s_body").onclick=async e=>{
     drawSettings()}
   else if(d.act==="kidel"){if(!await confirmSheet("Gemini-Schlüssel entfernen?","Entfernen"))return;await haSave({ai_key:""});kiMsg=["Schlüssel entfernt.",0];drawSettings()}
   else if(d.act==="kitest"){kiMsg=["Teste …",0];drawSettings();const err=await kiCheck();kiMsg=err?["Prüfung fehlgeschlagen: "+err,1]:["Die KI antwortet, alles ist bereit.",0];drawSettings()}
+  else if(d.act==="mode"){const v=await sheet("Version",[{items:[{t:"Einfach · Start, Liste, Kalender",v:"einfach",cur:isEasy()},{t:"Komplett · alle Funktionen",v:"komplett",cur:!isEasy()}]}]);
+    if(v){prefSet("mode",v);track("aktion","version:"+v);render();drawSettings()}return}
   else if(d.act==="stat"){await statSet(!statOn());toast(statOn()?"Nutzungsstatistik an":"Nutzungsstatistik aus, deine Einträge sind gelöscht");drawSettings();return}
   else if(d.act==="usagecsv"){try{const r=await fetch("api/usage.csv",{cache:"no-store"});if(!r.ok)throw new Error(r.status);await dl("planner-nutzung-"+iso(new Date())+".csv",new Blob([await r.text()],{type:"text/csv"}))}catch(e){toast("Herunterladen fehlgeschlagen")}}
   else if(d.act==="diagcopy"){const x=diagTxt||await diagBuild();try{await navigator.clipboard.writeText(x);toast("Bericht kopiert – einfach bei Claude einfügen")}catch(e){const ta=document.createElement("textarea");ta.value=x;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Bericht kopiert")}catch(_){toast("Kopieren nicht möglich – „Als Datei sichern“ nehmen")}ta.remove()}}
@@ -2069,6 +2078,16 @@ function statMaybe(){if(statAsked||!statAddon()||!loaded||prefGet("stat")||docum
   d.addEventListener("cancel",e=>e.preventDefault())}
 async function statSet(on){prefSet("stat",on?"1":"0");if(on){track("sitzung","zustimmung");sViewChange(view)}
   else{SQ=[];try{await api("api/usage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clear:true,dev:devId()})})}catch(_){}}}
+/* 1.59: einmal fragen, welche Version die Person möchte (vor der Statistik-Frage) */
+let modeAsked=false;
+function modeMaybe(){if(modeAsked||KIOSK||!loaded||prefGet("mode")||document.querySelector("dialog[open]"))return;modeAsked=true;
+  const d=document.createElement("dialog");d.className="consent modeask";d.id="dmode";
+  d.innerHTML=`<h2>Wie viel Planner darf es sein?</h2><p>Du kannst jederzeit in den Einstellungen wechseln. Die Aufgaben sind in beiden Versionen dieselben.</p>
+  <button type="button" class="mopt" data-mode="einfach"><b>Einfach</b><span>Start, Liste und Kalender. Aufgaben mit Datum, Person, Status, Notiz und Checkliste.</span></button>
+  <button type="button" class="mopt" data-mode="komplett"><b>Komplett</b><span>Alles: Board, Zeitstrahl mit Abhängigkeiten, Planen, Projekte, Prioritäten, Wiederholungen.</span></button>`;
+  document.body.appendChild(d);d.showModal();
+  d.onclick=e=>{const b=e.target.closest("[data-mode]");if(!b)return;prefSet("mode",b.dataset.mode);d.close();d.remove();track("aktion","version:"+b.dataset.mode);render();toast("Version „"+(b.dataset.mode==="einfach"?"Einfach":"Komplett")+"“ – änderbar unter Einstellungen.");setTimeout(statMaybe,1500)};
+  d.addEventListener("cancel",e=>e.preventDefault())}
 /* Mehrfachauswahl */
 function applySel(){
   document.body.classList.toggle("selmode",selMode);
@@ -2271,11 +2290,11 @@ $("ai_ok").onclick=()=>{
 let calMode=null,planFrom=null,planPick=null,planKeep=null,planDay=null;
 const PLAN_W=[1,2,5],WDS=["Mo","Di","Mi","Do","Fr","Sa","So"];
 const planWeeks=()=>{const w=+(prefGet("planw")||2);return PLAN_W.includes(w)?w:2};
-const calModeNow=()=>calMode||(prefGet("calm")==="plan"?"plan":"monat");
+const calModeNow=()=>isEasy()?"monat":calMode||(prefGet("calm")==="plan"?"plan":"monat");
 const monOf=d=>d-(fromDn(d).getUTCDay()+6)%7;
 const pLabel=d=>WDS[(fromDn(d).getUTCDay()+6)%7]+" "+fd(iso(fromDn(d)));
 const inboxL=()=>RAW.filter(t=>t.inbox&&!t.del&&!t.arch&&t.status!=="done");
-function calSwitch(){const m=calModeNow();return`<div class="calmode hpick" role="tablist" aria-label="Ansicht">${[["monat","Monat"],["plan","Planen"]].map(([k,n])=>`<button type="button" role="tab" data-calm="${k}" class="${m===k?"on":""}" aria-selected="${m===k}">${n}</button>`).join("")}</div>`}
+function calSwitch(){if(isEasy())return"";const m=calModeNow();return`<div class="calmode hpick" role="tablist" aria-label="Ansicht">${[["monat","Monat"],["plan","Planen"]].map(([k,n])=>`<button type="button" role="tab" data-calm="${k}" class="${m===k?"on":""}" aria-selected="${m===k}">${n}</button>`).join("")}</div>`}
 function pChip(t,i){const meta=t.cal?[t.cal.time,t.cal.name].filter(Boolean):tgs(t).slice(0,1),dur=dn(t.end)-dn(t.start);
   return`<div class="pch${t.status==="done"?" done":""}${isFail(t)?" fail":""}${planPick===t.id?" picked":""}${t.prio?" p"+t.prio:""}" data-id="${t.id}" style="--i:${Math.min(i,8)}">`
    +`<span class="pgrip" data-pgrip="${t.id}" role="button" tabindex="0" aria-label="„${esc(t.title)}“ verschieben"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`
@@ -2688,6 +2707,8 @@ function render(){
   if(view!=="home"&&isPhone())$("sub").innerHTML=n?`${fn} ${fn===1?"Aufgabe":"Aufgaben"}${fCount()||$("q").value.trim()?" (gefiltert)":""} · ${pct} % erledigt`+(late?` · <b class="hot">${late} überfällig</b>`:""):"Noch keine Aufgaben";
   else $("sub").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
   $("kpis").innerHTML=view==="home"?"":`<div class="kp"><div class="kn"><b><span data-n="${pct}">${pct}</span><i>%</i></b><span>erledigt · ${d} von ${nv}</span></div><div class="kn"><b data-n="${doing}">${doing}</b><span>in Arbeit</span></div><div class="kn ${late?"hot":""}"><b data-n="${late}">${late}</b><span>überfällig</span></div><div class="kn"><b data-n="${blk}">${blk}</b><span>blockiert</span></div></div>${n?`<div class="stripe" title="Erledigt · In Arbeit · Offen"><i class="s-x" style="flex:${d}"></i><i class="s-d" style="flex:${doing}"></i><i class="s-o" style="flex:${op}"></i></div>`:""}`;
+  /* 1.59: Version „Einfach“ – drei Reiter, kein Board/Zeitstrahl/Planen, schlankes Aufgabenblatt (nur ausgeblendet, Daten bleiben) */
+  document.documentElement.classList.toggle("easy",isEasy());if(isEasy()&&(view==="gantt"||view==="board"))view="list";
   document.body.dataset.view=view;[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.v===(view==="board"?"list":view)));$("ttl").textContent=view==="home"?"Start":{board:"Board",list:"Liste",gantt:"Zeitstrahl",cal:"Kalender"}[view];
     const whos=allWho();
   const ch=(attr,val,label,c,on)=>`<button data-${attr}="${esc(val)}" class="${on?"on":""}"><span>${attr==="cw"&&val&&val!=="__none"?`<i class="wd ${avc(val)}"></i>`:""}${esc(label)}</span><em>${c}</em></button>`;
@@ -2725,7 +2746,7 @@ function card(t,s,i=0){
   return`<div class="card ${s}${fl}${t.id===lastMoved?" pop":""}"${t.prio?` data-pr="${t.prio}"`:""} draggable="true" data-id="${t.id}" style="--i:${Math.min(i,8)}">${pjh(t)}<div class="ch"><button class="ring ${s}${fl}" data-adv="${t.id}" aria-label="Status: ${stName(t)}. Weiterschalten"></button><div class="t">${calI(t)}${esc(t.title)}</div>${avsH(t)}</div>${tg?`<div class="tg">${tg}</div>`:""}${a.length?`<div class="cb"><i style="width:${Math.round(k/a.length*100)}%"></i></div>`:""}<div class="cm"><span class="${late?"late":""}">${fl?'<b class="nfail">Nicht geschafft</b> · ':""}${dr(t)}</span><span class="ic">${t.ms?MSI:""}${t.rec?RECI:""}${extra(t)}${cl(t)}</span></div></div>`}
 let showDone=false;const DONE_MAX=20;
 /* 1.58: Liste und Board teilen sich den Reiter „Aufgaben“ */
-function lbSwitch(){return`<div class="calmode hpick lbmode" role="tablist" aria-label="Darstellung">${[["list","Liste"],["board","Board"]].map(([k,n])=>`<button type="button" role="tab" data-lbm="${k}" class="${view===k?"on":""}" aria-selected="${view===k}">${n}</button>`).join("")}</div>`}
+function lbSwitch(){if(isEasy())return"";return`<div class="calmode hpick lbmode" role="tablist" aria-label="Darstellung">${[["list","Liste"],["board","Board"]].map(([k,n])=>`<button type="button" role="tab" data-lbm="${k}" class="${view===k?"on":""}" aria-selected="${view===k}">${n}</button>`).join("")}</div>`}
 $("main").addEventListener("click",e=>{const b=e.target.closest("[data-lbm]");if(!b)return;view=b.dataset.lbm;prefSet("lbm",view);render()});
 function board(list){
   return`<div class="board">`+Object.keys(ST).map(s=>{let L=list.filter(t=>t.status===s);const all=L.length;
@@ -3403,9 +3424,9 @@ $("more").onclick=()=>{
   const v=view,items=[];
   if(v!=="home")items.push({t:"Auswählen",ic:"sel",fn:()=>setSel(true)});
   if(v==="board"||v==="list"||v==="gantt")items.push({t:"Sortieren",val:sortm==="prio"?"Priorität":sortm==="ord"?"Eigene":"Datum",sub:[["date","Datum"],["prio","Priorität"],["ord","Eigene Reihenfolge"]].map(([k,l])=>({t:l,chk:sortm===k,fn:()=>{$("srt").value=k;$("srt").dispatchEvent(new Event("change"))}}))});
-  if(v==="list"||v==="gantt")items.push({t:"Gruppieren",val:GRPL[grp],sub:Object.entries(GRPL).map(([k,l])=>({t:l,chk:grp===k,fn:()=>{$("grp").value=k;$("grp").dispatchEvent(new Event("change"))}}))});
+  if((v==="list"||v==="gantt")&&!isEasy())items.push({t:"Gruppieren",val:GRPL[grp],sub:Object.entries(GRPL).map(([k,l])=>({t:l,chk:grp===k,fn:()=>{$("grp").value=k;$("grp").dispatchEvent(new Event("change"))}}))});
   /* 1.54: zweite Ebene, z. B. erst Projekt, dann Person */
-  if((v==="list"||v==="gantt")&&grp!=="none")items.push({t:"Dann gruppieren",val:twoLevel()?GRPL[grp2]:"Keine",sub:Object.entries(GRPL).filter(([k])=>k!==grp).map(([k,l])=>({t:l,chk:(twoLevel()?grp2:"none")===k,fn:()=>setGrp2(k)}))});
+  if((v==="list"||v==="gantt")&&grp!=="none"&&!isEasy())items.push({t:"Dann gruppieren",val:twoLevel()?GRPL[grp2]:"Keine",sub:Object.entries(GRPL).filter(([k])=>k!==grp).map(([k,l])=>({t:l,chk:(twoLevel()?grp2:"none")===k,fn:()=>setGrp2(k)}))});
   if(items.length)items.push({sep:true});
   items.push({t:"Tags und Projekte",ic:"tag",fn:openMan},{t:"Archiv und Papierkorb",ic:"arch",fn:openArch},{t:"Export und Sicherung",ic:"exp",fn:()=>{$("dlx").showModal();$("dlx").scrollTop=0;preloadExport()}},{t:"Einstellungen",ic:"cfg",fn:openSettings});
   hap(8);popMenu($("more"),items)};
@@ -3604,7 +3625,7 @@ $("main").addEventListener("click",e=>{const b=e.target.closest("[data-hw]");if(
 $("q").oninput=render;
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;if("cw" in b.dataset){const v=b.dataset.cw;if(!v)fwho.clear();else fwho.has(v)?fwho.delete(v):fwho.add(v)}render()};
 /* 1.58: vier Reiter. „Aufgaben“ öffnet Liste oder Board, je nachdem, was zuletzt gewählt war (Umschalter oben in der Ansicht) */
-$("tabs").onclick=e=>{const bt=e.target.closest("button");let v=bt&&bt.dataset.v;if(!v)return;if(v==="list"&&prefGet("lbm")==="board")v="board";view=v;render()};
+$("tabs").onclick=e=>{const bt=e.target.closest("button");let v=bt&&bt.dataset.v;if(!v)return;if(v==="list"&&prefGet("lbm")==="board"&&!isEasy())v="board";view=v;render()};
 (function(){const s=$("splash");let seen=false;try{seen=sessionStorage.getItem("hp-start")}catch(e){}
   if(seen||reduced()){s.remove();return}
   try{sessionStorage.setItem("hp-start","1")}catch(e){}
@@ -3620,7 +3641,7 @@ init();
   if(view!==lastV){lastV=view;CSTAT.ansichten[view]=(CSTAT.ansichten[view]||0)+1}
   if(document.visibilityState!=="hidden")sViewChange(view);if(ms>200){CSTAT.langsam++;clog("Darstellung langsam",{ansicht:view,ms,aufgaben:RAW.length})}}}
 /* 1.57: Hinweis zur Nutzungsstatistik einmal nach dem Start (wenn Anmeldung und Einstellungen geladen sind) */
-setTimeout(statMaybe,3000);setTimeout(statMaybe,8000);
+setTimeout(modeMaybe,2000);setTimeout(statMaybe,6000);setTimeout(statMaybe,15000);setTimeout(statMaybe,40000);
 </script>
 </body>
 </html>

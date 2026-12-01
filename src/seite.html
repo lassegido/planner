@@ -91,7 +91,7 @@ fit();addEventListener('resize',fit)}catch(e){d.classList.add('emb')}})();</scri
   <div class="fg fgt"><input id="f_title" class="tin" autocomplete="off" placeholder="Was ist zu tun? z. B. Zaun streichen Sa #Garten" aria-label="Titel"><div class="qprev" id="f_qp"></div><div class="vsug" id="f_sug" role="list" aria-label="Frühere Aufgaben"></div><textarea id="f_notes" rows="2" placeholder="Notizen" aria-label="Notizen"></textarea></div>
   <div class="fg"><button type="button" class="rangebtn" id="f_range" aria-expanded="false"><svg class="ri" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/></svg><span id="f_rtxt"></span><em id="f_rlen"></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   <div class="rp" id="f_rp" hidden></div>
-  <label class="cbl"><span>Meilenstein<small>Nur ein einzelner Tag</small></span><input type="checkbox" id="f_ms" class="sw"></label></div>
+  <label class="cbl xfull"><span>Meilenstein<small>Nur ein einzelner Tag</small></span><input type="checkbox" id="f_ms" class="sw"></label></div>
   <input type="hidden" id="f_start"><input type="hidden" id="f_end">
   <label>Verantwortlich</label>
   <div class="wchips" id="f_whoseg"></div>
@@ -99,19 +99,19 @@ fit();addEventListener('resize',fit)}catch(e){d.classList.add('emb')}})();</scri
   <label>Status</label>
   <div class="seg3 st3" id="f_stseg"><button type="button" data-s="todo">Offen</button><button type="button" data-s="doing">In Arbeit</button><button type="button" data-s="done">Erledigt</button><button type="button" data-s="fail">Nicht geschafft</button></div>
   <input type="hidden" id="f_status" value="todo">
-  <label>Priorität</label>
-  <div class="seg3 pr4" id="f_prseg"><button type="button" data-p="0">Keine</button><button type="button" data-p="1">Prio 1</button><button type="button" data-p="2">Prio 2</button><button type="button" data-p="3">Prio 3</button></div>
-  <p class="prh" id="f_prh"></p>
+  <label class="xfull">Priorität</label>
+  <div class="seg3 pr4 xfull" id="f_prseg"><button type="button" data-p="0">Keine</button><button type="button" data-p="1">Prio 1</button><button type="button" data-p="2">Prio 2</button><button type="button" data-p="3">Prio 3</button></div>
+  <p class="prh xfull" id="f_prh"></p>
   <input type="hidden" id="f_prio" value="0">
-  <label for="f_tagin">Tags</label>
-  <div class="tpick" id="f_tpick"><span id="f_tsel" style="display:contents"></span><input id="f_tagin" placeholder="Tag hinzufügen …" enterkeyhint="done" autocomplete="off"></div>
-  <div class="tsug" id="f_tsug"></div><div id="f_sw"></div>
-  <label for="f_proj">Projekt</label>
-  <select id="f_proj"></select><input id="f_projnew" placeholder="Projektname" maxlength="30" style="display:none;margin-top:.5rem" aria-label="Neues Projekt">
+  <label for="f_tagin" class="xfull">Tags</label>
+  <div class="tpick xfull" id="f_tpick"><span id="f_tsel" style="display:contents"></span><input id="f_tagin" placeholder="Tag hinzufügen …" enterkeyhint="done" autocomplete="off"></div>
+  <div class="tsug xfull" id="f_tsug"></div><div id="f_sw" class="xfull"></div>
+  <label for="f_proj" class="xfull">Projekt</label>
+  <select id="f_proj" class="xfull"></select><input id="f_projnew" class="xfull" placeholder="Projektname" maxlength="30" style="display:none;margin-top:.5rem" aria-label="Neues Projekt">
   <div class="dsecs">
   <details class="dsec" id="d_ck"><summary><span>Checkliste</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div id="f_ck"></div><button class="btn ghost" id="ck_add" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Punkt hinzufügen</button><div class="aiw" id="ai_row"><button class="btn ghost sm" id="ai_btn" type="button">Mit KI ausfüllen</button><span class="hint">Notizen und Checkliste vorschlagen</span></div>
   <div class="aibox" id="ai_box" style="display:none"><div class="aih">Vorschlag</div><div id="ai_notes"></div><div id="ai_items"></div><div class="airef"><input id="ai_hint" type="text" autocomplete="off" enterkeyhint="send" placeholder="Was soll anders sein?" aria-label="Hinweis für die KI"><button class="btn ghost sm" id="ai_re" type="button">Neu vorschlagen</button></div><div class="aia"><button class="btn sm" id="ai_ok" type="button">Übernehmen</button><button class="btn ghost sm" id="ai_no" type="button">Verwerfen</button></div></div></details>
-  <details class="dsec" id="d_pl"><summary><span>Wiederholen und Abhängigkeiten</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><label for="f_rec">Wiederholen</label>
+  <details class="dsec xfull" id="d_pl"><summary><span>Wiederholen und Abhängigkeiten</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><label for="f_rec">Wiederholen</label>
   <select id="f_rec"><option value="">Nie</option><option value="1d">Täglich</option><option value="wk">Werktags (Mo–Fr)</option><option value="1w">Wöchentlich</option><option value="2w">Alle 2 Wochen</option><option value="1m">Monatlich</option><option value="3m">Vierteljährlich</option><option value="1y">Jährlich</option><option value="c">Benutzerdefiniert …</option></select>
   <div class="rcus" id="f_rcus" hidden><div class="seg3 rcu" id="f_ru"><button type="button" data-u="d">Tage</button><button type="button" data-u="w">Wochen</button><button type="button" data-u="m">Monate</button><button type="button" data-u="y">Jahre</button></div>
   <div class="rrow"><span>Alle</span><input id="f_rn" type="number" min="1" max="60" value="1" inputmode="numeric" aria-label="Abstand"><span id="f_rnu">Wochen</span></div>
@@ -119,8 +119,8 @@ fit();addEventListener('resize',fit)}catch(e){d.classList.add('emb')}})();</scri
   <div class="seg3 rmo" id="f_rmo"><button type="button" data-m="">Am 1.</button><button type="button" data-m="nth">Am 1. Montag</button></div>
   <div class="rrow"><span>Endet am</span><input id="f_runtil" type="date" aria-label="Endet am"><span class="lh">leer = nie</span></div></div>
   <input type="hidden" id="f_recj"><div class="hint" id="f_rechint" style="display:none"></div><label>Abhängig von <span class="lh">muss vorher fertig sein</span></label><div class="dsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="f_depq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Suchen: Titel, Projekt, Tag, Person" aria-label="Abhängigkeiten durchsuchen"></div><div class="deps" id="f_deps"></div><p class="dcnt" id="f_depc"></p></div></details>
-  <details class="dsec" id="f_filesec"><summary><span>Fotos und Dateien</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div class="fls" id="f_files"></div><button class="btn ghost" id="fl_btn" type="button" style="margin-top:.6rem">Foto oder Datei hinzufügen</button><input type="file" id="fl_in" multiple hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"></div></details>
-  <details class="dsec" id="f_logsec"><summary><span>Verlauf und Kommentare</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div class="lgin"><input id="lg_in" placeholder="Kommentar schreiben …" maxlength="500" autocomplete="off"><button class="btn ghost" id="lg_add" type="button">Senden</button></div><div class="lg" id="lg_list"></div></div></details>
+  <details class="dsec xfull" id="f_filesec"><summary><span>Fotos und Dateien</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div class="fls" id="f_files"></div><button class="btn ghost" id="fl_btn" type="button" style="margin-top:.6rem">Foto oder Datei hinzufügen</button><input type="file" id="fl_in" multiple hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"></div></details>
+  <details class="dsec xfull" id="f_logsec"><summary><span>Verlauf und Kommentare</span><em></em><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="dbody"><div class="lgin"><input id="lg_in" placeholder="Kommentar schreiben …" maxlength="500" autocomplete="off"><button class="btn ghost" id="lg_add" type="button">Senden</button></div><div class="lg" id="lg_list"></div></div></details>
   </div>
   <button class="delrow" id="b_del" type="button">Aufgabe löschen</button>
 </dialog>

@@ -44,3 +44,13 @@ function statMaybe(){if(statAsked||!statAddon()||!loaded||prefGet("stat")||docum
   d.addEventListener("cancel",e=>e.preventDefault())}
 async function statSet(on){prefSet("stat",on?"1":"0");if(on){track("sitzung","zustimmung");sViewChange(view)}
   else{SQ=[];try{await api("api/usage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clear:true,dev:devId()})})}catch(_){}}}
+/* 1.59: einmal fragen, welche Version die Person möchte (vor der Statistik-Frage) */
+let modeAsked=false;
+function modeMaybe(){if(modeAsked||KIOSK||!loaded||prefGet("mode")||document.querySelector("dialog[open]"))return;modeAsked=true;
+  const d=document.createElement("dialog");d.className="consent modeask";d.id="dmode";
+  d.innerHTML=`<h2>Wie viel Planner darf es sein?</h2><p>Du kannst jederzeit in den Einstellungen wechseln. Die Aufgaben sind in beiden Versionen dieselben.</p>
+  <button type="button" class="mopt" data-mode="einfach"><b>Einfach</b><span>Start, Liste und Kalender. Aufgaben mit Datum, Person, Status, Notiz und Checkliste.</span></button>
+  <button type="button" class="mopt" data-mode="komplett"><b>Komplett</b><span>Alles: Board, Zeitstrahl mit Abhängigkeiten, Planen, Projekte, Prioritäten, Wiederholungen.</span></button>`;
+  document.body.appendChild(d);d.showModal();
+  d.onclick=e=>{const b=e.target.closest("[data-mode]");if(!b)return;prefSet("mode",b.dataset.mode);d.close();d.remove();track("aktion","version:"+b.dataset.mode);render();toast("Version „"+(b.dataset.mode==="einfach"?"Einfach":"Komplett")+"“ – änderbar unter Einstellungen.");setTimeout(statMaybe,1500)};
+  d.addEventListener("cancel",e=>e.preventDefault())}

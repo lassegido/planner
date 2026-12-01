@@ -61,7 +61,7 @@ function drawSettings(){
     const dn=tasks.filter(t=>t.status==="done").length,A=RAW.filter(t=>t.arch&&!t.del).length,T=RAW.filter(t=>t.del).length;
     const dsx=DES.find(x=>x[0]===ds)||DES[0];
     h=`<p class="sgt sgh">Nur für dich${USER?" · "+esc(USER):""}</p>`+cap(USER?"Gilt für dich auf all deinen Geräten, die anderen behalten ihre eigene Auswahl.":"Gilt nur für dieses Gerät.")
-     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus")+(statAddon()?srow('data-act="stat"',"Nutzungsstatistik",statOn()?"An":"Aus",null,false):""))
+     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-act="mode"',"Version",isEasy()?"Einfach":"Komplett")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus")+(statAddon()?srow('data-act="stat"',"Nutzungsstatistik",statOn()?"An":"Aus",null,false):""))
      +`<p class="sgt sgh">Für alle im Haushalt</p>`+cap("Änderungen hier gelten für alle, die den Planner nutzen.")
      +`<p class="sgt">Aufgaben</p>`+grp(srow(`data-act="arch"${dn?"":" disabled"}`,"Erledigte archivieren",dn?String(dn):"Keine",null,false)+srow('data-act="open"',"Archiv und Papierkorb",A+T?(A+T)+(A+T===1?" Eintrag":" Einträge"):"Leer"));
     const hi=haInfo;
@@ -209,6 +209,8 @@ $("s_body").onclick=async e=>{
     drawSettings()}
   else if(d.act==="kidel"){if(!await confirmSheet("Gemini-Schlüssel entfernen?","Entfernen"))return;await haSave({ai_key:""});kiMsg=["Schlüssel entfernt.",0];drawSettings()}
   else if(d.act==="kitest"){kiMsg=["Teste …",0];drawSettings();const err=await kiCheck();kiMsg=err?["Prüfung fehlgeschlagen: "+err,1]:["Die KI antwortet, alles ist bereit.",0];drawSettings()}
+  else if(d.act==="mode"){const v=await sheet("Version",[{items:[{t:"Einfach · Start, Liste, Kalender",v:"einfach",cur:isEasy()},{t:"Komplett · alle Funktionen",v:"komplett",cur:!isEasy()}]}]);
+    if(v){prefSet("mode",v);track("aktion","version:"+v);render();drawSettings()}return}
   else if(d.act==="stat"){await statSet(!statOn());toast(statOn()?"Nutzungsstatistik an":"Nutzungsstatistik aus, deine Einträge sind gelöscht");drawSettings();return}
   else if(d.act==="usagecsv"){try{const r=await fetch("api/usage.csv",{cache:"no-store"});if(!r.ok)throw new Error(r.status);await dl("planner-nutzung-"+iso(new Date())+".csv",new Blob([await r.text()],{type:"text/csv"}))}catch(e){toast("Herunterladen fehlgeschlagen")}}
   else if(d.act==="diagcopy"){const x=diagTxt||await diagBuild();try{await navigator.clipboard.writeText(x);toast("Bericht kopiert – einfach bei Claude einfügen")}catch(e){const ta=document.createElement("textarea");ta.value=x;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Bericht kopiert")}catch(_){toast("Kopieren nicht möglich – „Als Datei sichern“ nehmen")}ta.remove()}}

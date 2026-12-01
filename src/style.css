@@ -1282,3 +1282,8 @@ dialog.consent .cbtn{display:flex;gap:.6rem;justify-content:flex-end;margin-top:
 .hfoot>.ovw:not([open]) summary em,.hfoot>.bdx:not([open]) .bgot{display:none}
 .hfoot>.bdx:not([open]) .pb,.hfoot>.bdx:not([open]) .bleft{display:none}.hfoot>details:not([open])>summary{min-height:3.6rem}
 .hfoot>.bdx:not([open]) .bnext small{display:none}.hfoot>details:not([open])>summary{align-items:center}
+/* 1.59: Version „Einfach“: Zeitstrahl-Reiter und Felder für Fortgeschrittene ausblenden. !important, weil manche Felder ihr display per JS setzen */
+:root.easy .xfull,:root.easy #tabs [data-v=gantt]{display:none!important}
+dialog.modeask .mopt{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;width:100%;margin:.6rem 0 0;padding:.85rem 1rem;border:1.5px solid var(--line);border-radius:1rem;background:var(--grp);color:var(--tx);text-align:left;cursor:pointer;min-height:2.85rem}
+dialog.modeask .mopt b{font-size:1.02rem}dialog.modeask .mopt span{font-size:.86rem;color:var(--mut);line-height:1.35}
+dialog.modeask .mopt:hover,dialog.modeask .mopt:focus-visible{border-color:var(--acc)}

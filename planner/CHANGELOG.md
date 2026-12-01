@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.59.0
+- **Zwei Versionen: Einfach und Komplett.** Beim nächsten Öffnen fragt der Planner jede Person einmal, welche sie möchte; umstellen jederzeit unter Einstellungen → Version. Mit Home-Assistant-Anmeldung gilt die Wahl auf allen Geräten der Person. Die Aufgaben sind in beiden dieselben.
+  - **Einfach:** drei Reiter (Start, Aufgaben, Kalender), Aufgaben nur als Liste, Kalender nur als Monat, Aufgabenblatt mit Titel, Notiz, Datum, Person, Status und Checkliste. Startseite mit Ring, GIF und Abzeichen wie gewohnt.
+  - **Komplett:** alles wie bisher (Board, Zeitstrahl mit Abhängigkeiten, Planen, Projekte, Prioritäten, Tags, Wiederholungen, Dateien, Gruppieren).
+  - Ausgeblendete Angaben bleiben erhalten: Wer in „Einfach“ eine Aufgabe mit Projekt oder Priorität bearbeitet, ändert daran nichts.
+
 ## 1.58.2
 - **Echtes Konfetti:** zwei Konfetti-Kanonen schießen von unten links und rechts bis fast nach oben, dazu ein kleiner Knall dort, wo man gerade getippt hat. Die Schnipsel haben Schwerkraft und Luftwiderstand, flattern und drehen sich (Vorder- und Rückseite in zwei Tönen), segeln langsam herab und blenden aus (etwa 5 Sekunden). Kräftige Partyfarben statt der Farben der Farbwelt; flüssig bei 60 und 120 Hz. Bei „Bewegung reduzieren“ und ausgeschaltetem „Sprüche, GIFs und Konfetti“ weiterhin kein Konfetti.
 

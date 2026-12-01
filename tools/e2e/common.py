@@ -125,7 +125,7 @@ class FakeGemini:
 class Page:
     """Eine Browser-Seite mit Fehlersammlung. Wartet, bis die Aufgaben geladen sind."""
 
-    def __init__(self, browser, url, device=PHONE, onboarded=True, headers=None, wait=True, setup=None, stat="0"):
+    def __init__(self, browser, url, device=PHONE, onboarded=True, headers=None, wait=True, setup=None, stat="0", mode="komplett"):
         opts = dict(device)
         if headers:
             opts["extra_http_headers"] = headers
@@ -140,6 +140,8 @@ class Page:
             self.pg.add_init_script("try{localStorage.setItem('haus-onb','1')}catch(e){}")
         if stat is not None:  # 1.57: Hinweis zur Nutzungsstatistik in Tests nicht zeigen (außer im Test dafür: stat=None)
             self.pg.add_init_script("try{if(localStorage.getItem('haus-stat')===null)localStorage.setItem('haus-stat','%s')}catch(e){}" % stat)
+        if mode is not None:  # 1.59: Frage „Einfach oder Komplett?“ in Tests nicht zeigen (außer mode=None)
+            self.pg.add_init_script("try{if(localStorage.getItem('haus-mode')===null)localStorage.setItem('haus-mode','%s')}catch(e){}" % mode)
         if setup:
             setup(self.pg)
         self.pg.goto(url)
