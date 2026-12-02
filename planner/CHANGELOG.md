@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.60.0
+- **Neue Einstellung „Tägliche Aufgaben“ (Standard: Nein).** Für Projekte, längerfristige Themen und Termine statt täglicher To-dos. Umstellbar je Person unter Einstellungen → Tägliche Aufgaben.
+  - **Nein:** Die Startseite zeigt die **Woche** statt des Tages: Ring = was bis Sonntag fällig ist (plus Überfälliges), darunter „Noch 4 offen bis Sonntag … Nächster Termin: Sa, 14:30“. Umschalter **Diese Woche · Termine · In Arbeit · Überfällig**; „Termine“ listet die Kalendertermine der nächsten 14 Tage. **Projekte** mit Fortschritt stehen sichtbar unter der Liste. Keine Tages-Serie. Termine ohne Zuständigen zählen nicht im Ring.
+  - **Ja:** alles wie bisher (Tagesring, Heute/Morgen, Serie, Tageszeit-GIFs).
+  - Beim Umstellen auf „Nein“ bietet der Planner an, täglich oder werktags wiederkehrende Aufgaben zu beenden und ins Archiv zu legen (mit Rückgängig).
+
 ## 1.59.0
 - **Zwei Versionen: Einfach und Komplett.** Beim nächsten Öffnen fragt der Planner jede Person einmal, welche sie möchte; umstellen jederzeit unter Einstellungen → Version. Mit Home-Assistant-Anmeldung gilt die Wahl auf allen Geräten der Person. Die Aufgaben sind in beiden dieselben.
   - **Einfach:** drei Reiter (Start, Aufgaben, Kalender), Aufgaben nur als Liste, Kalender nur als Monat, Aufgabenblatt mit Titel, Notiz, Datum, Person, Status und Checkliste. Startseite mit Ring, GIF und Abzeichen wie gewohnt.

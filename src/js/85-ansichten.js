@@ -34,15 +34,25 @@ function homeBody(tasks,allT){
   /* Ring: nur heute (überfällig, heute anstehend, heute erledigt) der oben gewählten Person */
   const closedT=tasks.filter(t=>{if(t.status!=="done")return false;const dd=doneDay(t);return isNaN(dd)?dn(t.start)<=T&&dn(t.end)>=T:dd===T});
   const doneT=closedT.filter(t=>!t.fail),nf=closedT.length-doneT.length;
-  const rd=doneT.length,rn=todayL.length+rd+nf,rpct=rn?Math.round(rd/rn*100):0,off=(C*(1-rpct/100)).toFixed(1);
+  /* 1.60: „Tägliche Aufgaben“ aus (Standard): Start zeigt die Woche statt des Tages – Ring = diese Woche fällig (Mo–So, dazu Überfälliges),
+     Termine aus dem Kalender ohne Zuständigen zählen nicht mit (das sind Termine, keine Aufgaben), keine Tages-Serie. */
+  const DAILY=dailyOn(),W0=T-((new Date(T*864e5).getUTCDay()+6)%7),W6=W0+6,inRing=t=>!forAll(t);
+  const wkL=DAILY?[]:opn.filter(t=>inRing(t)&&(isLate(t)||dn(t.end)<=W6)).sort(byEnd);
+  const wkDone=DAILY?[]:tasks.filter(t=>{if(t.status!=="done"||!inRing(t))return false;const dd=doneDay(t);return isNaN(dd)?dn(t.end)>=W0&&dn(t.end)<=W6:dd>=W0&&dd<=W6});
+  const calL=DAILY?[]:opn.filter(t=>t.cal&&dn(t.end)>=T&&dn(t.start)<=T+13).sort((a,b)=>dn(a.start)-dn(b.start)||a.title.localeCompare(b.title,"de"));
+  const rd=DAILY?doneT.length:wkDone.filter(t=>!t.fail).length,rn=DAILY?todayL.length+rd+nf:wkL.length+wkDone.length,rpct=rn?Math.round(rd/rn*100):0,off=(C*(1-rpct/100)).toFixed(1);
   const ms=motStats(motScope());
   const NF=nf?` ${nf} nicht geschafft.`:"";
-  const sub=!rn?"Für heute ist nichts geplant.":!todayL.length?(nf?NF.trim():"Alles für heute erledigt."):`Noch ${todayL.length} offen`+(over.length?`, davon ${over.length} überfällig.`:".")+NF;
-  const TL={heute:["Heute",todayL,"var(--acc)",'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/>',"Für heute ist nichts geplant."],
+  const nxT=calL[0],nxS=nxT?` Nächster Termin: ${dn(nxT.start)===T?"heute":dn(nxT.start)===T+1?"morgen":WD[new Date(dn(nxT.start)*864e5).getUTCDay()]+" "+fd(nxT.start)}${nxT.cal&&nxT.cal.time?", "+nxT.cal.time:""}.`:"";
+  const sub=!DAILY?(!rn?"Bis Sonntag ist nichts fällig."+nxS:!wkL.length?"Alles für diese Woche erledigt."+nxS:`Noch ${wkL.length} offen bis Sonntag`+(over.length?`, davon ${over.length} überfällig.`:".")+nxS):!rn?"Für heute ist nichts geplant.":!todayL.length?(nf?NF.trim():"Alles für heute erledigt."):`Noch ${todayL.length} offen`+(over.length?`, davon ${over.length} überfällig.`:".")+NF;
+  const TLw={woche:["Diese Woche",wkL,"var(--acc)",'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M7.5 14h9"/>',"Bis Sonntag ist nichts fällig."],
+    termine:["Termine",calL,"#6F8796",'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/>',"Keine Termine in den nächsten 14 Tagen."]};
+  const TL0={heute:["Heute",todayL,"var(--acc)",'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/>',"Für heute ist nichts geplant."],
     morgen:["Morgen",week,"#6F8796",'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M10 13.5l2.5 2.5-2.5 2.5"/>',"Für morgen ist nichts geplant."],
     doing:["In Arbeit",doingL,"var(--doing)",'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',"Gerade ist nichts in Arbeit."],
     late:["Überfällig",over,"var(--brick)",'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/>',"Nichts überfällig."]};
-  let ht="heute";try{ht=localStorage.getItem("haus-htile")||"heute"}catch(_){}if(!TL[ht])ht="heute";
+  const TL=DAILY?TL0:{...TLw,doing:TL0.doing,late:TL0.late},ht0=Object.keys(TL)[0];
+  let ht=ht0;try{ht=localStorage.getItem("haus-htile")||ht0}catch(_){}if(!TL[ht])ht=ht0;
   const tiles=`<div class="tiles">`+Object.entries(TL).map(([k,[l,L,c,ic]])=>`<button type="button" class="tile${k===ht?" on":""}" data-ht="${k}" style="--tc:${c}"><span class="ti2"><svg viewBox="0 0 24 24">${ic}</svg></span><b>${L.length}</b><span class="tl">${l}</span></button>`).join("")+`</div>`;
   const qa=`<section class="qadd"><div class="qbox"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><input id="qadd" placeholder="Neue Aufgabe, z. B. Rasen mähen Sa" enterkeyhint="done" autocomplete="off" autocorrect="on" aria-label="Schnelleingabe"></div><div class="qprev" id="qprev"></div><div class="vsug qsug" id="qsug" role="list" aria-label="Frühere Aufgaben"></div><p class="qhint">Erkannt werden: heute · morgen · Sa · 12.12. · in 3 Tagen · bis Fr · #Tag · +Projekt · @Person · !1</p></section>`;
   const cur=TL[ht],LL=cur[1];
@@ -54,7 +64,7 @@ function homeBody(tasks,allT){
      oder Endspurt; ab 70 % „fast geschafft“. Jede Lage hat ihr eigenes GIF des Tages. */
   const ph=dayPhase(),offen=todayL.length;
   /* Nichts fällig = freier Tag (Lage „done“), egal zu welcher Uhrzeit */
-  const kind=!rn?"done":!offen?(nf?(rd?"good":"start"):"done"):over.length?"late":rd&&rpct>=70?"fast":
+  const kind=!DAILY?(!rn||!wkL.length?"done":over.length?"late":rd?"good":"start"):!rn?"done":!offen?(nf?(rd?"good":"start"):"done"):over.length?"late":rd&&rpct>=70?"fast":
     ph==="frueh"?(rd?"frueh_gut":ms.streak>=3?"streak":"frueh"):ph==="mittag"?(rd?"mittag_gut":"mittag"):(rpct>=30?"abend_gut":"abend");
   const A=n=>n===1?"Aufgabe":"Aufgaben",nOpen=todayL.length;
   /* Ein Satz, der motiviert und den Grund für das GIF mitliefert, ohne ihn zu erklären */
@@ -69,7 +79,10 @@ function homeBody(tasks,allT){
     abend:rd?`Erst ${rd} von ${rn}, und es ist Abend. Digga, das wird knapp.`:`Abend, und noch alle ${nOpen} offen. Digga, du wirst es vermasseln … oder?`,
     abend_gut:`${rd} geschafft, ${nOpen===1?"nur noch eine":"noch "+nOpen}. Endspurt, das ziehst du durch.`,
     fast:`Nur noch ${nOpen===1?"eine":nOpen}. Du hast es fast geschafft.`,
-    start:!nOpen&&nf?"Heute hat’s nicht geklappt. Morgen holst du dir die volle Runde.":nOpen===1?"Eine Aufgabe für heute. Kurz erledigen, dann ist der Tag gewonnen.":`${nOpen} Aufgaben für heute. Fang mit der ersten an, der Rest läuft.`}[kind];
+    start:!nOpen&&nf?"Heute hat’s nicht geklappt. Morgen holst du dir die volle Runde.":nOpen===1?"Eine Aufgabe für heute. Kurz erledigen, dann ist der Tag gewonnen.":`${nOpen} Aufgaben für heute. Fang mit der ersten an, der Rest läuft.`,
+...(DAILY?{}:{done:rn?"Alles für diese Woche erledigt. Stark.":"Diese Woche ist nichts fällig. Zeit für ein Projekt?",
+      good:`${rd} diese Woche geschafft, noch ${wkL.length===1?"eine":wkL.length}. Läuft.`,
+      start:`${wkL.length} ${wkL.length===1?"Aufgabe":"Aufgaben"} bis Sonntag. Eins nach dem anderen.`})}[kind];
   /* Startseite (1.37), ein Weg von oben nach unten:
      1. Ankommen: Begrüßung, Tagesstand, Serie, Meme zur Lage (eine Karte)
      2. Handeln: Eingabe, dann die Liste mit Umschalter Heute / Morgen / In Arbeit / Überfällig
@@ -77,11 +90,13 @@ function homeBody(tasks,allT){
      4. Überblick: Projekte, Tags, Personen, Gemeinsam (zugeklappt) */
   const ring=`<div class="hring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset=".55" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc3)"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rg" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${off}" style="--off:${off}" transform="rotate(-90 60 60)"/></svg><div class="hn">${rn?`<span data-n="${rpct}">${rpct}</span><i>%</i>`:"<span>–</span>"}</div></div>`;
   const me=prefGet("me")||"",hw=homeW(),who1=hw==="__all"?"":hw===me?"":hw;
-  const hero=`<section class="hero game" style="--i:0">${ring}<div class="hbody"><small class="eyebrow">${who1?"Tag von "+esc(who1):greet()+(me?", "+esc(me):"")}</small><div class="hh">${rn?`${rd} von ${rn} erledigt`:"Heute ist nichts fällig"}</div><div class="hsub">${sub}</div><div class="hmeta">${streakHtml(ms)}${weekHtml(ms)}</div></div>${funHtml(kind,{n:ms.streak,late:over.length,open:todayL.length,why})}</section>`;
+  const hero=`<section class="hero game" style="--i:0">${ring}<div class="hbody"><small class="eyebrow">${who1?"Tag von "+esc(who1):greet()+(me?", "+esc(me):"")}</small><div class="hh">${!DAILY?(rn?`${rd} von ${rn} diese Woche`:"Diese Woche ist nichts fällig"):rn?`${rd} von ${rn} erledigt`:"Heute ist nichts fällig"}</div><div class="hsub">${sub}</div><div class="hmeta">${DAILY?streakHtml(ms):""}${weekHtml(ms)}</div></div>${funHtml(kind,{n:ms.streak,late:over.length,open:todayL.length,why})}</section>`;
   const seg=`<div class="hseg" role="tablist">`+Object.entries(TL).map(([k,[l,L]])=>`<button type="button" role="tab" class="${k===ht?"on":""}${k==="late"&&L.length?" hot":""}" data-ht="${k}" aria-selected="${k===ht}">${l}<b>${L.length}</b></button>`).join("")+`</div>`;
-  const ovw=`<details class="pnl ovw" style="--i:${k++}"${ovwOpen?" open":""}><summary><span>Überblick</span><em>Projekte, Tags, Personen, gemeinsame Woche</em></summary>`
-    +(pjs.length?P("","Projekte",pjs.length,pbars):"")+P("","Tags",areas.length,bars||'<div class="none">Noch keine Tags.</div>')+P("","Offen je Person",open,who)+motPanel(k++)+`</details>`;
-  return`<div class="home">${hero}${qa}${seg}${list}<div class="hfoot">${badgeCard(ms)}${ovw}</div></div>`}
+  /* ohne tägliche Aufgaben stehen die Projekte sichtbar unter der Liste */
+  const projS=!DAILY&&pjs.length?P("hproj","Projekte",pjs.length,pbars):"";
+  const ovw=`<details class="pnl ovw" style="--i:${k++}"${ovwOpen?" open":""}><summary><span>Überblick</span><em>${DAILY?"Projekte, ":""}Tags, Personen, gemeinsame Woche</em></summary>`
+    +(DAILY&&pjs.length?P("","Projekte",pjs.length,pbars):"")+P("","Tags",areas.length,bars||'<div class="none">Noch keine Tags.</div>')+P("","Offen je Person",open,who)+motPanel(k++)+`</details>`;
+  return`<div class="home">${hero}${DAILY?qa:qa.replace("z. B. Rasen mähen Sa","z. B. Garage aufräumen Fr")}${seg}${list}${projS}<div class="hfoot">${badgeCard(ms)}${ovw}</div></div>`}
 let ovwOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("ovw"))ovwOpen=e.target.open},true);
 

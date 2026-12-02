@@ -1508,7 +1508,7 @@ BROWSER_LOG = []  # Zeitpunkte der letzten Browser-Fehlermeldungen (Begrenzung)
 LOG_LOCK = threading.Lock()
 PREFS = os.path.join(D, "prefs.json")  # persönliche Einstellungen je Home-Assistant-Benutzer
 PREFS_LOCK = threading.Lock()
-PREF_KEYS = ("theme", "design", "font", "me", "sort", "glw", "hwho", "htile", "fun", "stat", "mode")
+PREF_KEYS = ("theme", "design", "font", "me", "sort", "glw", "hwho", "htile", "fun", "stat", "mode", "daily")
 
 
 # ---- 1.57: Nutzungsstatistik (nur mit Zustimmung je Person, Einstellung „stat“ = "1"). Gezählt wird, WAS benutzt wird

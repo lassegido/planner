@@ -1,4 +1,6 @@
 /* 1.59: zwei Versionen je Person: „einfach“ oder „komplett“ (Einstellung mode; leer = noch nicht gewählt, verhält sich wie komplett) */
+/* 1.60: tägliche Aufgaben (Einstellung daily, Standard aus): aus = Start zeigt Woche, Termine und Projekte statt Tagesring und Serie */
+const dailyOn=()=>{try{return prefGet("daily")==="1"}catch(_){return false}};
 const isEasy=()=>{try{return prefGet("mode")==="einfach"}catch(_){return false}};
 /* 1.56: Diagnose im Browser – Ereignisse ohne Inhalte (keine Titel, Namen, Notizen), nur Art, Ansicht, Dauer, Fehlercode */
 const CLOG=[],CSTAT={ansichten:{},speichern:0,konflikte:0,fehler:0,langsam:0};
