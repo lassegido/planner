@@ -1287,3 +1287,10 @@ dialog.consent .cbtn{display:flex;gap:.6rem;justify-content:flex-end;margin-top:
 dialog.modeask .mopt{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;width:100%;margin:.6rem 0 0;padding:.85rem 1rem;border:1.5px solid var(--line);border-radius:1rem;background:var(--grp);color:var(--tx);text-align:left;cursor:pointer;min-height:2.85rem}
 dialog.modeask .mopt b{font-size:1.02rem}dialog.modeask .mopt span{font-size:.86rem;color:var(--mut);line-height:1.35}
 dialog.modeask .mopt:hover,dialog.modeask .mopt:focus-visible{border-color:var(--acc)}
+/* 1.60.1: Einstellungszeilen einheitlich: Aktion = Akzentfarbe ohne Pfeil, Anzeige = kein Knopf, an/aus = Schalter wie im Aufgabenblatt */
+.srow.act>span{color:var(--acc);font-weight:600}.srow.act>span .bad{color:var(--brick-ink)}
+.srow.info{cursor:default}.srow.info em{max-width:60%}
+@media (hover:hover){.srow.info:hover{background:none}}
+.srow .swi{flex:none;position:relative;width:3.1rem;height:1.9rem;border-radius:1rem;background:color-mix(in srgb,var(--mut) 28%,var(--grp));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mut) 18%,transparent);transition:background .2s}
+.srow .swi::after{content:"";position:absolute;top:.15rem;left:.15rem;width:1.6rem;height:1.6rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.srow .swi.on{background:var(--acc);box-shadow:none}.srow .swi.on::after{transform:translateX(1.2rem)}

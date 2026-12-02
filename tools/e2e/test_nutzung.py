@@ -50,7 +50,7 @@ def test_einmal_fragen_und_zaehlen(t, browser):
         csv = p.js("fetch('api/usage.csv').then(r=>r.text())")
         t.check("CSV-Datensatz mit Kopfzeile", csv.startswith("t;p;g;s;k;n;v;f;ms") and csv.count("\n") >= 4)
         p.settings()
-        t.check("Einstellungen: Nutzungsstatistik An", "An" in p.js("document.querySelector('[data-act=stat]').textContent"))
+        t.check("Einstellungen: Nutzungsstatistik als Schalter, an", p.js("document.querySelector('[data-act=stat]').getAttribute('aria-checked')") == "true")
         p.pg.click("[data-act=stat]")
         p.pg.wait_for_timeout(600)
         t.check("Ausschalten löscht die eigenen Einträge", usage(s) == [] and p.js("prefGet('stat')") == "0", len(usage(s)))

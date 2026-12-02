@@ -24,7 +24,14 @@ let sPage="main";
 const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',CK='<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={adv:"Erweitert",diag:"Diagnose",cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
 const PREV='<div class="prev" aria-label="Vorschau"><div class="pv-side"><i></i><i></i><i></i></div><div class="pv-main"><div class="pv-h">Planner</div><div class="pv-cols"><div><em class="c1"></em><span>Dachrinne reinigen</span></div><div><em class="c2"></em><span>Kinderzimmer streichen</span></div><div><em class="c3"></em><span>Steuer abheften</span></div></div><div class="pv-b"><b>Speichern</b><u>Abbrechen</u></div></div></div>';
-const srow=(a,l,v,x,chev=true)=>`<button class="srow" ${a}>${x||""}<span>${l}</span>${v!=null?`<em>${v}</em>`:""}${chev?CH:""}</button>`;
+/* 1.60.1: Zeilen nach iOS-Regel, überall gleich:
+   - führt woandershin (Seite oder Auswahl) → Pfeil (srow)
+   - tut sofort etwas → Text in Akzentfarbe, kein Pfeil (srow mit chev=false)
+   - nur Anzeige → kein Knopf, kein Pfeil (srow mit leerem Attribut)
+   - an/aus → Schalter (stog) */
+const srow=(a,l,v,x,chev=true)=>!a?`<div class="srow info">${x||""}<span>${l}</span>${v!=null?`<em>${v}</em>`:""}</div>`
+  :`<button type="button" class="srow${chev?"":" act"}" ${a}>${x||""}<span>${l}</span>${v!=null?`<em>${v}</em>`:""}${chev?CH:""}</button>`;
+const stog=(a,l,on,sub)=>`<button type="button" class="srow tog" role="switch" aria-checked="${!!on}" ${a}><span>${l}${sub?`<small>${sub}</small>`:""}</span><i class="swi${on?" on":""}" aria-hidden="true"></i></button>`;
 const REMT=[];for(let h=5;h<=22;h++){REMT.push(String(h).padStart(2,"0")+":00");if(h<22)REMT.push(String(h).padStart(2,"0")+":30")}
 const ntfName=x=>x.replace(/^mobile_app_/,"").split("_").map(w=>w==="von"?w:w==="iphone"?"iPhone":w==="ipad"?"iPad":w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
 async function haSave(o){try{const r=await api("api/ha-settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});if(r.ha)haInfo=r.ha}catch(e){toast("Speichern fehlgeschlagen")}}
@@ -63,7 +70,7 @@ function drawSettings(){
     const dn=tasks.filter(t=>t.status==="done").length,A=RAW.filter(t=>t.arch&&!t.del).length,T=RAW.filter(t=>t.del).length;
     const dsx=DES.find(x=>x[0]===ds)||DES[0];
     h=`<p class="sgt sgh">Nur für dich${USER?" · "+esc(USER):""}</p>`+cap(USER?"Gilt für dich auf all deinen Geräten, die anderen behalten ihre eigene Auswahl.":"Gilt nur für dieses Gerät.")
-     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-act="mode"',"Version",isEasy()?"Einfach":"Komplett")+srow('data-act="daily"',"Tägliche Aufgaben",dailyOn()?"Ja":"Nein",null,false)+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus")+(statAddon()?srow('data-act="stat"',"Nutzungsstatistik",statOn()?"An":"Aus",null,false):""))
+     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-act="mode"',"Version",isEasy()?"Einfach":"Komplett")+srow('data-act="daily"',"Tägliche Aufgaben",dailyOn()?"Ja":"Nein")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus")+(statAddon()?stog('data-act="stat"',"Nutzungsstatistik",statOn()):""))
      +`<p class="sgt sgh">Für alle im Haushalt</p>`+cap("Änderungen hier gelten für alle, die den Planner nutzen.")
      +`<p class="sgt">Aufgaben</p>`+grp(srow(`data-act="arch"${dn?"":" disabled"}`,"Erledigte archivieren",dn?String(dn):"Keine",null,false)+srow('data-act="open"',"Archiv und Papierkorb",A+T?(A+T)+(A+T===1?" Eintrag":" Einträge"):"Leer"));
     const hi=haInfo;
@@ -95,7 +102,7 @@ function drawSettings(){
        +grp(srow('data-go="remt"',"Uhrzeit",esc((haInfo&&haInfo.time)||"08:00")+" Uhr")+srow(`data-act="hatest"${sel.size?"":" disabled"}`,"Testnachricht senden",null,null,false))}
   }else if(sPage==="alexa"){
     const hi=haInfo||{},on=!!hi.alexa;
-    h=grp(sopt('data-set="alexa:1"',"An",on)+sopt('data-set="alexa:0"',"Aus",!on))
+    h=grp(stog(`data-set="alexa:${on?0:1}"`,"Alexa",on))
      +(on?cap(hi.echos?`${hi.echos} Echo-Gerät${hi.echos===1?"":"e"} gefunden. Der Planner hört auf Befehle, die mit „Planner“ beginnen.`:hi.wsok?"Noch kein Echo gefunden. Ist die Integration „Alexa Devices“ in Home Assistant eingerichtet? Neue Geräte erkennt der Planner spätestens nach 30 Minuten.":"Die Verbindung zu Home Assistant wird gerade aufgebaut …"):"")
      +`<p class="sgt">So sprichst du mit dem Planner</p>`+grp(
         srow("","„Alexa, Planner Rasen mähen am Samstag“",null,null,false)
@@ -109,18 +116,18 @@ function drawSettings(){
     const url=base+"/?anzeige"+(me?"&wer="+encodeURIComponent(me):"")+"&dunkel";
     h=cap("Eine ruhige Übersicht für den Echo Show 5 oder ein Tablet an der Wand: Uhrzeit, heute fällige und überfällige Aufgaben, die nächsten Termine. Sie aktualisiert sich von selbst, abhaken geht per Tippen auf den Kreis.")
      +`<p class="sgt">Adresse</p><div class="sgrp kin"><input id="show_url" type="text" readonly value="${esc(url)}" aria-label="Adresse der Anzeige"></div>`
-     +grp(srow('data-act="showcopy"',"<b class=\"acc\">Adresse kopieren</b>",null,null,false)+srow('data-act="showopen"',"Hier ansehen",null,null,false))
+     +grp(srow('data-act="showcopy"',"Adresse kopieren",null,null,false)+srow('data-act="showopen"',"Hier ansehen",null,null,false))
      +cap("Am Echo Show: „Alexa, öffne Silk“ (oder „Alexa, öffne Browser“), die Adresse eingeben und als Lesezeichen speichern. Den Teil „&wer=…“ weglassen für alle Personen, „&dunkel“ weglassen für hell. Funktioniert nur im Heimnetz und braucht Port 8099. Hinweis: Der Echo Show kehrt nach einer Weile zu seinem Startbildschirm zurück, das kann der Planner nicht verhindern.");
   }else if(sPage==="fun"){
     const hi=haInfo||{},on=funOn();
-    h=`<p class="sgt">Nur für dich</p>`+grp(sopt('data-set="fun:1"',"An",on)+sopt('data-set="fun:0"',"Aus",!on))
+    h=`<p class="sgt">Nur für dich</p>`+grp(stog(`data-set="fun:${on?0:1}"`,"Sprüche, GIFs und Konfetti",on))
      +cap("Sprüche, GIF des Tages und Konfetti auf der Startseite. Liste, Board, Zeitstrahl und Kalender bleiben immer sachlich.");
     if(haInfo){h+=`<p class="sgt">GIF des Tages · für alle</p>`+(GIFS[gifKind]&&GIFS[gifKind].url?`<div class="gifprev"><img src="${esc(GIFS[gifKind].url)}" alt=""><small>Gerade zu sehen: ${esc(GIFS[gifKind].name||"")} · über GIPHY</small></div>`:"")
        +`<div class="sgrp kin"><input id="gif_key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${hi.giphy?"GIPHY-Schlüssel ist eingetragen":"GIPHY-Schlüssel einfügen"}" aria-label="GIPHY-Schlüssel"></div>`
-       +grp(srow('data-act="gifsave"',"<b class=\"acc\">Schlüssel sichern</b>",null,null,false)+(hi.giphy?srow('data-act="gifnew"',"Heute andere GIFs",null,null,false)+srow('data-act="gifdel"',"<span class=\"bad\">Schlüssel entfernen</span>",null,null,false):""))
+       +grp(srow('data-act="gifsave"',"Schlüssel sichern",null,null,false)+(hi.giphy?srow('data-act="gifnew"',"Heute andere GIFs",null,null,false)+srow('data-act="gifdel"',"<span class=\"bad\">Schlüssel entfernen</span>",null,null,false):""))
        +cap("Für jede Situation des Tages (alles erledigt, mehrere Tage am Stück, etwas überfällig, noch nichts erledigt, schon einiges geschafft) gibt es höchstens ein GIF am Tag, für alle dasselbe. Gezeigt werden nur bestehende Memes von GIPHY. Einen kostenlosen Schlüssel gibt es auf developers.giphy.com unter „Create an App“ → „API“. Dieser Schlüssel ist für den Browser bestimmt und wird deshalb an die App übertragen, anders als der Gemini-Schlüssel.")
        +`<p class="sgt">Eigene Suchbegriffe</p><div class="sgrp kin"><input id="gif_terms" type="text" autocomplete="off" value="${esc(((hi.gifterms)||[]).join(", "))}" placeholder="z. B. stromberg finger, dog zoomies" aria-label="Eigene GIF-Suchbegriffe"></div>`
-       +grp(srow('data-act="giftermsave"',"<b class=\"acc\">Suchbegriffe sichern</b>",null,null,false))
+       +grp(srow('data-act="giftermsave"',"Suchbegriffe sichern",null,null,false))
        +cap("Mit Komma trennen. Der Planner wechselt täglich zwischen eingebauten Themen (Büro-Comedy, Zeichentrick, Gaming, Fußball, Tiere) und euren Begriffen. Mit Gemini-Schlüssel wählt die KI einmal am Tag passende bekannte Memes für jede Lage aus (eine Anfrage).")}
   }else if(sPage==="ki"){
     const hi=haInfo||{},on=!!hi.ai;
@@ -128,7 +135,7 @@ function drawSettings(){
     h=grp(srow("","Status",on?(au.blocked?"Ruht bis morgen":"Aktiv"):"Aus",null,false)+(on?srow("","Heute genutzt",`${au.used} von ${au.limit}`,null,false):"")+srow(`data-act="kitest"${on?"":" disabled"}`,"Verbindung testen",null,null,false))
      +`<p class="sgt">Gemini-Schlüssel</p><div class="sgrp kin"><input id="ki_key" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${hi.aiapp?"Neuen Schlüssel einfügen":"AQ.… oder AIza…"}" aria-label="Gemini-Schlüssel"></div>`
      +(kiMsg?`<p class="scap kimsg${kiMsg[1]?" bad":" ok"}">${esc(kiMsg[0])}</p>`:"")
-     +grp(srow('data-act="kipaste"',"Aus Zwischenablage einfügen",null,null,false)+srow('data-act="kisave"',"<b class=\"acc\">Schlüssel sichern</b>",null,null,false))
+     +grp(srow('data-act="kipaste"',"Aus Zwischenablage einfügen",null,null,false)+srow('data-act="kisave"',"Schlüssel sichern",null,null,false))
      +cap("Gilt für alle, die den Planner über diesen Home Assistant nutzen, auf jedem Gerät. Gespeichert wird er nur auf dem Home Assistant und hier nie wieder angezeigt. Alternativ in Home Assistant unter Add-on → Konfiguration → gemini_api_key. Kostenlos erstellen unter aistudio.google.com/apikey.")
      +(hi.aiapp?grp(srow('data-act="kidel"',"<span class=\"bad\">Schlüssel entfernen</span>",null,null,false)):"")
      +`<p class="sgt">Modell</p>`+grp([["gemini-flash-lite-latest","Flash-Lite","schnell, größtes Gratis-Kontingent"],["gemini-flash-latest","Flash","gründlicher, kleineres Kontingent"]].map(([k,l,d])=>sopt(`data-set="aimodel:${k}"`,`${l}<small>${d}</small>`,(hi.model||"gemini-flash-lite-latest")===k)).join(""))
@@ -137,7 +144,7 @@ function drawSettings(){
     /* 1.56: anonymer Bericht zum Weitergeben an Claude */
     h=cap("Ein Bericht über den Zustand des Planners, damit Claude Fehler schneller findet. <b>Ohne Inhalte:</b> keine Titel, Notizen, Namen, Orte, Links oder Schlüssel. Personen, Kalender und Tags erscheinen als Kürzel wie „Person#3fa2c1“; nur dieser Planner kann sie zuordnen. Enthalten sind Zahlen, Einstellungen, Gerätetyp, Fehlermeldungen und der Aufbau (nicht der Inhalt) von Kalenderterminen.")
       +grp(srow('data-act="diagcopy"',"Bericht kopieren",null,null,false)+srow('data-act="diagsave"',"Als Datei sichern",null,null,false))
-      +(statAddon()?`<p class="sgt">Nutzungsstatistik</p>`+grp(srow('data-act="stat"',"Bei mir mitzählen",statOn()?"An":"Aus",null,false)+srow('data-act="usagecsv"',"Datensatz herunterladen (CSV)",null,null,false))
+      +(statAddon()?`<p class="sgt">Nutzungsstatistik</p>`+grp(stog('data-act="stat"',"Bei mir mitzählen",statOn())+srow('data-act="usagecsv"',"Datensatz herunterladen (CSV)",null,null,false))
         +cap("Eine Zeile je Ereignis: Zeit, Person als Kürzel, Gerätetyp, Ansicht, Knopf oder Art der Änderung, Dauer. Ohne Inhalte. Zählt nur bei Personen, die zugestimmt haben; Ausschalten löscht deine bisherigen Einträge."):"")
       +(diagTxt?`<p class="sgt">Vorschau</p><pre class="diagpre">${esc(diagTxt.slice(0,6000))}${diagTxt.length>6000?"\n…":""}</pre>`:cap("Bericht wird erstellt …"))
   }else if(sPage==="cal"){

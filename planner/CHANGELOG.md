@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.60.1
+- **Einstellungen einheitlich** (nach iOS-Vorbild), auf allen Seiten gleich:
+  - **Pfeil ›** nur, wenn die Zeile zu einer Seite oder Auswahl führt (jetzt auch bei „Tägliche Aufgaben“).
+  - **An/Aus als Schalter**: Nutzungsstatistik, Sprüche/GIFs/Konfetti, Alexa (statt Auswahl „An“/„Aus“).
+  - **Aktionen** (z. B. „Testnachricht senden“, „Bericht kopieren“, „Jetzt abgleichen“) in Akzentfarbe, ohne Pfeil.
+  - **Reine Anzeigen** (Verbindung, Sensoren, Status) sind keine Knöpfe mehr.
+  - Ein Test prüft diese Regel auf allen Einstellungsseiten.
+
 ## 1.60.0
 - **Neue Einstellung „Tägliche Aufgaben“ (Standard: Nein).** Für Projekte, längerfristige Themen und Termine statt täglicher To-dos. Umstellbar je Person unter Einstellungen → Tägliche Aufgaben.
   - **Nein:** Die Startseite zeigt die **Woche** statt des Tages: Ring = was bis Sonntag fällig ist (plus Überfälliges), darunter „Noch 4 offen bis Sonntag … Nächster Termin: Sa, 14:30“. Umschalter **Diese Woche · Termine · In Arbeit · Überfällig**; „Termine“ listet die Kalendertermine der nächsten 14 Tage. **Projekte** mit Fortschritt stehen sichtbar unter der Liste. Keine Tages-Serie. Termine ohne Zuständigen zählen nicht im Ring.
