@@ -1330,3 +1330,7 @@ main.enter .hring .rcone{animation:rfill 1.2s .15s cubic-bezier(.2,.8,.2,1) both
 @media (prefers-reduced-motion:reduce){.hring .rcone{animation:none!important;transition:none}} /* !important: schlägt main.enter */
 /* 1.61.1: in Leinen (flach) Ring nur mit ruhigem Farbübergang Waldgrün → Salbei, ohne Leuchten */
 :root[data-design="leinen"] .hring .rcap1::before{box-shadow:none}
+/* 1.61.2: Leinen näher an der Home-Assistant-Startseite: Abschnittstitel wie Kartentitel (Textfarbe, kräftiger, etwas größer),
+   Tageskarte mit demselben Radius wie alle Karten (16 px). */
+:root[data-design="leinen"] :is(.hsub2,.igh){color:var(--tx);font-weight:650;font-size:.94rem;letter-spacing:-.005em}
+:root[data-design="leinen"] .hero{border-radius:1rem}

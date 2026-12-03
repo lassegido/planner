@@ -140,6 +140,11 @@ def test_leinen_standard_und_flach(t, browser):
             t.check(th + ": Karten flach (kein sichtbarer Verlauf, kein Schatten)", ("gradient" not in bg or bg.count("rgb") <= 2 and len(set(__import__("re").findall(r"rgba?\([^)]*\)", bg))) <= 1)
                     and ("none" in sh or "rgba(0, 0, 0, 0)" in sh), (bg, sh))
             formen[th] = (cs(".card", "borderRadius"), cs(".card", "borderTopWidth"), cs(".card", "padding"))
+            p.pg.click("[data-v=home]") if p.pg.query_selector("[data-v=home]") else None
+            p.pg.wait_for_timeout(300)
+            if p.pg.query_selector(".hsub2"):
+                tx = p.js("getComputedStyle(document.body).color")
+                t.check(th + ": Abschnittstitel wie Kartentitel (Textfarbe, kräftig)", cs(".hsub2", "color") == tx and int(cs(".hsub2", "fontWeight")) >= 600, (cs(".hsub2", "color"), tx))
             t.check(th + ": keine Skriptfehler", not p.errors, p.errors)
             p.close()
         t.check("Formen in Hell und Dunkel gleich", formen["light"] == formen["dark"], formen)

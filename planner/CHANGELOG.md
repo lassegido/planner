@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.61.2
+- **Leinen näher an der Startseite:** Abschnittstitel wie „Heute fällig“ stehen jetzt in Textfarbe und etwas kräftiger, wie die Kartentitel auf der Home-Assistant-Startseite. Die Tageskarte hat denselben Eckenradius wie alle anderen Karten.
+
 ## 1.61.1
 - **GIF fehlte morgens:** Scheiterte der erste Abruf (heute früh startete Home Assistant gerade neu, 6:04–6:06), blieb das GIF bis zum Neuladen weg. Jetzt versucht der Planner es bis zu sechsmal im Abstand von 20 Sekunden erneut. Außerdem beginnt um Mitternacht ein neuer GIF-Tag, auch wenn die App über Nacht offen war.
 - **Fortschrittsring mit Farbverlauf:** Der Ring läuft jetzt im Bogen von der Akzentfarbe über den Verlauf bis zum hellen Ring-Ende der Farbwelt, mit abgerundetem Ende, und füllt sich beim Öffnen. In Leinen ruhig von Waldgrün nach Salbei, ohne Leuchten; in den anderen Farbwelten mit leicht leuchtendem Ende.
