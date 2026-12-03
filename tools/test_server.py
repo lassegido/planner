@@ -149,6 +149,24 @@ try:
     check("Browser-Fehler steht im Protokoll (eine Zeile, mit Ort und Version)", "Browser-Fehler: TypeError: x is null GEFÄLSCHTE ZEILE | index.html:12:3 | Ansicht list | Version 1.32.0" in logtxt
           and "\nGEFÄLSCHTE" not in logtxt)
     check("Defekte Datei wird im Protokoll gemeldet (einmal)", logtxt.count("Einstellungen aus der App nicht lesbar") == 1)
+    # Jede Gemini-Anfrage wird an den gemeinsamen KI-Zähler in Home Assistant gemeldet
+    import importlib.util, threading as _th
+    for k, v in env.items():
+        os.environ[k] = v
+    os.environ["PORT"] = "8097"
+    spec = importlib.util.spec_from_file_location("planner_srv", root + "/planner/server.py")
+    srv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(srv)
+    rufe = []
+    srv.ha_call = lambda m, p, b=None: rufe.append((m, p, b))
+    srv.TOKEN = ""
+    check("KI-Zähler ohne Home Assistant: nichts gemeldet", srv.ha_ai_count() is False)
+    srv.TOKEN = "t"
+    srv.ha_ai_count()
+    for t in _th.enumerate():
+        if t is not _th.current_thread() and t.daemon:
+            t.join(1)
+    check("KI-Anfrage zählt den Home-Assistant-Zähler hoch", ("POST", "/services/counter/increment", {"entity_id": "counter.gemini_anfragen"}) in rufe)
 finally:
     sv.kill()
 sys.exit(0 if ok else 1)

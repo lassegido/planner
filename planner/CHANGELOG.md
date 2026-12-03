@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.61.3
+- **KI-Anfragen gemeinsam zählen:** Jede Gemini-Anfrage des Planners wird zusätzlich an Home Assistant gemeldet (Zähler `counter.gemini_anfragen`). So zeigt der Koch-Chat, wie viel vom Tageskontingent bei Google noch übrig ist, auch wenn der Planner einen Teil verbraucht hat. Ohne diesen Zähler in Home Assistant ändert sich nichts.
+
 ## 1.61.2
 - **Leinen näher an der Startseite:** Abschnittstitel wie „Heute fällig“ stehen jetzt in Textfarbe und etwas kräftiger, wie die Kartentitel auf der Home-Assistant-Startseite. Die Tageskarte hat denselben Eckenradius wie alle anderen Karten.
 

@@ -520,9 +520,28 @@ def ai_call(prompt, raw=False):
     return {"notes": str(d.get("notes", "")).strip()[:1000], "checklist": items[:10]}
 
 
+HA_AI_COUNTER = "counter.gemini_anfragen"
+
+
+def ha_ai_count():
+    """Meldet eine Gemini-Anfrage an Home Assistant (gemeinsamer Tageszähler aller KI-Anfragen,
+    angezeigt im Koch-Chat). Fehlt der Zähler oder HA, passiert nichts."""
+    if not TOKEN:
+        return False
+    def los():
+        try:
+            ha_call("POST", "/services/counter/increment", {"entity_id": HA_AI_COUNTER})
+        except Exception:
+            pass
+    threading.Thread(target=los, daemon=True).start()
+    return True
+
+
 def ai_request(prompt, system=AI_SYSTEM, max_out=2000, max_in=4000):
     """Eine Gemini-Anfrage (zählt fürs Limit), Antwort als JSON-Objekt."""
     ai_limit()
+    if ai_key():
+        ha_ai_count()  # Google zählt auch abgelehnte Anfragen, darum schon vor dem Senden
     key = ai_key()
     if not key:
         raise RuntimeError("Kein Gemini-Schlüssel eingetragen")
