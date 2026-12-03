@@ -1331,6 +1331,23 @@ dialog.modeask .mopt:hover,dialog.modeask .mopt:focus-visible{border-color:var(-
 :root[data-design="leinen"] .hero.game::before,:root[data-design="leinen"] .hero.game::after{display:none}
 :root[data-design="leinen"] .add,:root[data-design="leinen"] .fab{background:var(--sun);box-shadow:none}
 :root[data-design="leinen"] :is(.colm h3,th,.cg h4,.pnl h3,tr.grp td,.gr.gh2,#dlg label,#dlt label,#dls label,#dla label,#dlf label,.aih,.pjh,.eyebrow,.bdx .bnext small,.pbox h3,.pwk,.hsub2){text-transform:none;letter-spacing:0;font-size:.84rem}
+/* 1.60.2: Fortschrittsring mit Farbverlauf entlang des Bogens (Akzent → Verlauf → Ring-Ende der Farbwelt), leuchtendes Ende,
+   füllt sich beim Öffnen. Ring-Maße wie der Kreis im SVG: Radius 52/120, Breite 9/120. Ohne @property (ältere Safari) ohne Animation. */
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+.hring .rcone{position:absolute;inset:0;border-radius:50%;--p:var(--pv);
+  background:conic-gradient(from 0deg,var(--acc) 0deg,var(--acc2) calc(var(--p)*1.8deg),var(--acc3) calc(var(--p)*3.6deg),transparent calc(var(--p)*3.6deg + .3deg));
+  -webkit-mask:radial-gradient(farthest-side,transparent 79.2%,#000 79.8%,#000 93.6%,transparent 94.2%);mask:radial-gradient(farthest-side,transparent 79.2%,#000 79.8%,#000 93.6%,transparent 94.2%);
+  transition:--p .8s cubic-bezier(.2,.8,.2,1)}
+.hring .rcone::before,.hring .rcap1::before{content:"";position:absolute;left:46.25%;top:2.92%;width:7.5%;height:7.5%;border-radius:50%}
+.hring .rcone::before{background:var(--acc)}
+.hring .rcap1{position:absolute;inset:0;transform:rotate(calc(var(--p)*3.6deg))}
+.hring .rcap1::before{background:var(--acc3);box-shadow:0 0 .55rem color-mix(in srgb,var(--acc3) 70%,transparent)}
+.hring .rcone.zero{display:none}
+main.enter .hring .rcone{animation:rfill 1.2s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rfill{from{--p:0}}
+@media (prefers-reduced-motion:reduce){.hring .rcone{animation:none!important;transition:none}} /* !important: schlägt main.enter */
+/* 1.61.1: in Leinen (flach) Ring nur mit ruhigem Farbübergang Waldgrün → Salbei, ohne Leuchten */
+:root[data-design="leinen"] .hring .rcap1::before{box-shadow:none}
 </style>
 </head>
 <body>
@@ -2693,7 +2710,7 @@ function homeBody(tasks,allT){
      2. Handeln: Eingabe, dann die Liste mit Umschalter Heute / Morgen / In Arbeit / Überfällig
      3. Dranbleiben: nächstes Abzeichen in einer Zeile
      4. Überblick: Projekte, Tags, Personen, Gemeinsam (zugeklappt) */
-  const ring=`<div class="hring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset=".55" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc3)"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rg" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${off}" style="--off:${off}" transform="rotate(-90 60 60)"/></svg><div class="hn">${rn?`<span data-n="${rpct}">${rpct}</span><i>%</i>`:"<span>–</span>"}</div></div>`;
+  const ring=`<div class="hring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset=".55" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc3)"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/></svg><div class="rcone${rpct?"":" zero"}" style="--pv:${rpct}" data-p="${rpct}" aria-hidden="true"><i class="rcap1"></i></div><div class="hn">${rn?`<span data-n="${rpct}">${rpct}</span><i>%</i>`:"<span>–</span>"}</div></div>`;
   const me=prefGet("me")||"",hw=homeW(),who1=hw==="__all"?"":hw===me?"":hw;
   const hero=`<section class="hero game" style="--i:0">${ring}<div class="hbody"><small class="eyebrow">${who1?"Tag von "+esc(who1):greet()+(me?", "+esc(me):"")}</small><div class="hh">${!DAILY?(rn?`${rd} von ${rn} diese Woche`:"Diese Woche ist nichts fällig"):rn?`${rd} von ${rn} erledigt`:"Heute ist nichts fällig"}</div><div class="hsub">${sub}</div><div class="hmeta">${DAILY?streakHtml(ms):""}${weekHtml(ms)}</div></div>${funHtml(kind,{n:ms.streak,late:over.length,open:todayL.length,why})}</section>`;
   const seg=`<div class="hseg" role="tablist">`+Object.entries(TL).map(([k,[l,L]])=>`<button type="button" role="tab" class="${k===ht?"on":""}${k==="late"&&L.length?" hot":""}" data-ht="${k}" aria-selected="${k===ht}">${l}<b>${L.length}</b></button>`).join("")+`</div>`;
@@ -3106,16 +3123,23 @@ const GIF_BAD=/wasted|fail|death|dead|dying|crying|sad|disaster|this is fine|gam
 const gifBad=(kind,s)=>kind!=="abend"&&GIF_BAD.test(s);
 function gifPick(kind){const own=((haInfo&&haInfo.gifterms)||[]).map(q=>({q,n:q}));
   let L=[...((MEMES&&MEMES[kind])||[]),...GIF_BASE[kind].map(([q,n])=>({q,n})),...own].filter(m=>!gifBad(kind,m.q+" "+m.n));if(MEMES&&MEMES[kind]){const g=L.filter(m=>MEMES[kind].includes(m));if(g.length)L=g}return L[(today()*7+kind.length)%L.length]}
+/* 1.60.2: robuster – vorher blieb das GIF den ganzen Tag weg, wenn der erste Abruf scheiterte (z. B. während Home Assistant neu
+   startet oder die App nach der Nacht kurz 401 bekommt): gifAsked blieb gesetzt und gifBusy hing. Jetzt: erneut versuchen (höchstens
+   6-mal, alle 20 s), und um Mitternacht beginnt ein neuer GIF-Tag, auch wenn die Seite offen geblieben ist. */
+let gifDay="",gifFails=0;
 async function gifToday(kind){
   if(typeof api!=="function"||!funOn())return;
-  try{if(!gifAsked){gifAsked=true;const j=await api("api/gif");GIFS=(j&&j.by)||{};for(const k in GIFS)if(gifBad(k,(GIFS[k].term||"")+" "+(GIFS[k].name||"")+" "+(GIFS[k].title||""))){GIFS[k].bad=1}if(GIFS[kind]&&!GIFS[kind].bad)return gifReady(kind)}
-    if((GIFS[kind]&&!GIFS[kind].bad)||gifBusy.has(kind))return;const k=haInfo&&haInfo.giphy;if(!k)return;gifBusy.add(kind);const m=gifPick(kind);
+  if(gifDay!==tdy()){gifDay=tdy();GIFS={};gifAsked=false;gifFails=0}
+  if(gifBusy.has(kind))return;gifBusy.add(kind);
+  try{if(!gifAsked){const j=await api("api/gif");gifAsked=true;GIFS=(j&&j.by)||{};for(const k in GIFS)if(gifBad(k,(GIFS[k].term||"")+" "+(GIFS[k].name||"")+" "+(GIFS[k].title||""))){GIFS[k].bad=1}if(GIFS[kind]&&!GIFS[kind].bad)return gifReady(kind)}
+    if(GIFS[kind]&&!GIFS[kind].bad)return;const k=haInfo&&haInfo.giphy;if(!k)return;const m=gifPick(kind);
     const r=await fetch("https://api.giphy.com/v1/gifs/search?api_key="+encodeURIComponent(k)+"&q="+encodeURIComponent(m.q)+"&limit=12&rating=pg-13&lang=de").then(x=>x.json());
-    const L=(r.data||[]).filter(x=>x.images&&x.images.fixed_height&&(x.images.fixed_height.webp||x.images.fixed_height.url));if(!L.length)return;
+    const L=(r.data||[]).filter(x=>x.images&&x.images.fixed_height&&(x.images.fixed_height.webp||x.images.fixed_height.url));if(!L.length)throw new Error("GIPHY ohne Treffer");
     const g=L[Math.floor(Math.random()*Math.min(L.length,6))],im=g.images.fixed_height;
     const j=await api("api/gif",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,replace:!!(GIFS[kind]&&GIFS[kind].bad),url:im.webp||im.url,title:g.title||"",name:m.n,term:m.q,link:g.url||""})});
-    GIFS=(j&&j.by)||GIFS;gifReady(kind)}
-  catch(_){}}
+    GIFS=(j&&j.by)||GIFS;gifFails=0;gifReady(kind)}
+  catch(e){gifFails++;clog("GIF nicht geladen",{versuch:gifFails});if(gifFails<6)setTimeout(()=>{if(view==="home")render()},window.PLANNER_GIF_RETRY||20000)}
+  finally{gifBusy.delete(kind)}}
 /* Groß nur beim Feiern (letzte Aufgabe des Tages) oder auf Antippen, nie einfach beim Öffnen */
 let gifCheer=null;
 function gifReady(kind){if(view==="home")render();if(gifCheer===kind){gifCheer=null;gifPop(kind,true)}}
@@ -3129,7 +3153,7 @@ let gifKind="start";
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-gif]"))gifPop(gifKind,true)});
 /* Meme-Karte: GIF der aktuellen Lage vollständig sichtbar, darunter der Name des Memes; ohne GIPHY-Schlüssel ein kurzer Spruch */
 const LAGE={frueh:"Morgens, alles offen",frueh_gut:"Starker Start",mittag:"Mittags, noch nichts",mittag_gut:"Auf gutem Weg",abend:"Abends, wird knapp",abend_gut:"Endspurt",fast:"Fast geschafft",done:"Alles geschafft",streak:"Läuft bei dir",late:"Da ist was liegen geblieben",start:"Noch nichts geschafft",good:"Gut dabei"};
-function funHtml(kind,v){if(!funOn())return"";gifKind=kind;if(haInfo&&haInfo.giphy&&(!GIFS[kind]||GIFS[kind].bad))setTimeout(()=>gifToday(kind),0);const g=GIFS[kind]&&!GIFS[kind].bad?GIFS[kind]:null;
+function funHtml(kind,v){if(!funOn())return"";gifKind=kind;if(gifDay&&gifDay!==tdy()){gifDay=tdy();GIFS={};gifAsked=false;gifFails=0}if(haInfo&&haInfo.giphy&&(!GIFS[kind]||GIFS[kind].bad))setTimeout(()=>gifToday(kind),0);const g=GIFS[kind]&&!GIFS[kind].bad?GIFS[kind]:null;
   const why=v.why?`<p class="mwhy">${esc(v.why)}</p>`:"";
   if(g&&g.url)return`<div class="hmeme">${why}<button type="button" class="gifbox" data-gif aria-label="GIF groß ansehen"><img src="${esc(g.url)}" alt="${esc(g.name||"")}"></button></div>`;
   return`<div class="hmeme">${why}<p class="meme">${esc(memeText(kind,v))}</p></div>`}
