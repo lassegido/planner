@@ -1294,3 +1294,22 @@ dialog.modeask .mopt:hover,dialog.modeask .mopt:focus-visible{border-color:var(-
 .srow .swi{flex:none;position:relative;width:3.1rem;height:1.9rem;border-radius:1rem;background:color-mix(in srgb,var(--mut) 28%,var(--grp));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mut) 18%,transparent);transition:background .2s}
 .srow .swi::after{content:"";position:absolute;top:.15rem;left:.15rem;width:1.6rem;height:1.6rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .srow .swi.on{background:var(--acc);box-shadow:none}.srow .swi.on::after{transform:translateX(1.2rem)}
+
+/* 1.61: Farbwelt Leinen (Standard) bewusst flach: keine Verläufe, keine Glanzkanten, Schatten nur beim Ziehen/Schweben.
+   Formen bleiben in Hell und Dunkel gleich, nur die Farben wechseln. Gilt nur mit data-design="leinen". */
+:root[data-design="leinen"]{--sh1:0 0 0 0 transparent;--sh2:0 2px 10px rgba(35,40,43,.10);--hi:0 0 0 0 transparent;--surf-grad:linear-gradient(var(--card),var(--card));--acc-grad:linear-gradient(var(--acc),var(--acc));--side-on:rgba(237,234,229,.12)}
+@media (prefers-color-scheme:dark){:root[data-design="leinen"]:not([data-theme="light"]){--sh2:0 2px 10px rgba(0,0,0,.4);--surf-grad:linear-gradient(var(--card),var(--card))}}
+:root[data-design="leinen"][data-theme="dark"]{--sh2:0 2px 10px rgba(0,0,0,.4);--surf-grad:linear-gradient(var(--card),var(--card))}
+:root[data-design="leinen"] .side{background:var(--side)}
+@media (max-width:699px){:root[data-design="leinen"] .side{box-shadow:0 4px 16px rgba(0,0,0,.18)}}
+:root[data-design="leinen"] .tabs button.on{background:var(--side-on);box-shadow:none}
+:root[data-design="leinen"] .btn{box-shadow:none}
+:root[data-design="leinen"] .pb i::after{display:none}
+:root[data-design="leinen"] .colm{background:var(--wk)}
+:root[data-design="leinen"] .ggl{display:none}
+/* 1.61: Leinen ohne Farbwolken, ohne Leuchten, Abschnittstitel in normaler Schreibweise statt Versalien */
+:root[data-design="leinen"] body{background:var(--bg)}
+:root[data-design="leinen"] .hero{background:var(--card)}
+:root[data-design="leinen"] .hero.game::before,:root[data-design="leinen"] .hero.game::after{display:none}
+:root[data-design="leinen"] .add,:root[data-design="leinen"] .fab{background:var(--sun);box-shadow:none}
+:root[data-design="leinen"] :is(.colm h3,th,.cg h4,.pnl h3,tr.grp td,.gr.gh2,#dlg label,#dlt label,#dls label,#dla label,#dlf label,.aih,.pjh,.eyebrow,.bdx .bnext small,.pbox h3,.pwk,.hsub2){text-transform:none;letter-spacing:0;font-size:.84rem}

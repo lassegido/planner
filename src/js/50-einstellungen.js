@@ -63,7 +63,7 @@ let kiMsg=null;
 async function kiCheck(){let r=null;try{await aiJson('Antworte nur mit diesem JSON: {"notes":"ok","checklist":[]}')}catch(e){r=(e&&e.message)||String(e)}
   try{if(typeof pull==="function")await pull(true)}catch(_){}return r}
 function drawSettings(){
-  const th=prefGet("theme")||"auto",ac=prefGet("acc")||"",ds=prefGet("design")||"porto",fk=prefGet("font")||"figtree",me=prefGet("me")||"";
+  const th=prefGet("theme")||"auto",ac=prefGet("acc")||"",ds=prefGet("design")||"leinen",fk=prefGet("font")||"figtree",me=prefGet("me")||"";
   $("s_back").hidden=sPage==="main";$("s_title").textContent=sPage==="main"?"Einstellungen":STT[sPage];
   const grp=x=>`<div class="sgrp">${x}</div>`,cap=t=>`<p class="scap">${t}</p>`;let h="";
   if(sPage==="main"){

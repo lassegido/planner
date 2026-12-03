@@ -28,7 +28,7 @@ def test_kontrast_aller_farbwelten(t, browser):
     with Server() as s:
         p = Page(browser, s.url, PHONE)
         worlds = p.js("DES.map(d=>[d[0],d[3]&&d[3].length,d[4]&&d[4].length])")
-        t.check("Sieben Farbwelten: Portofino, Polarlicht und fünf neue", [w[0] for w in worlds] == ["porto", "polar", "wald", "lagune", "orchidee", "feige", "schiefer"], worlds)
+        t.check("Acht Farbwelten: Leinen (Standard), Portofino, Polarlicht und fünf weitere", [w[0] for w in worlds] == ["leinen", "porto", "polar", "wald", "lagune", "orchidee", "feige", "schiefer"], worlds)
         t.check("Jede Farbwelt hat alle Werte (Hell und Dunkel, Verlauf mit drei Farben)",
                 all(w[1] in (None, 18) and w[2] in (None, 18) for w in worlds) and p.js("DK.length") == 18, worlds)
         t.check("Namen und Beschreibungen ohne Doppelungen", len(set(p.js("DES.map(d=>d[1])"))) == len(worlds) and len(set(p.js("DES.map(d=>d[2])"))) == len(worlds))
@@ -76,7 +76,7 @@ def test_tiefe_und_verlaeufe(t, browser):
                 task("c", "Erledigt", D(-3), D(-2), status="done")])
         for th in ("light", "dark"):
             p = Page(browser, s.url, {**DESKTOP, "color_scheme": th},
-                     setup=lambda pg, th=th: pg.add_init_script("try{localStorage.setItem('haus-theme','%s')}catch(e){}" % th))
+                     setup=lambda pg, th=th: pg.add_init_script("try{localStorage.setItem('haus-theme','%s');localStorage.setItem('haus-design','porto');localStorage.setItem('haus-desv','2')}catch(e){}" % th))
             cs = lambda sel, prop: p.js("([s,k])=>{const e=document.querySelector(s);return e?getComputedStyle(e)[k]:null}", [sel, prop])
             p.pg.click("[data-v=list]")
             p.pg.wait_for_timeout(200)
@@ -102,7 +102,7 @@ def test_tiefe_und_verlaeufe(t, browser):
 def test_alte_farbwelt_wird_umgestellt(t, browser):
     with Server() as s:
         for old, new in (("salbei", "wald"), ("beere", "orchidee"), ("graphit", "schiefer")):
-            p = Page(browser, s.url, PHONE, setup=lambda pg, o=old: pg.add_init_script("try{localStorage.setItem('haus-design','%s')}catch(e){}" % o))
+            p = Page(browser, s.url, PHONE, setup=lambda pg, o=old: pg.add_init_script("try{localStorage.setItem('haus-design','%s');localStorage.setItem('haus-desv','2')}catch(e){}" % o))
             acc = p.js("getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()").upper()
             want = p.js("k=>DES.find(d=>d[0]===k)[isDark()?4:3][11]", new).upper()
             t.check("%s wird zu %s (gespeichert und angewendet)" % (old, new), p.js("prefGet('design')") == new and acc == want, (p.js("prefGet('design')"), acc, want))
@@ -111,3 +111,35 @@ def test_alte_farbwelt_wird_umgestellt(t, browser):
                     p.js("k=>[...document.querySelectorAll('#s_body .opt.on')].map(b=>b.dataset.set)", new) == ["des:" + new])
             t.check("keine Skriptfehler", not p.errors, p.errors)
             p.close()
+
+
+def test_leinen_standard_und_flach(t, browser):
+    """1.61: Leinen ist Standard (auch für Geräte mit alter Wahl, einmalig), flach in Hell und Dunkel, gleiche Formen."""
+    with Server() as s:
+        s.seed([task("a", "Offen", D(0), D(2), who="Lasse")])
+        p = Page(browser, s.url, PHONE, setup=lambda pg: pg.add_init_script("try{localStorage.setItem('haus-design','wald')}catch(e){}"))
+        t.check("Alte Wahl wird einmalig auf Leinen umgestellt", p.js("prefGet('design')") == "leinen" and p.js("prefGet('desv')") == "2")
+        p.js("()=>{prefSet('design','wald');applyTheme()}")
+        t.check("Danach bleibt eine neue Wahl erhalten", p.js("prefGet('design')") == "wald")
+        p.close()
+        formen = {}
+        for th in ("light", "dark"):
+            p = Page(browser, s.url, {**DESKTOP, "color_scheme": th},
+                     setup=lambda pg, th=th: pg.add_init_script("try{localStorage.setItem('haus-theme','%s')}catch(e){}" % th))
+            cs = lambda sel, prop: p.js("([s,k])=>{const e=document.querySelector(s);return e?getComputedStyle(e)[k]:null}", [sel, prop])
+            t.check(th + ": Leinen aktiv", p.js("document.documentElement.dataset.design") == "leinen")
+            acc = p.js("getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()").upper()
+            t.check(th + ": Akzent Waldgrün bzw. Salbei", acc == ("#3E6B58" if th == "light" else "#8CC2A4"), acc)
+            t.check(th + ": Seitenleiste ohne Verlauf", "gradient" not in (cs(".side", "backgroundImage") or ""), cs(".side", "backgroundImage"))
+            p.pg.click("[data-v=list]")
+            p.pg.wait_for_timeout(200)
+            p.pg.click("[data-lbm=board]")
+            p.pg.wait_for_timeout(400)
+            bg = cs(".card", "backgroundImage") or ""
+            sh = cs(".card", "boxShadow") or ""
+            t.check(th + ": Karten flach (kein sichtbarer Verlauf, kein Schatten)", ("gradient" not in bg or bg.count("rgb") <= 2 and len(set(__import__("re").findall(r"rgba?\([^)]*\)", bg))) <= 1)
+                    and ("none" in sh or "rgba(0, 0, 0, 0)" in sh), (bg, sh))
+            formen[th] = (cs(".card", "borderRadius"), cs(".card", "borderTopWidth"), cs(".card", "padding"))
+            t.check(th + ": keine Skriptfehler", not p.errors, p.errors)
+            p.close()
+        t.check("Formen in Hell und Dunkel gleich", formen["light"] == formen["dark"], formen)

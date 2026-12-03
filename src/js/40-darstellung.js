@@ -2,10 +2,14 @@
 const hostTheme=document.documentElement.dataset.theme||"";
 const pg=prefGet;
 const DK=["--bg","--surf","--card","--tx","--mut","--faint","--line","--line2","--wk","--side","--side-mut","--acc","--on-acc","--acc-soft","--tagc","--focus","--acc2","--acc3"];
-/* Farbwelten (ab 1.40.1 im Stil „Polarlicht“): getönte Flächen, kräftige Seitenleiste, Akzent mit Verlauf (--acc → --acc2, Ring endet in --acc3).
+/* Farbwelten (ab 1.40.1 im Stil „Polarlicht“, Leinen ab 1.61 bewusst flach): getönte Flächen, kräftige Seitenleiste, Akzent mit Verlauf (--acc → --acc2, Ring endet in --acc3).
    Kuratiert und auf Kontrast geprüft (tools/e2e/test_farbwelten.py). Je Farbwelt genau eine Akzentfarbe für Bedienelemente;
    keine rote, orange oder gelbe Akzentfarbe, damit nichts wie ein Status aussieht. Statusfarben bleiben überall gleich. */
 const DES=[
+ /* Leinen (ab 1.61, Standard): hell wie Leinen, im Dunkelmodus Anthrazit. Flach: keine Verläufe, keine Schatten (siehe 1.61 in style.css).
+    Gleiche Farben wie das Home-Assistant-Theme „Haus Leinen“. */
+ ["leinen","Leinen","Hell wie Leinen, nachts Anthrazit, flach und ruhig",["#F3F0EA","#FBFAF7","#FBFAF7","#23282B","#5F6569","#85898C","#E2DDD3","#D3CDC1","#ECE8E0","#23282B","#B9BDBF","#3E6B58","#FFFFFF","#E5EDE7","#35604E","#3E6B58","#3E6B58","#6E9E86"],
+  ["#16181A","#1C1F21","#212427","#EDEAE5","#A0A7AB","#7D8488","#2E3236","#3A3F44","#1C1F21","#0F1113","#A0A7AB","#8CC2A4","#16181A","#23332B","#A9D4BC","#8CC2A4","#8CC2A4","#B5DCC5"]],
  ["porto","Portofino","Creme, Meerblau, Sonnenorange",null,null],
  ["polar","Polarlicht","Indigo bis Petrol, wie Nordlicht",["#F1F2F8","#FFFFFF","#FFFFFF","#1B1E3A","#5A5F80","#868AA6","#E3E4F0","#D0D2E4","#E8E9F4","#23264A","#B9BCD9","#5B4FC9","#FFFFFF","#ECEAFB","#4A3FB0","#5B4FC9","#23808F","#6CB6E4"],
   ["#10122A","#171A36","#1C2040","#EEF0FA","#A3A7C9","#6F7396","#272B4F","#343963","#141733","#0B0C1F","#A9ADD6","#A99CFF","#15122E","#2A2856","#C9C0FF","#A99CFF","#6FD5E3","#6CB6E4"]],
@@ -23,8 +27,12 @@ const DES=[
 const DES_OLD={salbei:"wald",beere:"orchidee",graphit:"schiefer"};
 function isDark(){const th=pg("theme")||"auto";return th==="dark"||(th==="auto"&&(hostTheme?hostTheme==="dark":matchMedia("(prefers-color-scheme:dark)").matches))}
 function applyTheme(){
-  const th=pg("theme")||"auto",ac=pg("acc")||"",r=document.documentElement;let ds=pg("design")||"porto";
+  const th=pg("theme")||"auto",ac=pg("acc")||"",r=document.documentElement;
+  /* 1.61: einmalig auf Leinen umstellen (je Gerät; die Wahl wird für die Person gespeichert). Danach frei wählbar. */
+  if(pg("desv")!=="2"){prefSet("design","leinen");prefSet("desv","2")}
+  let ds=pg("design")||"leinen";
   if(DES_OLD[ds]){ds=DES_OLD[ds];prefSet("design",ds)}
+  r.dataset.design=ds;
   if(th==="auto"){hostTheme?r.dataset.theme=hostTheme:r.removeAttribute("data-theme")}else r.dataset.theme=th;
   const dark=isDark();
   DK.forEach(k=>r.style.removeProperty(k));

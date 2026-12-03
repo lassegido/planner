@@ -1312,6 +1312,25 @@ dialog.modeask .mopt:hover,dialog.modeask .mopt:focus-visible{border-color:var(-
 .srow .swi{flex:none;position:relative;width:3.1rem;height:1.9rem;border-radius:1rem;background:color-mix(in srgb,var(--mut) 28%,var(--grp));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mut) 18%,transparent);transition:background .2s}
 .srow .swi::after{content:"";position:absolute;top:.15rem;left:.15rem;width:1.6rem;height:1.6rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .srow .swi.on{background:var(--acc);box-shadow:none}.srow .swi.on::after{transform:translateX(1.2rem)}
+
+/* 1.61: Farbwelt Leinen (Standard) bewusst flach: keine Verläufe, keine Glanzkanten, Schatten nur beim Ziehen/Schweben.
+   Formen bleiben in Hell und Dunkel gleich, nur die Farben wechseln. Gilt nur mit data-design="leinen". */
+:root[data-design="leinen"]{--sh1:0 0 0 0 transparent;--sh2:0 2px 10px rgba(35,40,43,.10);--hi:0 0 0 0 transparent;--surf-grad:linear-gradient(var(--card),var(--card));--acc-grad:linear-gradient(var(--acc),var(--acc));--side-on:rgba(237,234,229,.12)}
+@media (prefers-color-scheme:dark){:root[data-design="leinen"]:not([data-theme="light"]){--sh2:0 2px 10px rgba(0,0,0,.4);--surf-grad:linear-gradient(var(--card),var(--card))}}
+:root[data-design="leinen"][data-theme="dark"]{--sh2:0 2px 10px rgba(0,0,0,.4);--surf-grad:linear-gradient(var(--card),var(--card))}
+:root[data-design="leinen"] .side{background:var(--side)}
+@media (max-width:699px){:root[data-design="leinen"] .side{box-shadow:0 4px 16px rgba(0,0,0,.18)}}
+:root[data-design="leinen"] .tabs button.on{background:var(--side-on);box-shadow:none}
+:root[data-design="leinen"] .btn{box-shadow:none}
+:root[data-design="leinen"] .pb i::after{display:none}
+:root[data-design="leinen"] .colm{background:var(--wk)}
+:root[data-design="leinen"] .ggl{display:none}
+/* 1.61: Leinen ohne Farbwolken, ohne Leuchten, Abschnittstitel in normaler Schreibweise statt Versalien */
+:root[data-design="leinen"] body{background:var(--bg)}
+:root[data-design="leinen"] .hero{background:var(--card)}
+:root[data-design="leinen"] .hero.game::before,:root[data-design="leinen"] .hero.game::after{display:none}
+:root[data-design="leinen"] .add,:root[data-design="leinen"] .fab{background:var(--sun);box-shadow:none}
+:root[data-design="leinen"] :is(.colm h3,th,.cg h4,.pnl h3,tr.grp td,.gr.gh2,#dlg label,#dlt label,#dls label,#dla label,#dlf label,.aih,.pjh,.eyebrow,.bdx .bnext small,.pbox h3,.pwk,.hsub2){text-transform:none;letter-spacing:0;font-size:.84rem}
 </style>
 </head>
 <body>
@@ -1777,10 +1796,14 @@ document.addEventListener("click",e=>{if(!linkFrom||view!=="gantt")return;const 
 const hostTheme=document.documentElement.dataset.theme||"";
 const pg=prefGet;
 const DK=["--bg","--surf","--card","--tx","--mut","--faint","--line","--line2","--wk","--side","--side-mut","--acc","--on-acc","--acc-soft","--tagc","--focus","--acc2","--acc3"];
-/* Farbwelten (ab 1.40.1 im Stil „Polarlicht“): getönte Flächen, kräftige Seitenleiste, Akzent mit Verlauf (--acc → --acc2, Ring endet in --acc3).
+/* Farbwelten (ab 1.40.1 im Stil „Polarlicht“, Leinen ab 1.61 bewusst flach): getönte Flächen, kräftige Seitenleiste, Akzent mit Verlauf (--acc → --acc2, Ring endet in --acc3).
    Kuratiert und auf Kontrast geprüft (tools/e2e/test_farbwelten.py). Je Farbwelt genau eine Akzentfarbe für Bedienelemente;
    keine rote, orange oder gelbe Akzentfarbe, damit nichts wie ein Status aussieht. Statusfarben bleiben überall gleich. */
 const DES=[
+ /* Leinen (ab 1.61, Standard): hell wie Leinen, im Dunkelmodus Anthrazit. Flach: keine Verläufe, keine Schatten (siehe 1.61 in style.css).
+    Gleiche Farben wie das Home-Assistant-Theme „Haus Leinen“. */
+ ["leinen","Leinen","Hell wie Leinen, nachts Anthrazit, flach und ruhig",["#F3F0EA","#FBFAF7","#FBFAF7","#23282B","#5F6569","#85898C","#E2DDD3","#D3CDC1","#ECE8E0","#23282B","#B9BDBF","#3E6B58","#FFFFFF","#E5EDE7","#35604E","#3E6B58","#3E6B58","#6E9E86"],
+  ["#16181A","#1C1F21","#212427","#EDEAE5","#A0A7AB","#7D8488","#2E3236","#3A3F44","#1C1F21","#0F1113","#A0A7AB","#8CC2A4","#16181A","#23332B","#A9D4BC","#8CC2A4","#8CC2A4","#B5DCC5"]],
  ["porto","Portofino","Creme, Meerblau, Sonnenorange",null,null],
  ["polar","Polarlicht","Indigo bis Petrol, wie Nordlicht",["#F1F2F8","#FFFFFF","#FFFFFF","#1B1E3A","#5A5F80","#868AA6","#E3E4F0","#D0D2E4","#E8E9F4","#23264A","#B9BCD9","#5B4FC9","#FFFFFF","#ECEAFB","#4A3FB0","#5B4FC9","#23808F","#6CB6E4"],
   ["#10122A","#171A36","#1C2040","#EEF0FA","#A3A7C9","#6F7396","#272B4F","#343963","#141733","#0B0C1F","#A9ADD6","#A99CFF","#15122E","#2A2856","#C9C0FF","#A99CFF","#6FD5E3","#6CB6E4"]],
@@ -1798,8 +1821,12 @@ const DES=[
 const DES_OLD={salbei:"wald",beere:"orchidee",graphit:"schiefer"};
 function isDark(){const th=pg("theme")||"auto";return th==="dark"||(th==="auto"&&(hostTheme?hostTheme==="dark":matchMedia("(prefers-color-scheme:dark)").matches))}
 function applyTheme(){
-  const th=pg("theme")||"auto",ac=pg("acc")||"",r=document.documentElement;let ds=pg("design")||"porto";
+  const th=pg("theme")||"auto",ac=pg("acc")||"",r=document.documentElement;
+  /* 1.61: einmalig auf Leinen umstellen (je Gerät; die Wahl wird für die Person gespeichert). Danach frei wählbar. */
+  if(pg("desv")!=="2"){prefSet("design","leinen");prefSet("desv","2")}
+  let ds=pg("design")||"leinen";
   if(DES_OLD[ds]){ds=DES_OLD[ds];prefSet("design",ds)}
+  r.dataset.design=ds;
   if(th==="auto"){hostTheme?r.dataset.theme=hostTheme:r.removeAttribute("data-theme")}else r.dataset.theme=th;
   const dark=isDark();
   DK.forEach(k=>r.style.removeProperty(k));
@@ -1885,7 +1912,7 @@ let kiMsg=null;
 async function kiCheck(){let r=null;try{await aiJson('Antworte nur mit diesem JSON: {"notes":"ok","checklist":[]}')}catch(e){r=(e&&e.message)||String(e)}
   try{if(typeof pull==="function")await pull(true)}catch(_){}return r}
 function drawSettings(){
-  const th=prefGet("theme")||"auto",ac=prefGet("acc")||"",ds=prefGet("design")||"porto",fk=prefGet("font")||"figtree",me=prefGet("me")||"";
+  const th=prefGet("theme")||"auto",ac=prefGet("acc")||"",ds=prefGet("design")||"leinen",fk=prefGet("font")||"figtree",me=prefGet("me")||"";
   $("s_back").hidden=sPage==="main";$("s_title").textContent=sPage==="main"?"Einstellungen":STT[sPage];
   const grp=x=>`<div class="sgrp">${x}</div>`,cap=t=>`<p class="scap">${t}</p>`;let h="";
   if(sPage==="main"){

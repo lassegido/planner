@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.61.0
+- **Neues Design „Leinen“ (jetzt Standard):** hell wie Leinen, im Dunkelmodus Anthrazit. Passt zur neuen Startseite und zum Home-Assistant-Design.
+  - Flach und ruhig: keine Farbverläufe, keine Farbwolken auf der Tageskarte, kein Leuchten am Neu-Knopf, feine Linien statt Schatten.
+  - Formen, Abstände und Schrift sind hell und dunkel gleich, nur die Farben wechseln.
+  - Abschnittstitel in normaler Schreibweise statt in Großbuchstaben.
+  - Jedes Gerät wird beim ersten Öffnen einmal auf Leinen umgestellt. Die anderen Farbwelten bleiben unter Einstellungen → Darstellung wählbar.
+
 ## 1.60.1
 - **Einstellungen einheitlich** (nach iOS-Vorbild), auf allen Seiten gleich:
   - **Pfeil ›** nur, wenn die Zeile zu einer Seite oder Auswahl führt (jetzt auch bei „Tägliche Aufgaben“).
