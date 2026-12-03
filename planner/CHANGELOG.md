@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.61.1
+- **GIF fehlte morgens:** Scheiterte der erste Abruf (heute früh startete Home Assistant gerade neu, 6:04–6:06), blieb das GIF bis zum Neuladen weg. Jetzt versucht der Planner es bis zu sechsmal im Abstand von 20 Sekunden erneut. Außerdem beginnt um Mitternacht ein neuer GIF-Tag, auch wenn die App über Nacht offen war.
+- **Fortschrittsring mit Farbverlauf:** Der Ring läuft jetzt im Bogen von der Akzentfarbe über den Verlauf bis zum hellen Ring-Ende der Farbwelt, mit abgerundetem Ende, und füllt sich beim Öffnen. In Leinen ruhig von Waldgrün nach Salbei, ohne Leuchten; in den anderen Farbwelten mit leicht leuchtendem Ende.
+
 ## 1.61.0
 - **Neues Design „Leinen“ (jetzt Standard):** hell wie Leinen, im Dunkelmodus Anthrazit. Passt zur neuen Startseite und zum Home-Assistant-Design.
   - Flach und ruhig: keine Farbverläufe, keine Farbwolken auf der Tageskarte, kein Leuchten am Neu-Knopf, feine Linien statt Schatten.

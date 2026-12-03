@@ -1313,3 +1313,20 @@ dialog.modeask .mopt:hover,dialog.modeask .mopt:focus-visible{border-color:var(-
 :root[data-design="leinen"] .hero.game::before,:root[data-design="leinen"] .hero.game::after{display:none}
 :root[data-design="leinen"] .add,:root[data-design="leinen"] .fab{background:var(--sun);box-shadow:none}
 :root[data-design="leinen"] :is(.colm h3,th,.cg h4,.pnl h3,tr.grp td,.gr.gh2,#dlg label,#dlt label,#dls label,#dla label,#dlf label,.aih,.pjh,.eyebrow,.bdx .bnext small,.pbox h3,.pwk,.hsub2){text-transform:none;letter-spacing:0;font-size:.84rem}
+/* 1.60.2: Fortschrittsring mit Farbverlauf entlang des Bogens (Akzent → Verlauf → Ring-Ende der Farbwelt), leuchtendes Ende,
+   füllt sich beim Öffnen. Ring-Maße wie der Kreis im SVG: Radius 52/120, Breite 9/120. Ohne @property (ältere Safari) ohne Animation. */
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+.hring .rcone{position:absolute;inset:0;border-radius:50%;--p:var(--pv);
+  background:conic-gradient(from 0deg,var(--acc) 0deg,var(--acc2) calc(var(--p)*1.8deg),var(--acc3) calc(var(--p)*3.6deg),transparent calc(var(--p)*3.6deg + .3deg));
+  -webkit-mask:radial-gradient(farthest-side,transparent 79.2%,#000 79.8%,#000 93.6%,transparent 94.2%);mask:radial-gradient(farthest-side,transparent 79.2%,#000 79.8%,#000 93.6%,transparent 94.2%);
+  transition:--p .8s cubic-bezier(.2,.8,.2,1)}
+.hring .rcone::before,.hring .rcap1::before{content:"";position:absolute;left:46.25%;top:2.92%;width:7.5%;height:7.5%;border-radius:50%}
+.hring .rcone::before{background:var(--acc)}
+.hring .rcap1{position:absolute;inset:0;transform:rotate(calc(var(--p)*3.6deg))}
+.hring .rcap1::before{background:var(--acc3);box-shadow:0 0 .55rem color-mix(in srgb,var(--acc3) 70%,transparent)}
+.hring .rcone.zero{display:none}
+main.enter .hring .rcone{animation:rfill 1.2s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rfill{from{--p:0}}
+@media (prefers-reduced-motion:reduce){.hring .rcone{animation:none!important;transition:none}} /* !important: schlägt main.enter */
+/* 1.61.1: in Leinen (flach) Ring nur mit ruhigem Farbübergang Waldgrün → Salbei, ohne Leuchten */
+:root[data-design="leinen"] .hring .rcap1::before{box-shadow:none}

@@ -159,16 +159,23 @@ const GIF_BAD=/wasted|fail|death|dead|dying|crying|sad|disaster|this is fine|gam
 const gifBad=(kind,s)=>kind!=="abend"&&GIF_BAD.test(s);
 function gifPick(kind){const own=((haInfo&&haInfo.gifterms)||[]).map(q=>({q,n:q}));
   let L=[...((MEMES&&MEMES[kind])||[]),...GIF_BASE[kind].map(([q,n])=>({q,n})),...own].filter(m=>!gifBad(kind,m.q+" "+m.n));if(MEMES&&MEMES[kind]){const g=L.filter(m=>MEMES[kind].includes(m));if(g.length)L=g}return L[(today()*7+kind.length)%L.length]}
+/* 1.60.2: robuster – vorher blieb das GIF den ganzen Tag weg, wenn der erste Abruf scheiterte (z. B. während Home Assistant neu
+   startet oder die App nach der Nacht kurz 401 bekommt): gifAsked blieb gesetzt und gifBusy hing. Jetzt: erneut versuchen (höchstens
+   6-mal, alle 20 s), und um Mitternacht beginnt ein neuer GIF-Tag, auch wenn die Seite offen geblieben ist. */
+let gifDay="",gifFails=0;
 async function gifToday(kind){
   if(typeof api!=="function"||!funOn())return;
-  try{if(!gifAsked){gifAsked=true;const j=await api("api/gif");GIFS=(j&&j.by)||{};for(const k in GIFS)if(gifBad(k,(GIFS[k].term||"")+" "+(GIFS[k].name||"")+" "+(GIFS[k].title||""))){GIFS[k].bad=1}if(GIFS[kind]&&!GIFS[kind].bad)return gifReady(kind)}
-    if((GIFS[kind]&&!GIFS[kind].bad)||gifBusy.has(kind))return;const k=haInfo&&haInfo.giphy;if(!k)return;gifBusy.add(kind);const m=gifPick(kind);
+  if(gifDay!==tdy()){gifDay=tdy();GIFS={};gifAsked=false;gifFails=0}
+  if(gifBusy.has(kind))return;gifBusy.add(kind);
+  try{if(!gifAsked){const j=await api("api/gif");gifAsked=true;GIFS=(j&&j.by)||{};for(const k in GIFS)if(gifBad(k,(GIFS[k].term||"")+" "+(GIFS[k].name||"")+" "+(GIFS[k].title||""))){GIFS[k].bad=1}if(GIFS[kind]&&!GIFS[kind].bad)return gifReady(kind)}
+    if(GIFS[kind]&&!GIFS[kind].bad)return;const k=haInfo&&haInfo.giphy;if(!k)return;const m=gifPick(kind);
     const r=await fetch("https://api.giphy.com/v1/gifs/search?api_key="+encodeURIComponent(k)+"&q="+encodeURIComponent(m.q)+"&limit=12&rating=pg-13&lang=de").then(x=>x.json());
-    const L=(r.data||[]).filter(x=>x.images&&x.images.fixed_height&&(x.images.fixed_height.webp||x.images.fixed_height.url));if(!L.length)return;
+    const L=(r.data||[]).filter(x=>x.images&&x.images.fixed_height&&(x.images.fixed_height.webp||x.images.fixed_height.url));if(!L.length)throw new Error("GIPHY ohne Treffer");
     const g=L[Math.floor(Math.random()*Math.min(L.length,6))],im=g.images.fixed_height;
     const j=await api("api/gif",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,replace:!!(GIFS[kind]&&GIFS[kind].bad),url:im.webp||im.url,title:g.title||"",name:m.n,term:m.q,link:g.url||""})});
-    GIFS=(j&&j.by)||GIFS;gifReady(kind)}
-  catch(_){}}
+    GIFS=(j&&j.by)||GIFS;gifFails=0;gifReady(kind)}
+  catch(e){gifFails++;clog("GIF nicht geladen",{versuch:gifFails});if(gifFails<6)setTimeout(()=>{if(view==="home")render()},window.PLANNER_GIF_RETRY||20000)}
+  finally{gifBusy.delete(kind)}}
 /* Groß nur beim Feiern (letzte Aufgabe des Tages) oder auf Antippen, nie einfach beim Öffnen */
 let gifCheer=null;
 function gifReady(kind){if(view==="home")render();if(gifCheer===kind){gifCheer=null;gifPop(kind,true)}}
@@ -182,7 +189,7 @@ let gifKind="start";
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-gif]"))gifPop(gifKind,true)});
 /* Meme-Karte: GIF der aktuellen Lage vollständig sichtbar, darunter der Name des Memes; ohne GIPHY-Schlüssel ein kurzer Spruch */
 const LAGE={frueh:"Morgens, alles offen",frueh_gut:"Starker Start",mittag:"Mittags, noch nichts",mittag_gut:"Auf gutem Weg",abend:"Abends, wird knapp",abend_gut:"Endspurt",fast:"Fast geschafft",done:"Alles geschafft",streak:"Läuft bei dir",late:"Da ist was liegen geblieben",start:"Noch nichts geschafft",good:"Gut dabei"};
-function funHtml(kind,v){if(!funOn())return"";gifKind=kind;if(haInfo&&haInfo.giphy&&(!GIFS[kind]||GIFS[kind].bad))setTimeout(()=>gifToday(kind),0);const g=GIFS[kind]&&!GIFS[kind].bad?GIFS[kind]:null;
+function funHtml(kind,v){if(!funOn())return"";gifKind=kind;if(gifDay&&gifDay!==tdy()){gifDay=tdy();GIFS={};gifAsked=false;gifFails=0}if(haInfo&&haInfo.giphy&&(!GIFS[kind]||GIFS[kind].bad))setTimeout(()=>gifToday(kind),0);const g=GIFS[kind]&&!GIFS[kind].bad?GIFS[kind]:null;
   const why=v.why?`<p class="mwhy">${esc(v.why)}</p>`:"";
   if(g&&g.url)return`<div class="hmeme">${why}<button type="button" class="gifbox" data-gif aria-label="GIF groß ansehen"><img src="${esc(g.url)}" alt="${esc(g.name||"")}"></button></div>`;
   return`<div class="hmeme">${why}<p class="meme">${esc(memeText(kind,v))}</p></div>`}
