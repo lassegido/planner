@@ -108,7 +108,13 @@ def snapshot(folder):
         shutil.copyfile(DATA, p)
 
 
+# 1.61.4: Nach jeder Änderung die Zahlen sofort an Home Assistant melden (Startseite „Zuhause“),
+# nicht erst beim nächsten Minutentakt.
+HA_WAKE = threading.Event()
+
+
 def save():
+    HA_WAKE.set()
     os.makedirs(BK, exist_ok=True)
     tmp = DATA + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -1121,19 +1127,22 @@ def ha_tick():
 def ha_loop():
     time.sleep(5)
     init_tz()
-    n = 0
+    cal_last = 0.0
     while True:
         try:
             ha_tick()
         except Exception as e:
             print("Home-Assistant-Abgleich:", e, flush=True)
-        if n % CAL_EVERY == 0:
+        if time.time() - cal_last >= CAL_EVERY * 60:
+            cal_last = time.time()
             try:
                 cal_sync()
             except Exception as e:
                 log_once("calsync:" + str(e)[:60], "Kalender-Abgleich: %s" % e)
-        n += 1
-        time.sleep(60)
+        # Spätestens nach einer Minute, nach einer Änderung schon nach einer Sekunde (mehrere Änderungen bündeln)
+        if HA_WAKE.wait(60):
+            time.sleep(1)
+            HA_WAKE.clear()
 
 
 # ---- 1.55: Termine aus Home-Assistant-Kalendern (z. B. Outlook über „Remote Calendar“) als Aufgaben

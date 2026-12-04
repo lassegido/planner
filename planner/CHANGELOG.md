@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.61.4
+- **Startseite in Home Assistant aktueller:** Nach jeder Änderung meldet der Planner die Zahlen (heute fällig, überfällig, offen) sofort an Home Assistant und nicht erst im Minutentakt. Erledigst du eine Aufgabe, zeigt das Planner-Widget auf der Startseite „Zuhause“ das nach etwa einer Sekunde. Der Kalender-Abgleich bleibt bei alle 15 Minuten.
+
 ## 1.61.3
 - **KI-Anfragen gemeinsam zählen:** Jede Gemini-Anfrage des Planners wird zusätzlich an Home Assistant gemeldet (Zähler `counter.gemini_anfragen`). So zeigt der Koch-Chat, wie viel vom Tageskontingent bei Google noch übrig ist, auch wenn der Planner einen Teil verbraucht hat. Ohne diesen Zähler in Home Assistant ändert sich nichts.
 

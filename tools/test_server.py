@@ -167,6 +167,12 @@ try:
         if t is not _th.current_thread() and t.daemon:
             t.join(1)
     check("KI-Anfrage zählt den Home-Assistant-Zähler hoch", ("POST", "/services/counter/increment", {"entity_id": "counter.gemini_anfragen"}) in rufe)
+    srv.HA_WAKE.clear()
+    try:
+        srv.save()
+    except Exception:
+        pass
+    check("Speichern meldet die Zahlen sofort an Home Assistant", srv.HA_WAKE.is_set())
 finally:
     sv.kill()
 sys.exit(0 if ok else 1)
