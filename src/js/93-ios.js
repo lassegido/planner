@@ -137,7 +137,8 @@ $("more").onclick=()=>{
   hap(8);popMenu($("more"),items)};
 matchMedia("(max-width:699px)").addEventListener("change",()=>{renderedView=null;render()});
 $("add").onclick=()=>openDlg();
-async function onboard(){if(KIOSK||prefGet("onb")||prefGet("me")||document.querySelector("dialog[open]"))return;prefSet("onb","1");
+async function onboard(){if(window.USER_P)await window.USER_P; /* 1.61.5: erst wissen, wer angemeldet ist */
+  if(KIOSK||prefGet("onb")||prefGet("me")||document.querySelector("dialog[open]"))return;prefSet("onb","1");
   const v=await sheet("Willkommen im Planner! Wer nutzt dieses Gerät?",[{items:[{t:"Lasse",v:"Lasse"},{t:"Melanie",v:"Melanie"}]}]);
   if(v){prefSet("me",v);prefSet("hwho","");render()}
   toast("Tipp: Auf der Startseite oben einfach tippen, z. B. „Rasen mähen Sa #Garten“",null,null,8000)}

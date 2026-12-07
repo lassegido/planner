@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.61.5
+- **Wandtablet fragt nicht mehr, wer es nutzt:** Ist in Home Assistant ein Benutzer ohne Personenname angemeldet (etwa „Tablet“), gilt das Gerät als gemeinsames Gerät. Der Planner zeigt dort immer alle Aufgaben und stellt die Frage „Wer nutzt dieses Gerät?“ nicht mehr, auch nicht nach einem Neustart der App. Er wartet außerdem, bis er den angemeldeten Benutzer kennt, bevor er überhaupt fragt.
+
 ## 1.61.4
 - **Startseite in Home Assistant aktueller:** Nach jeder Änderung meldet der Planner die Zahlen (heute fällig, überfällig, offen) sofort an Home Assistant und nicht erst im Minutentakt. Erledigst du eine Aufgabe, zeigt das Planner-Widget auf der Startseite „Zuhause“ das nach etwa einer Sekunde. Der Kalender-Abgleich bleibt bei alle 15 Minuten.
 

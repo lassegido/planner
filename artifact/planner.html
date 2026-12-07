@@ -1348,6 +1348,10 @@ main.enter .hring .rcone{animation:rfill 1.2s .15s cubic-bezier(.2,.8,.2,1) both
 @media (prefers-reduced-motion:reduce){.hring .rcone{animation:none!important;transition:none}} /* !important: schlägt main.enter */
 /* 1.61.1: in Leinen (flach) Ring nur mit ruhigem Farbübergang Waldgrün → Salbei, ohne Leuchten */
 :root[data-design="leinen"] .hring .rcap1::before{box-shadow:none}
+/* 1.61.2: Leinen näher an der Home-Assistant-Startseite: Abschnittstitel wie Kartentitel (Textfarbe, kräftiger, etwas größer),
+   Tageskarte mit demselben Radius wie alle Karten (16 px). */
+:root[data-design="leinen"] :is(.hsub2,.igh){color:var(--tx);font-weight:650;font-size:.94rem;letter-spacing:-.005em}
+:root[data-design="leinen"] .hero{border-radius:1rem}
 </style>
 </head>
 <body>
@@ -3521,7 +3525,8 @@ $("more").onclick=()=>{
   hap(8);popMenu($("more"),items)};
 matchMedia("(max-width:699px)").addEventListener("change",()=>{renderedView=null;render()});
 $("add").onclick=()=>openDlg();
-async function onboard(){if(KIOSK||prefGet("onb")||prefGet("me")||document.querySelector("dialog[open]"))return;prefSet("onb","1");
+async function onboard(){if(window.USER_P)await window.USER_P; /* 1.61.5: erst wissen, wer angemeldet ist */
+  if(KIOSK||prefGet("onb")||prefGet("me")||document.querySelector("dialog[open]"))return;prefSet("onb","1");
   const v=await sheet("Willkommen im Planner! Wer nutzt dieses Gerät?",[{items:[{t:"Lasse",v:"Lasse"},{t:"Melanie",v:"Melanie"}]}]);
   if(v){prefSet("me",v);prefSet("hwho","");render()}
   toast("Tipp: Auf der Startseite oben einfach tippen, z. B. „Rasen mähen Sa #Garten“",null,null,8000)}

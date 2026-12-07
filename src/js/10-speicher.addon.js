@@ -66,10 +66,12 @@ async function initUser(){
   try{const r=await fetch("api/me",{cache:"no-store"}),j=await r.json();if(!j.user)return;USER=j.user;const sp=j.prefs||{};
     if(Object.keys(sp).length){PK.forEach(k=>{try{if(sp[k])localStorage.setItem("haus-"+k,sp[k]);else localStorage.removeItem("haus-"+k)}catch(_){}})}
     else{const up={};PK.forEach(k=>{const v=prefGet(k);if(v)up[k]=v});if(Object.keys(up).length)fetch("api/me",{method:"POST",headers:{"Content-Type":"application/json","X-Planner":"1"},body:JSON.stringify(up)}).catch(()=>{})}
-    if(!prefGet("me")){const first=USER.split(/\s+/)[0].toLowerCase(),m=["Lasse","Melanie",...allWho()].find(n=>n.toLowerCase()===first);if(m){prefSet("me",m);prefSet("onb","1")}}
+    if(!prefGet("me")){const first=USER.split(/\s+/)[0].toLowerCase(),m=["Lasse","Melanie",...allWho()].find(n=>n.toLowerCase()===first);if(m){prefSet("me",m);prefSet("onb","1")}
+      /* 1.61.5: Benutzer ohne Personenname, etwa „Tablet“ an der Wand, ist ein gemeinsames Gerät: nie fragen, immer alle zeigen */
+      else prefSet("onb","1")}
     applyTheme();applyFont();render()}catch(_){}}
 function init(){
-  initUser();
+  window.USER_P=initUser();
   pull(true);setInterval(()=>pull(),5000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
 }
