@@ -58,45 +58,19 @@ function homeBody(tasks,allT){
   const cur=TL[ht],LL=cur[1];
   const runH=ht==="heute"&&runL.length?`<h4 class="hsub2"><span>Läuft heute, fällig später</span><em>${runL.length}</em></h4>`+runL.slice(0,40).map((t,i)=>hrow(t,i+LL.length)).join(""):"";
   const list=`<section class="pnl hlist" style="--i:${k++}" aria-label="${cur[0]}">${LL.length?(runH?`<h4 class="hsub2 first"><span>Heute fällig</span><em>${LL.length}</em></h4>`:"")+LL.slice(0,40).map(hrow).join(""):`<div class="none">${runH?"Heute ist nichts fällig.":cur[4]}</div>`}${runH}</section>`;
-  /* Lage für das Meme, in dieser Reihenfolge: alles erledigt → etwas überfällig → schon etwas geschafft → Serie läuft → noch nichts.
-     Ist eine Lage gelöst (z. B. Überfälliges erledigt), greift die nächste und damit ein anderes GIF. */
-  /* 1.45: Tageszeit zählt mit. Morgens (bis 11 Uhr) anspornen, mittags (bis 17 Uhr) anstupsen oder bestätigen, abends frech-ironisch
-     oder Endspurt; ab 70 % „fast geschafft“. Jede Lage hat ihr eigenes GIF des Tages. */
-  const ph=dayPhase(),offen=todayL.length;
-  /* Nichts fällig = freier Tag (Lage „done“), egal zu welcher Uhrzeit */
-  const kind=!DAILY?(!rn||!wkL.length?"done":over.length?"late":rd?"good":"start"):!rn?"done":!offen?(nf?(rd?"good":"start"):"done"):over.length?"late":rd&&rpct>=70?"fast":
-    ph==="frueh"?(rd?"frueh_gut":ms.streak>=3?"streak":"frueh"):ph==="mittag"?(rd?"mittag_gut":"mittag"):(rpct>=30?"abend_gut":"abend");
-  const A=n=>n===1?"Aufgabe":"Aufgaben",nOpen=todayL.length;
-  /* Ein Satz, der motiviert und den Grund für das GIF mitliefert, ohne ihn zu erklären */
-  const why={done:rn?(rn===1?"Erledigt. Genau so sieht ein guter Tag aus.":`Alle ${rn} erledigt. Das hast du dir verdient.`):"Heute ist nichts fällig. Genieß den freien Tag.",
-    late:over.length===1?"Eine Sache ist liegen geblieben. Die holst du dir jetzt zurück.":`${over.length} Sachen sind liegen geblieben. Zeit für dein Comeback.`,
-    good:nOpen?`${rd} geschafft, ${nOpen===1?"nur noch eine":"noch "+nOpen}. Du bist richtig drin.`:`${rd} geschafft, ${nf} nicht. Morgen holst du dir die volle Runde.`,
-    streak:`${ms.streak} Tage am Stück. Heute ${nOpen===1?"noch eine":"noch "+nOpen}, dann hält die Serie.`,
-    frueh:nOpen===1?"Eine Aufgabe heute. Kurz erledigen, dann ist der Tag gewonnen.":`${nOpen} Aufgaben heute. Klingt viel, du schaffst das.`,
-    frueh_gut:`${rd} schon weg, und es ist noch nicht mal Mittag. Starker Start.`,
-    mittag:nOpen===1?"Mittag, und die eine Aufgabe wartet noch. Wie wär’s?":`Mittag, und noch alle ${nOpen} offen. Willst du nicht mal loslegen?`,
-    mittag_gut:`${rd} geschafft, ${nOpen===1?"nur noch eine":"noch "+nOpen}. Du bist auf einem guten Weg.`,
-    abend:rd?`Erst ${rd} von ${rn}, und es ist Abend. Digga, das wird knapp.`:`Abend, und noch alle ${nOpen} offen. Digga, du wirst es vermasseln … oder?`,
-    abend_gut:`${rd} geschafft, ${nOpen===1?"nur noch eine":"noch "+nOpen}. Endspurt, das ziehst du durch.`,
-    fast:`Nur noch ${nOpen===1?"eine":nOpen}. Du hast es fast geschafft.`,
-    start:!nOpen&&nf?"Heute hat’s nicht geklappt. Morgen holst du dir die volle Runde.":nOpen===1?"Eine Aufgabe für heute. Kurz erledigen, dann ist der Tag gewonnen.":`${nOpen} Aufgaben für heute. Fang mit der ersten an, der Rest läuft.`,
-...(DAILY?{}:{done:rn?"Alles für diese Woche erledigt. Stark.":"Diese Woche ist nichts fällig. Zeit für ein Projekt?",
-      good:`${rd} diese Woche geschafft, noch ${wkL.length===1?"eine":wkL.length}. Läuft.`,
-      start:`${wkL.length} ${wkL.length===1?"Aufgabe":"Aufgaben"} bis Sonntag. Eins nach dem anderen.`})}[kind];
-  /* Startseite (1.37), ein Weg von oben nach unten:
-     1. Ankommen: Begrüßung, Tagesstand, Serie, Meme zur Lage (eine Karte)
+  /* Startseite (1.37, ohne Spielerei ab 1.62), ein Weg von oben nach unten:
+     1. Stand: Begrüßung, Ring, was offen ist, erledigt diese Woche (eine Karte)
      2. Handeln: Eingabe, dann die Liste mit Umschalter Heute / Morgen / In Arbeit / Überfällig
-     3. Dranbleiben: nächstes Abzeichen in einer Zeile
-     4. Überblick: Projekte, Tags, Personen, Gemeinsam (zugeklappt) */
+     3. Überblick: Projekte, Tags, Personen, Gemeinsam (zugeklappt) */
   const ring=`<div class="hring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset=".55" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc3)"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/></svg><div class="rcone${rpct?"":" zero"}" style="--pv:${rpct}" data-p="${rpct}" aria-hidden="true"><i class="rcap1"></i></div><div class="hn">${rn?`<span data-n="${rpct}">${rpct}</span><i>%</i>`:"<span>–</span>"}</div></div>`;
   const me=prefGet("me")||"",hw=homeW(),who1=hw==="__all"?"":hw===me?"":hw;
-  const hero=`<section class="hero game" style="--i:0">${ring}<div class="hbody"><small class="eyebrow">${who1?"Tag von "+esc(who1):greet()+(me?", "+esc(me):"")}</small><div class="hh">${!DAILY?(rn?`${rd} von ${rn} diese Woche`:"Diese Woche ist nichts fällig"):rn?`${rd} von ${rn} erledigt`:"Heute ist nichts fällig"}</div><div class="hsub">${sub}</div><div class="hmeta">${DAILY?streakHtml(ms):""}${weekHtml(ms)}</div></div>${funHtml(kind,{n:ms.streak,late:over.length,open:todayL.length,why})}</section>`;
+  const hero=`<section class="hero game" style="--i:0">${ring}<div class="hbody"><small class="eyebrow">${who1?"Tag von "+esc(who1):greet()+(me?", "+esc(me):"")}</small><div class="hh">${!DAILY?(rn?`${rd} von ${rn} diese Woche`:"Diese Woche ist nichts fällig"):rn?`${rd} von ${rn} erledigt`:"Heute ist nichts fällig"}</div><div class="hsub">${sub}</div><div class="hmeta">${weekHtml(ms)}</div></div></section>`;
   const seg=`<div class="hseg" role="tablist">`+Object.entries(TL).map(([k,[l,L]])=>`<button type="button" role="tab" class="${k===ht?"on":""}${k==="late"&&L.length?" hot":""}" data-ht="${k}" aria-selected="${k===ht}">${l}<b>${L.length}</b></button>`).join("")+`</div>`;
   /* ohne tägliche Aufgaben stehen die Projekte sichtbar unter der Liste */
   const projS=!DAILY&&pjs.length?P("hproj","Projekte",pjs.length,pbars):"";
   const ovw=`<details class="pnl ovw" style="--i:${k++}"${ovwOpen?" open":""}><summary><span>Überblick</span><em>${DAILY?"Projekte, ":""}Tags, Personen, gemeinsame Woche</em></summary>`
     +(DAILY&&pjs.length?P("","Projekte",pjs.length,pbars):"")+P("","Tags",areas.length,bars||'<div class="none">Noch keine Tags.</div>')+P("","Offen je Person",open,who)+motPanel(k++)+`</details>`;
-  return`<div class="home">${hero}${DAILY?qa:qa.replace("z. B. Rasen mähen Sa","z. B. Garage aufräumen Fr")}${seg}${list}${projS}<div class="hfoot">${badgeCard(ms)}${ovw}</div></div>`}
+  return`<div class="home">${hero}${DAILY?qa:qa.replace("z. B. Rasen mähen Sa","z. B. Garage aufräumen Fr")}${seg}${list}${projS}<div class="hfoot">${ovw}</div></div>`}
 let ovwOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("ovw"))ovwOpen=e.target.open},true);
 

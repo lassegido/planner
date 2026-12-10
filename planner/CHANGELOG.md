@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.62.0
+- **Planner ohne Spielerei:** Kein Startbildschirm mehr beim Öffnen, die App zeigt sofort die Startseite. Serie, Abzeichen, Sprüche, GIFs, Konfetti und „BUSTED!“ sind entfernt, ebenso die Einstellung „Sprüche und GIFs“.
+- **Startseite bleibt der Überblick:** Ring mit dem Stand von heute (oder dieser Woche), was offen und überfällig ist, wie viel diese Woche erledigt wurde, darunter Eingabe und Liste. Unten zugeklappt der Überblick mit Projekten, Tags, offen je Person und „Gemeinsam diese Woche“.
+- Die Frage beim ersten Öffnen eines Geräts heißt jetzt nur noch „Wer nutzt dieses Gerät?“.
+- Der Planner fragt Gemini nicht mehr täglich nach Sprüchen; das schont das Tageskontingent.
+
 ## 1.61.5
 - **Wandtablet fragt nicht mehr, wer es nutzt:** Ist in Home Assistant ein Benutzer ohne Personenname angemeldet (etwa „Tablet“), gilt das Gerät als gemeinsames Gerät. Der Planner zeigt dort immer alle Aufgaben und stellt die Frage „Wer nutzt dieses Gerät?“ nicht mehr, auch nicht nach einem Neustart der App. Er wartet außerdem, bis er den angemeldeten Benutzer kennt, bevor er überhaupt fragt.
 

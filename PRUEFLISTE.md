@@ -45,22 +45,15 @@ Zuletzt vollständig geprüft: _noch nie_ (Version: –)
 - [ ] Startseite: „Rasen…“ tippen, Vorschlag antippen: Blatt öffnet sich ausgefüllt, Tastatur bleibt zu.
 
 - [ ] Wiederholen → Benutzerdefiniert: Wochentage antippen (Di, Do), „Alle 2“ eingeben, Enddatum wählen; Hinweis darunter stimmt. Beim Erledigen entsteht die nächste am richtigen Tag.
-- [ ] Startseite: Serie mit Flamme, „Gemeinsam diese Woche“ mit beiden Namen, Abzeichen antippen. Letzte Aufgabe des Tages abhaken: Konfetti und Vibration.
+- [ ] Startseite (1.62): kein Startbildschirm beim Öffnen, keine Serie, keine Abzeichen, keine Sprüche oder GIFs. Ring, offene Aufgaben, „diese Woche erledigt“ und im Überblick „Gemeinsam diese Woche“ sind da. Letzte Aufgabe abhaken: kein Konfetti.
 - [ ] Leiste unten: Start, Liste, Board, Zeitstrahl, Kalender.
-- [ ] GIPHY-Schlüssel eintragen: GIF erscheint kurz groß, danach klein in der Karte; auf dem zweiten iPhone dasselbe GIF. Antippen zeigt es wieder.
-- [ ] Startseite: Beim Öffnen nichts zum Wegklicken. Tageskarte mit Meme, darunter Eingabe, Umschalter und Liste ohne Scrollen erreichbar. Letzte Aufgabe abhaken: Meme groß und Konfetti.
-- [ ] Über dem GIF steht ein kurzer Satz (z. B. „2 geschafft, nur noch eine. Du bist richtig drin.“), keine Frage „Warum dieses GIF?“.
 - [ ] Hell und Dunkel: Karten, Liste und Board wirken leicht plastisch (Schatten, Lichtkante), nichts sieht verwaschen oder grell aus; Ring-Verlauf gut sichtbar.
 - [ ] Einstellungen → Farbwelt: alle 7 durchtippen (Portofino, Polarlicht, Wald, Lagune, Orchidee, Feige, Schiefer), jeweils Hell und Dunkel gut lesbar.
 - [ ] Wer vorher Salbei, Beere oder Graphit hatte: nach dem Update Wald, Orchidee bzw. Schiefer, auch auf dem zweiten Gerät.
-- [ ] „Sprüche, GIFs und Konfetti“ aus, letzte Aufgabe abhaken: kein Konfetti, nur der kurze Hinweis.
 - [ ] Zeitstrahl: Balken ziehen und an den Enden verlängern funktioniert wie vorher (Glanz liegt nur darüber).
-- [ ] Startseite: Aufgabe gedrückt halten → „Nicht geschafft“: großes „BUSTED!“, verschwindet von selbst, Vibration; Ring zählt sie nicht als erledigt, Serie „startet morgen neu“. Tägliche Aufgabe: die von morgen ist da.
-- [ ] Dasselbe in der Liste oder im Board: kein „BUSTED!“. Auf dem anderen iPhone auch nicht.
+- [ ] Aufgabe gedrückt halten → „Nicht geschafft“: kein „BUSTED!“; Ring zählt sie nicht als erledigt. Tägliche Aufgabe: die von morgen ist da.
 - [ ] Board: zuletzt Abgehaktes steht in „Erledigt“ ganz oben; nicht Geschafftes mit ✕.
-- [ ] iPad hochkant und quer: GIF rechts neben dem Ring, gut groß; iPhone: GIF darunter.
 - [ ] Startseite → „Morgen“: morgige Aufgaben, tägliche als blasse Vorschau; nach dem Abhaken der heutigen steht die echte da, nicht doppelt.
-- [ ] Startseite morgens, mittags und abends öffnen: Satz und GIF passen zur Tageszeit; abends mit vielen offenen Aufgaben frech, sonst anspornend.
 - [ ] Kalender → Planen auf dem iPad (hochkant und quer): 2 und 5 Wochen, Aufgabe am Griff mit dem Finger auf einen anderen Tag ziehen; am unteren Rand scrollt die Seite mit.
 - [ ] Planen auf dem iPhone: Griff antippen, dann Tag antippen. Sammelkorb: mehrere Aufgaben hintereinander eintippen, Tastatur bleibt offen.
 - [ ] Aufgaben im Sammelkorb tauchen nicht in der Erinnerung oder bei „Alexa, was steht heute an“ auf.

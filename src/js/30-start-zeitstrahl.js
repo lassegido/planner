@@ -15,8 +15,8 @@ async function advance(id){
   toast("„"+t.title+"“: "+ST[next]+(sp?" · nächste am "+fd(sp.start):""),async()=>{const c=byId(id);if(c){lastMoved=id;await saveTask({...c,status:prev,fail:pf,spawned:sp?"":c.spawned});if(sp)delTask(sp.id)}})}
 /* 1.42: Nicht geschafft (z. B. tägliche Aufgabe heute nicht machbar). Auf der Startseite gibt es dafür einmal groß „BUSTED!“. */
 async function failTask(id){
-  const t=byId(id);if(!t||t.status==="done")return;const prev=t.status,onHome=view==="home";hap(20);lastMoved=id;
-  const sp=await setStatus(t,"fail");if(onHome)busted(t);
+  const t=byId(id);if(!t||t.status==="done")return;const prev=t.status;hap(20);lastMoved=id;
+  const sp=await setStatus(t,"fail");
   toast("„"+t.title+"“: Nicht geschafft"+(sp?" · nächste am "+fd(sp.start):""),async()=>{const c=byId(id);if(c){lastMoved=id;await saveTask({...c,status:prev,fail:false,spawned:sp?"":c.spawned});if(sp)delTask(sp.id)}})}
 /* Wiederholung, Meilenstein */
 const RECI='<svg class="mi" viewBox="0 0 24 24" aria-label="Wiederholt sich"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>';
@@ -56,7 +56,7 @@ function recText(r,start){if(!r)return"";const n=r.n||1,list=a=>a.length>1?a.sli
 async function setStatus(t,next){
   const fail=next==="fail",st=fail?"done":next,u={...t,status:st};if(fail)u.fail=true;else delete u.fail;u.log=diffLog(t,u);let sp=null;
   if(st==="done"&&t.rec&&!t.spawned){sp=nextOcc(t);if(sp)u.spawned=sp.id}
-  await saveTask(u);if(sp)await saveTask(sp);if(next==="done"&&t.status!=="done")cheer();return sp}
+  await saveTask(u);if(sp)await saveTask(sp);return sp}
 /* Zeitstrahl: Balken ziehen */
 /* 1.48: Verknüpfen (A → B: B startet nach A), auch per Menü „Verknüpfen mit …“ und dann Ziel antippen */
 let linkFrom=null,gOrd=null;

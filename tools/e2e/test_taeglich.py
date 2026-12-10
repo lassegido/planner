@@ -59,8 +59,7 @@ def test_umschalten_und_taegliche_beenden(t, browser):
         p.js("document.getElementById('dls').close()")
         p.pg.click("[data-v=home]")
         p.pg.wait_for_timeout(400)
-        t.check("Ja: wieder Tagesansicht mit Heute/Morgen und Serie", p.js("[...document.querySelectorAll('.hseg [data-ht]')].map(b=>b.dataset.ht)")[:2] == ["heute", "morgen"]
-                and p.js("!!document.querySelector('.hero .hstreak')"))
+        t.check("Ja: wieder Tagesansicht mit Heute/Morgen", p.js("[...document.querySelectorAll('.hseg [data-ht]')].map(b=>b.dataset.ht)")[:2] == ["heute", "morgen"])
         p.settings()
         p.pg.click("[data-act=daily]")
         p.pg.wait_for_timeout(300)

@@ -39,7 +39,7 @@ def test_startseite_unten_eine_zeile(t, browser):
         p.pg.click("[data-v=home]")
         p.pg.wait_for_timeout(400)
         y = p.js("[...document.querySelectorAll('.hfoot>details')].map(d=>Math.round(d.getBoundingClientRect().top))")
-        t.check("Abzeichen und Überblick nebeneinander", len(y) == 2 and abs(y[0] - y[1]) < 4, y)
+        t.check("Unten nur noch der Überblick (keine Abzeichen)", len(y) == 1, y)
         p.pg.click(".hfoot .ovw summary")
         p.pg.wait_for_timeout(300)
         t.check("Aufgeklappt: volle Breite", p.js("document.querySelector('.hfoot .ovw').getBoundingClientRect().width") > p.js("document.querySelector('.hfoot').getBoundingClientRect().width") - 4)

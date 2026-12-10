@@ -1,4 +1,4 @@
-"""„Nicht geschafft“ (1.42): abschließen ohne Erfolg, BUSTED! nur auf der Startseite, Serie, Board sortiert nach Abschluss, Board statt Tafel."""
+"""„Nicht geschafft“ (1.42): abschließen ohne Erfolg, Board sortiert nach Abschluss, Board statt Tafel. („BUSTED!“ und Serie entfielen mit 1.62.)"""
 import datetime
 from common import DESKTOP, PHONE, Page, Server, task
 
@@ -33,11 +33,9 @@ def test_nicht_geschafft_auf_der_startseite(t, browser):
         p = Page(browser, s.url, PHONE, setup=lambda pg: (ALS_LASSE(pg), pg.add_init_script("window.PLANNER_HOUR=9")))
         p.pg.click("[data-v=home]")
         p.pg.wait_for_timeout(300)
-        t.check("Vorher: Serie 3 Tage", "3 Tage" in p.js("document.querySelector('.hstreak').textContent"))
         items = menu_waehlen(p, "m", "Nicht geschafft")
         t.check("Gedrückt halten bietet „Nicht geschafft“", "Nicht geschafft" in items, items)
-        bust = p.js("(document.querySelector('.bust')||{}).textContent||''")
-        t.check("Startseite: groß „BUSTED!“ mit Aufgabe", "BUSTED!" in bust and "Müll rausbringen" in bust, bust)
+        t.check("Startseite: kein „BUSTED!“ mehr", not p.js("!!document.querySelector('.bust')"))
         m = s.task("m")
         t.check("Gespeichert als abgeschlossen, nicht geschafft", m["status"] == "done" and m.get("fail") is True, m)
         t.check("Verlauf: „Status: Offen → Nicht geschafft“", m["log"][-1]["x"] == "Status: Offen → Nicht geschafft", m["log"][-1])
@@ -45,26 +43,19 @@ def test_nicht_geschafft_auf_der_startseite(t, browser):
         t.check("Tägliche Aufgabe: die nächste ist für morgen angelegt", len(nxt) == 1 and nxt[0]["start"] == D(1) and not nxt[0].get("fail"), nxt)
         t.check("Hinweis mit Rückgängig", "Nicht geschafft" in (p.pg.text_content("#toast") or ""))
         t.check("Kein Konfetti", not p.js("!!document.querySelector('.confetti')"))
-        p.pg.wait_for_timeout(2400)
-        t.check("BUSTED! verschwindet von selbst", not p.js("!!document.querySelector('.bust')"))
         h = p.js(HERO)
         t.check("Ring: zählt mit, aber nicht als erledigt (0 von 2)", h[0] == "0 von 2 erledigt" and "1 nicht geschafft" in h[1], h)
-        st = p.js("document.querySelector('.hstreak').textContent")
-        t.check("Serie reißt sofort", "Serie startet morgen neu" in st, st)
-        t.check("Satz über dem GIF bleibt motivierend", "Eine Aufgabe heute. Kurz erledigen" in p.js("(document.querySelector('.mwhy')||{}).textContent||''") or
-                p.js("!document.querySelector('.mwhy')"))
         p.js("void setStatus(byId('h'),'done')")
         p.pg.wait_for_timeout(700)
         h = p.js(HERO)
-        why = p.js("(document.querySelector('.mwhy')||{}).textContent||''")
-        t.check("Rest erledigt: 1 von 2, Satz nennt beides", h[0] == "1 von 2 erledigt" and (not why or "1 geschafft, 1 nicht" in why), (h, why))
+        t.check("Rest erledigt: 1 von 2", h[0] == "1 von 2 erledigt", h)
         items = menu_waehlen(p, "h", "Nicht geschafft")
         t.check("Erledigte Aufgaben bieten „Nicht geschafft“ nicht an", "Nicht geschafft" not in items, items)
         t.check("keine Skriptfehler", not p.errors, p.errors)
         p.close()
 
 
-def test_busted_nur_auf_der_startseite(t, browser):
+def test_nicht_geschafft_in_liste_und_blatt(t, browser):
     with Server() as s:
         s.seed([task("a", "Fenster putzen", D(0), D(0), who="Lasse"), task("b", "Auto waschen", D(0), D(0), who="Lasse"),
                 task("c", "Keller", D(0), D(0), who="Lasse")])
@@ -72,7 +63,6 @@ def test_busted_nur_auf_der_startseite(t, browser):
         p.pg.click("[data-v=list]")
         p.pg.wait_for_timeout(300)
         menu_waehlen(p, "a", "Nicht geschafft")
-        t.check("Liste: kein BUSTED!", not p.js("!!document.querySelector('.bust')"))
         t.check("Liste: Zeile mit ✕ und „nicht geschafft“", p.js("!!document.querySelector('.lrow.fail .ring.fail')") and
                 "nicht geschafft" in p.js("document.querySelector('.lrow.fail .hd').textContent"))
         p.pg.click("#toast button")
@@ -88,11 +78,8 @@ def test_busted_nur_auf_der_startseite(t, browser):
         p.pg.click("#f_stseg [data-s=fail]")
         p.pg.click("#b_save")
         p.pg.wait_for_timeout(700)
-        t.check("Blatt von der Startseite: BUSTED!", p.js("!!document.querySelector('.bust')"))
+        t.check("Blatt von der Startseite: kein BUSTED!", not p.js("!!document.querySelector('.bust')"))
         t.check("Gespeichert als nicht geschafft", s.task("b")["status"] == "done" and s.task("b").get("fail") is True, s.task("b"))
-        p.js("document.querySelector('.bust').click()")
-        p.pg.wait_for_timeout(400)
-        t.check("Antippen schließt sofort", not p.js("!!document.querySelector('.bust')"))
         p.js("openDlg('b')")
         p.pg.wait_for_timeout(300)
         t.check("Wieder geöffnet: „Nicht geschafft“ gewählt", p.js("f_status.value") == "fail")
@@ -100,9 +87,8 @@ def test_busted_nur_auf_der_startseite(t, browser):
         p.pg.click("#b_save")
         p.pg.wait_for_timeout(700)
         t.check("Auf Erledigt umgestellt: Markierung weg", s.task("b")["status"] == "done" and "fail" not in s.task("b"), s.task("b"))
-        p.js("prefSet('fun','0')")
         menu_waehlen(p, "c", "Nicht geschafft")
-        t.check("Sprüche, GIFs und Konfetti aus: kein BUSTED!", not p.js("!!document.querySelector('.bust')") and s.task("c").get("fail") is True)
+        t.check("Über das Menü: gespeichert als nicht geschafft", s.task("c").get("fail") is True)
         t.check("keine Skriptfehler", not p.errors, p.errors)
         p.close()
 

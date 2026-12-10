@@ -67,9 +67,8 @@ Beispiel: `Zaun streichen Sa #Garten !1 @Melanie`. Unter dem Feld siehst du vor 
 
 **Wiederholen** (im Aufgabenblatt unter „Wiederholen und Abhängigkeiten“): Schnellauswahl oder „Benutzerdefiniert …“ mit Abstand (alle n Tage/Wochen/Monate/Jahre), Wochentagen (z. B. Di und Do), bei Monaten „am 12.“ oder „am 2. Dienstag“ bzw. „am letzten Freitag“ und optionalem Enddatum. Beim Erledigen legt der Planner die nächste Aufgabe an; nach dem Enddatum nicht mehr.
 
-**Motivation:** Auf der Startseite zeigen eine Serie (Tage in Folge mit vollem Tagesring), „Gemeinsam diese Woche“ (wer wie viel erledigt hat, aus dem Verlauf) und Abzeichen den Fortschritt. Ist die letzte Aufgabe des Tages erledigt, gibt es Konfetti. Gespeichert wird dafür nichts extra; alles wird aus den Aufgaben berechnet. Dazu ein Spruch passend zur Lage; mit Gemini-Schlüssel werden die Sprüche einmal am Tag neu geschrieben (eine Anfrage, nur wenn weniger als die Hälfte des Tageslimits verbraucht ist, gespeichert in `/data/sprueche.json`). Die Themen stehen in `MEME_THEMES` in `server.py`.
+**Startseite:** Ring mit dem Stand des Tages (oder der Woche), was offen ist, wie viel diese Woche erledigt wurde, und im Überblick „Gemeinsam diese Woche“ (wer wie viel erledigt hat, aus dem Verlauf). Seit 1.62 ohne Startbildschirm, Serie, Abzeichen, Sprüche, GIFs und Konfetti.
 
-**Memes als GIF:** Mit einem kostenlosen GIPHY-Schlüssel (developers.giphy.com → Create an App → API) unter Einstellungen → Sprüche und GIFs. Je Lage und Tag sucht das erste Gerät einmal bei GIPHY (Jugendschutzstufe pg-13), alle sehen dasselbe GIF. Welche bekannten Memes passen, wählt Gemini einmal am Tag aus (`MEME_THEMES` in `server.py`), sonst die eingebaute Liste. Eigene Suchbegriffe ergänzen die eingebauten Themen. Der GIPHY-Schlüssel ist ein Browser-Schlüssel und wird an die App ausgeliefert; die Suche läuft vom Gerät aus, wie GIPHY es verlangt.
 
 **Ring auf der Startseite:** zeigt nur den heutigen Tag der oben gewählten Person („Meine“, eine andere Person oder „Alle“): überfällige, heute anstehende und heute erledigte Aufgaben.
 

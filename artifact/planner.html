@@ -140,7 +140,7 @@ tr.row{cursor:pointer}
 .gr{cursor:pointer}
 @media (hover:hover){.gr:hover{background:var(--acc-soft)}}
 .gs{flex:none}
-.gh{position:sticky;top:0;z-index:2;display:block;background:var(--card);border-bottom:1px solid var(--line2)}
+.gh{position:sticky;top:0;display:block;background:var(--card);border-bottom:1px solid var(--line2)}
 .gb{display:block}
 .gh text{fill:var(--mut);font-size:11px}.gh .l1{font-family:var(--disp);font-size:13px;font-weight:700;fill:var(--tx)}.gh .we{fill:var(--faint)}.gh .tdn{fill:#fff;font-weight:700}
 .gb .bt{fill:var(--bt);font-size:12px;font-weight:650}.gb .bt.doing{fill:#fff}.gb .bt.done{fill:var(--bt);text-decoration:line-through}.gb .bo{fill:var(--tx);font-size:12px;font-weight:550}.gb .bo.done{fill:var(--mut)}
@@ -273,7 +273,7 @@ label{display:block;font-size:.76rem;font-weight:650;color:var(--mut);margin:1re
 .hn i{font-style:normal;font-size:.5em;margin-left:.1em;opacity:.7}
 .hbody{flex:1;min-width:0}
 .hh{font:700 clamp(1.1rem,.9rem + .9vw,1.5rem)/1.15 var(--disp)}
-.hsub{margin-top:.25rem;color:var(--side-mut);font-size:.9rem}
+.hsub{margin-top:.25rem;font-size:.9rem}
 
 .kn b span{display:inline;margin:0;font-size:inherit;color:inherit;white-space:normal;overflow:visible}
 
@@ -313,14 +313,7 @@ main.enter .gb g>rect:first-child{transform-box:fill-box;transform-origin:0 50%;
 #toast button{border:0;background:none;color:var(--sun);font-weight:700;padding:.35rem .6rem;border-radius:.5rem;flex:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #toast button{color:var(--acc)}}
 @media (max-width:699px){#toast{bottom:calc(5.6rem + var(--sab))}.prg{grid-template-columns:minmax(4rem,6rem) 1fr 2.4rem}}
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--side);color:#F5F3EB;transition:opacity .5s ease,transform .6s cubic-bezier(.7,0,.2,1)}
-#splash.out{opacity:0;transform:translateY(-3%);pointer-events:none}
-.sp-in{text-align:center;padding:1rem}
-.sp-mark{display:block;margin:0 auto;width:5rem;height:5rem;color:var(--sun);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.sp-mark path{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw .9s cubic-bezier(.5,0,.2,1) forwards}
-.sp-mark path:nth-child(2){animation-delay:.25s}.sp-mark path:nth-child(3){animation-delay:.5s}
-.sp-name{margin-top:1.2rem;font:700 clamp(1.7rem,6vw,2.3rem)/1 var(--disp);letter-spacing:-.04em;animation:rise .6s .5s both}
-.sp-sub{margin-top:.55rem;color:var(--side-mut);animation:rise .6s .7s both}
+
 @keyframes draw{to{stroke-dashoffset:0}}
 
 /* 1.3: Tags */
@@ -600,8 +593,8 @@ body:not([data-view=home]) .kn b{font-size:clamp(1.35rem,1rem + 1.2vw,1.9rem);le
 
 .hh{letter-spacing:-.015em}
 .pnl{border-radius:1rem}
-.bn,.sp-name{letter-spacing:-.02em}
-.sp-sub{display:none}
+.bn{letter-spacing:-.02em}
+
 /* Einstellungen als gruppierte Liste */
 
 .sback{flex:none;display:grid;place-items:center;width:2.4rem;height:2.4rem;margin-left:-.7rem;border:0;border-radius:50%;background:none;color:var(--acc)}
@@ -1010,10 +1003,7 @@ html.kiosk #main{padding:0;margin:0;max-width:none}
 .rwd button{flex:1;min-width:0;min-height:2.85rem;border:1px solid var(--line2);border-radius:.7rem;background:none;color:var(--mut);font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
 .rwd button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 /* 1.34: Motivation: Serie, gemeinsame Woche, Abzeichen, Konfetti */
-.hstreak{display:inline-flex;align-items:center;gap:.35rem;margin-top:.55rem;padding:.25rem .7rem .25rem .5rem;border-radius:1rem;background:color-mix(in srgb,var(--sun) 14%,transparent);color:var(--tx);font-size:.85rem}
-.hstreak svg{width:1.05rem;height:1.05rem;fill:none;stroke:var(--sun);stroke-width:2;stroke-linejoin:round}
-.hstreak.lit svg{fill:var(--sun)}
-.hstreak b{font-variant-numeric:tabular-nums}
+
 .mot .wbar{display:flex;gap:2px;height:.75rem;border-radius:.4rem;overflow:hidden;background:var(--line)}
 .mot .wbar i{display:block;min-width:.4rem}
 .wleg{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.55rem;font-size:.85rem;color:var(--tx)}
@@ -1021,16 +1011,6 @@ html.kiosk #main{padding:0;margin:0;max-width:none}
 .wleg i{width:.6rem;height:.6rem;border-radius:50%}
 .wcmp{margin:.35rem 0 0;font-size:.8rem;color:var(--mut)}
 
-.bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.6rem,1fr));gap:.4rem}
-.bdg{display:flex;flex-direction:column;align-items:center;gap:.25rem;min-height:2.85rem;padding:.45rem .2rem;border:0;border-radius:.8rem;background:none;color:var(--mut);font:inherit;font-size:.72rem;line-height:1.15;text-align:center;cursor:pointer;-webkit-user-select:none;user-select:none}
-.bdg svg{width:2rem;height:2rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;opacity:.45}
-.bdg.on{color:var(--tx)}
-.bdg.on svg{stroke:var(--sun);fill:color-mix(in srgb,var(--sun) 22%,transparent);opacity:1}
-.bdg:active{background:var(--line)}
-.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
-.confetti canvas{display:block}
-.meme{margin:.65rem 0 0;font:italic 600 .95rem/1.35 var(--disp);color:var(--tx);opacity:.85}
-.meme::before{content:"“";margin-right:.15rem;color:var(--acc)}
 /* 1.35: Spiel-Karte ganz oben auf der Startseite (kompakt) */
 .hero.game{flex-wrap:wrap;row-gap:.8rem;padding:1rem 1.1rem}
 .hero.game .hring{width:5.6rem;height:5.6rem;flex:none}
@@ -1039,32 +1019,12 @@ html.kiosk #main{padding:0;margin:0;max-width:none}
 .hero.game .hh{font-size:1.1rem}
 .hero.game .hsub{margin-top:.15rem;font-size:.85rem}
 .hmeta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;margin-top:.45rem;font-size:.8rem;color:var(--mut)}
-.hero.game .hstreak{margin:0;padding:.18rem .55rem .18rem .4rem;font-size:.8rem}
+
 .hwk b{color:var(--tx);font-variant-numeric:tabular-nums}
 
-.bdx{flex:1 1 100%;border-top:1px solid var(--line);padding-top:.6rem}
-.bdx summary{display:flex;align-items:center;gap:.8rem;list-style:none;cursor:pointer;min-height:2.6rem}
-.bdx summary::-webkit-details-marker{display:none}
-.bgot{display:flex;align-items:center;gap:.1rem;flex:none}
-.bgot i svg{width:1.4rem;height:1.4rem;fill:color-mix(in srgb,var(--sun) 22%,transparent);stroke:var(--sun);stroke-width:1.6;stroke-linecap:round}
-.bgot i.off svg{fill:none;stroke:var(--mut);opacity:.5}
-.bgot em,.bnext em{font-style:normal;font-size:.78rem;color:var(--mut);margin-left:.3rem;font-variant-numeric:tabular-nums}
-.bnext{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.4rem}
-.bnext small{grid-column:1/-1;font-size:.78rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bnext .pb{height:.4rem}
-.bnext .pb i{background:var(--sun)}
-.bdx .bdgs{margin-top:.6rem}
-.bdg small{font-size:.66rem;color:var(--mut);font-variant-numeric:tabular-nums}
-.gifpop{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(10,20,28,.45);animation:gpin .25s ease both}
-.gifpop.out{animation:gpout .25s ease both}
-.gifpop figure{margin:0;max-width:min(88vw,26rem);border-radius:1.1rem;overflow:hidden;background:var(--card);box-shadow:0 12px 40px rgba(0,0,0,.35)}
-.gifpop img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;background:#000}
-.gifpop figcaption{padding:.5rem .8rem;font-size:.78rem;color:var(--mut)}
 @keyframes gpin{from{opacity:0;transform:scale(.96)}}
 @keyframes gpout{to{opacity:0}}
-.gifprev{display:flex;align-items:center;gap:.7rem;margin:.2rem 0 .6rem}
-.gifprev img{width:5rem;height:5rem;object-fit:cover;border-radius:.7rem}
-.gifprev small{color:var(--mut)}
+
 @media (min-width:700px){.hero.game .hring{width:7rem;height:7rem}}
 /* 1.36: Startseite als Geschichte: Dein Tag → Meme zur Lage → Nächstes Abzeichen */
 .eyebrow{display:block;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
@@ -1073,27 +1033,15 @@ html.kiosk #main{padding:0;margin:0;max-width:none}
 .gifbox{display:block;width:100%;padding:0;border:0;border-radius:.9rem;overflow:hidden;background:#0d1418;cursor:pointer}
 .gifbox img{display:block;width:100%;height:auto;max-height:12rem;object-fit:contain;margin:0 auto}
 
-.bdx.pnl{border-top:0;padding:.75rem 1rem}
-.bdx.pnl summary{gap:.75rem}
-.bmed svg{width:2.1rem;height:2.1rem;fill:color-mix(in srgb,var(--sun) 22%,transparent);stroke:var(--sun);stroke-width:1.6;stroke-linecap:round}
-.bdx .bnext{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:.5rem;row-gap:.25rem}
-.bdx .bnext small{grid-column:1/-1;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.bdx .bnext b{font-size:.95rem}
-.bdx .bleft{font-size:.82rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bdx .bnext .pb{grid-column:1/-1}
-.bdx .bgot{flex-direction:column;align-items:flex-end;gap:.15rem}
-.bdx .bgot i{display:none}.bdx .bgot i:nth-last-of-type(-n+3){display:inline-flex}
 /* 1.37: Startseite: Meme in der Tageskarte, Umschalter statt Kacheln, Überblick zugeklappt */
-.hmeme{flex:1 1 100%;border-top:1px solid var(--line);padding-top:.7rem}
-.hmeme .gifbox img{max-height:11rem}
+
 /* 1.43: Ist die Tageskarte breit genug (iPad, Computer), steht Spruch und GIF rechts neben Ring und Zahlen statt darunter */
 .hero.game{container-type:inline-size}
 @container (min-width:42rem){
   .hero.game .hbody{flex:1 1 12rem}
-  .hmeme{flex:1.4 1 16rem;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-top:0;border-left:1px solid var(--line);padding:0 0 0 clamp(1rem,2.5vw,1.6rem)}
-  .hmeme .gifbox img{max-height:15rem}}
 
-.hmeme .meme{margin:0}
+  }
+
 .hseg{display:flex;gap:.25rem;padding:.25rem;border-radius:.95rem;background:var(--seg-tr);box-shadow:inset 0 1px 2px rgba(20,48,63,.1);overflow-x:auto;scrollbar-width:none}
 .hseg::-webkit-scrollbar{display:none}
 .hseg button{display:flex;align-items:center;justify-content:center;min-height:2.6rem;border:0;border-radius:.7rem;background:none;color:var(--seg-tx);font:inherit;white-space:nowrap;cursor:pointer}
@@ -1111,7 +1059,6 @@ html.kiosk #main{padding:0;margin:0;max-width:none}
 .hseg button.hot b{background:none}
 .hlist{padding-top:.4rem}
 /* 1.38/1.40: ein motivierender Satz über dem GIF, der den Grund nur andeutet */
-.mwhy{margin:0 0 .6rem;font:650 1rem/1.3 var(--disp);letter-spacing:-.01em;color:var(--tx)}
 
 /* 1.39: Tageskarte lebendiger, aber ruhig: weicher Farbverlauf, langsam wandernder Lichtfleck, Ring füllt sich beim Öffnen,
    Flamme flackert leicht, GIF blendet ein. Bei „Bewegung reduzieren“ steht alles still (globale Regel). */
@@ -1124,7 +1071,7 @@ html.kiosk #main{padding:0;margin:0;max-width:none}
 .hero.game .rg{stroke:url(#rgG);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--acc) 35%,transparent))}
 main.enter .hero.game .rg{animation:ringin 1.2s .15s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ringin{from{stroke-dashoffset:326.7}to{stroke-dashoffset:var(--off)}}
-.hstreak.lit svg{transform-origin:50% 90%;animation:flick 1.8s ease-in-out infinite}
+
 @keyframes flick{0%,100%{transform:scale(1) rotate(0)}40%{transform:scale(1.12) rotate(-5deg)}70%{transform:scale(.96) rotate(3deg)}}
 .hwk{display:inline-flex;align-items:center;gap:.3rem;padding:.18rem .55rem .18rem .4rem;border-radius:1rem;background:color-mix(in srgb,var(--sea) 14%,transparent);color:var(--tx);font-size:.8rem}
 .hwk svg{width:.95rem;height:.95rem;fill:none;stroke:var(--sea);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1149,22 +1096,13 @@ main.enter .hero.game .rg{animation:ringin 1.2s .15s cubic-bezier(.2,.8,.2,1) bo
 .gbar.gfail rect:not(.ggl):not(.gh1){fill:var(--fail)}
 .seg3.st3 [data-s=fail]{white-space:normal;line-height:1.05}
 .seg3 [data-s=fail].on{background:color-mix(in srgb,var(--fail) 22%,var(--surf));box-shadow:none}
-.bust{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;cursor:pointer;
-  background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--brick) 24%,transparent),transparent 62%);animation:bfade .18s ease-out}
-.bust.out{animation:bfade .26s ease-in reverse forwards}
-.bst{display:grid;justify-items:center;gap:.4rem;max-width:calc(100vw - 2.5rem);padding:.9rem 1.5rem 1rem;border:.3rem solid var(--brick);border-radius:1rem;
-  background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:var(--sh2),inset 0 0 0 .18rem color-mix(in srgb,var(--brick) 30%,transparent);
-  transform:rotate(-8deg);animation:bstamp .45s cubic-bezier(.2,1.5,.4,1) both,bshake .36s .5s ease-in-out}
-.bst b{font:900 clamp(3rem,15vw,5.6rem)/.92 var(--disp);letter-spacing:.03em;color:var(--brick)}
-.bst small{font-weight:650;font-size:.95rem;line-height:1.3;color:var(--tx);text-align:center;overflow-wrap:anywhere}
-.bust i{position:absolute;left:50%;top:50%;font:900 calc(2.2rem*var(--s))/1 var(--disp);font-style:normal;color:var(--brick);opacity:0;
-  animation:bbang .95s .12s cubic-bezier(.2,.8,.3,1) forwards}
+
 @keyframes bstamp{0%{transform:scale(2.6) rotate(-16deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
 @keyframes bshake{0%,100%{transform:rotate(-8deg)}25%{transform:rotate(-11deg) translateX(-.3rem)}75%{transform:rotate(-5deg) translateX(.3rem)}}
 @keyframes bbang{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(.4)}30%{opacity:1}
   100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(-1*var(--d))) scale(1)}}
 @keyframes bfade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.bust,.bst,.bust.out{animation:none}.bust i{display:none}}
+
 /* 1.44: Vorschau auf morgige Wiederholungen (entstehen erst beim Abhaken der heutigen) */
 .hrow.pre{opacity:.72}
 .ring.pre{display:inline-block;border-style:dashed}
@@ -1225,7 +1163,7 @@ body.pdragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .hsub2.first{margin-top:.6rem}
 .hsub2 em{font-style:normal;letter-spacing:0;padding:0 .4rem;border-radius:1rem;background:var(--seg-tr)}
 .hsub2:not(.first)~.hrow{opacity:.82}
-.hmeme .gifbox{min-height:8rem}
+
 /* 1.48: Zeitstrahl. Verknüpfungen in Akzentfarbe (antippen = lösen), Punkt zum Verknüpfen auch auf dem iPad, Zeilen am Griff verschieben */
 .gdl{cursor:pointer}
 .gdlh{fill:none;stroke:transparent;stroke-width:14}
@@ -1253,7 +1191,7 @@ body.pdragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
 @media (min-width:1000px){.sidetog{display:grid}:root.mini .sidetog{margin:0 auto}:root.mini .sidetog svg{transform:scaleX(-1)}:root.mini .brand{flex-direction:column;gap:.5rem}}
 /* 1.54: Zoom-Regler im Zeitstrahl */
 .gctl{flex-wrap:wrap}
-.gzoom{display:flex;align-items:center;gap:.4rem;flex:1 1 9rem;max-width:16rem;margin-left:auto;color:var(--mut);min-height:2.85rem}
+.gzoom{display:flex;align-items:center;gap:.4rem;flex:1 1 9rem;max-width:16rem;color:var(--mut);min-height:2.85rem}
 .gzoom svg{width:1.1rem;height:1.1rem;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .gzoom input{flex:1;min-width:0;accent-color:var(--acc);height:2rem;touch-action:none}
 @media (max-width:699px){.gzoom{order:3;flex-basis:100%;max-width:none;min-height:2.2rem}.gctl .seg{flex:1 1 0;min-width:0}.gctl .seg button{min-width:0;padding-inline:.25rem}.gl .gr .avs .av+.av{display:none}}
@@ -1297,9 +1235,9 @@ dialog.consent .cbtn{display:flex;gap:.6rem;justify-content:flex-end;margin-top:
 .hfoot{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-start}
 .hfoot>details{flex:1 1 9rem;min-width:0;margin:0}
 .hfoot>details[open]{flex-basis:100%;order:2}
-.hfoot>.ovw:not([open]) summary em,.hfoot>.bdx:not([open]) .bgot{display:none}
-.hfoot>.bdx:not([open]) .pb,.hfoot>.bdx:not([open]) .bleft{display:none}.hfoot>details:not([open])>summary{min-height:3.6rem}
-.hfoot>.bdx:not([open]) .bnext small{display:none}.hfoot>details:not([open])>summary{align-items:center}
+.hfoot>.ovw:not([open]) summary em{display:none}
+.hfoot>details:not([open])>summary{min-height:3.6rem}
+.hfoot>details:not([open])>summary{align-items:center}
 /* 1.59: Version „Einfach“: Zeitstrahl-Reiter und Felder für Fortgeschrittene ausblenden. !important, weil manche Felder ihr display per JS setzen */
 :root.easy .xfull,:root.easy #tabs [data-v=gantt]{display:none!important}
 dialog.modeask .mopt{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;width:100%;margin:.6rem 0 0;padding:.85rem 1rem;border:1.5px solid var(--line);border-radius:1rem;background:var(--grp);color:var(--tx);text-align:left;cursor:pointer;min-height:2.85rem}
@@ -1329,8 +1267,8 @@ dialog.modeask .mopt:hover,dialog.modeask .mopt:focus-visible{border-color:var(-
 :root[data-design="leinen"] body{background:var(--bg)}
 :root[data-design="leinen"] .hero{background:var(--card)}
 :root[data-design="leinen"] .hero.game::before,:root[data-design="leinen"] .hero.game::after{display:none}
-:root[data-design="leinen"] .add,:root[data-design="leinen"] .fab{background:var(--sun);box-shadow:none}
-:root[data-design="leinen"] :is(.colm h3,th,.cg h4,.pnl h3,tr.grp td,.gr.gh2,#dlg label,#dlt label,#dls label,#dla label,#dlf label,.aih,.pjh,.eyebrow,.bdx .bnext small,.pbox h3,.pwk,.hsub2){text-transform:none;letter-spacing:0;font-size:.84rem}
+:root[data-design="leinen"] .add{background:var(--sun);box-shadow:none}
+
 /* 1.60.2: Fortschrittsring mit Farbverlauf entlang des Bogens (Akzent → Verlauf → Ring-Ende der Farbwelt), leuchtendes Ende,
    füllt sich beim Öffnen. Ring-Maße wie der Kreis im SVG: Radius 52/120, Breite 9/120. Ohne @property (ältere Safari) ohne Animation. */
 @property --p{syntax:"<number>";inherits:true;initial-value:0}
@@ -1357,7 +1295,6 @@ main.enter .hring .rcone{animation:rfill 1.2s .15s cubic-bezier(.2,.8,.2,1) both
 <body>
 <svg id="icsp" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bad" viewBox="0 0 24 24"><path d="M3 12h18v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-2z"/><path d="M6 12V6.5A2.5 2.5 0 0 1 8.5 4 2.5 2.5 0 0 1 11 6.5"/><path d="M7 18l-1 2M17 18l1 2"/></symbol><symbol id="i-kueche" viewBox="0 0 24 24"><path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7z"/><path d="M3 10h2M19 10h2M9 6.5c0-1.2 1-1.2 1-2.5M14 6.5c0-1.2 1-1.2 1-2.5"/></symbol><symbol id="i-sofa" viewBox="0 0 24 24"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v4H3v-4z"/><path d="M6 17v2M18 17v2"/></symbol><symbol id="i-bett" viewBox="0 0 24 24"><path d="M3 19V6M3 14.5h18V19M21 14.5V12a3 3 0 0 0-3-3h-7v5.5"/><circle cx="7" cy="11" r="1.8"/></symbol><symbol id="i-kind" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="6.5"/><circle cx="6.6" cy="6.8" r="2.2"/><circle cx="17.4" cy="6.8" r="2.2"/><circle cx="12" cy="15.2" r="2"/><path d="M9.6 11.6h.01M14.4 11.6h.01"/></symbol><symbol id="i-tuer" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16"/><circle cx="15" cy="12.5" r=".9" fill="currentColor"/></symbol><symbol id="i-pflanze" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6.5 7-6.5 0 4-2.5 6.5-7 6.5z"/><path d="M12 15.5c0-3-2.3-5-6-5 0 3.2 2 5 6 5z"/></symbol><symbol id="i-baum" viewBox="0 0 24 24"><path d="M12 21v-6"/><path d="M12 15c-4 0-6.5-2.5-6.5-5.5C5.5 6 8.5 3.5 12 3.5s6.5 2.5 6.5 6c0 3-2.5 5.5-6.5 5.5z"/></symbol><symbol id="i-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol><symbol id="i-treppe" viewBox="0 0 24 24"><path d="M3.5 20.5h17M5 20.5v-4h4v-4h4v-4h4v-4"/></symbol><symbol id="i-dach" viewBox="0 0 24 24"><path d="M2.5 13L12 5l9.5 8"/><path d="M17 8.5V5h2v5.2"/><path d="M6 11.5V19h12v-7.5"/></symbol><symbol id="i-fenster" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="1.5"/><path d="M12 3.5v17M4.5 12h15"/></symbol><symbol id="i-flamme" viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6-2.5-6-5.7 0-3.6 3.2-5.5 3.7-9.3C12.4 7.4 18 10.2 18 15.3c0 3.2-2.1 5.7-6 5.7z"/><path d="M12 21c-1.6 0-2.6-1-2.6-2.5 0-1.5 1.6-2.2 2.6-3.7 1 1.5 2.6 2.2 2.6 3.7 0 1.5-1 2.5-2.6 2.5z"/></symbol><symbol id="i-blitz" viewBox="0 0 24 24"><path d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12L13 3z"/></symbol><symbol id="i-tropfen" viewBox="0 0 24 24"><path d="M12 3.5c3.2 4 6 7 6 10.2a6 6 0 0 1-12 0C6 10.5 8.8 7.5 12 3.5z"/></symbol><symbol id="i-werkzeug" viewBox="0 0 24 24"><path d="M14 4.5l5.5 5.5-2.8 2.8-5.5-5.5z"/><path d="M12.2 9.7L4.8 17.1a1.9 1.9 0 0 0 2.7 2.7l7.4-7.4"/></symbol><symbol id="i-roller" viewBox="0 0 24 24"><rect x="4" y="3.5" width="14" height="5.5" rx="1.5"/><path d="M18 6h2.5v5.5h-8V14"/><rect x="10.7" y="14" width="3.6" height="6.5" rx="1.2"/></symbol><symbol id="i-boden" viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 13.5l9 5 9-5"/></symbol><symbol id="i-dokument" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-16z"/><path d="M14 3.5v4h4M9.5 12.5h5M9.5 16h5"/></symbol><symbol id="i-muenze" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 9.2a4 4 0 1 0 0 5.6M8.3 11h5M8.3 13h5"/></symbol><symbol id="i-schild" viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><path d="M4 16v-3.5L6 7.5h12l2 5V16"/><path d="M4 12.5h16M4 16h16"/><circle cx="7.5" cy="16.5" r="1.7"/><circle cx="16.5" cy="16.5" r="1.7"/></symbol><symbol id="i-wagen" viewBox="0 0 24 24"><path d="M3 4.5h2.5l2 10.5h10.5l2-8H7"/><circle cx="9.2" cy="19" r="1.2"/><circle cx="16.8" cy="19" r="1.2"/></symbol><symbol id="i-eimer" viewBox="0 0 24 24"><path d="M5 9h14l-1.6 11H6.6z"/><path d="M5 9c0-2.6 3-4.2 7-4.2s7 1.6 7 4.2"/></symbol><symbol id="i-karton" viewBox="0 0 24 24"><path d="M3.5 8L12 4l8.5 4v8.5L12 20.5l-8.5-4z"/><path d="M3.5 8L12 12l8.5-4M12 12v8.5"/></symbol><symbol id="i-pfote" viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="4" ry="3.2"/><circle cx="6.3" cy="11" r="1.6"/><circle cx="9.7" cy="6.8" r="1.6"/><circle cx="14.3" cy="6.8" r="1.6"/><circle cx="17.7" cy="11" r="1.6"/></symbol><symbol id="i-herz" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.5-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10C19.5 15.5 12 20 12 20z"/></symbol><symbol id="i-koffer" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2M4 13.5h16"/></symbol><symbol id="i-geschenk" viewBox="0 0 24 24"><rect x="4" y="9.5" width="16" height="10.5" rx="1.5"/><path d="M3 9.5h18M12 9.5V20"/><path d="M12 9.5C11 6 7.5 6 8 8c.3 1.4 4 1.5 4 1.5zM12 9.5c1-3.5 4.5-3.5 4-1.5-.3 1.4-4 1.5-4 1.5z"/></symbol><symbol id="i-schloss" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1"/></symbol><symbol id="i-wlan" viewBox="0 0 24 24"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 12.8a7.8 7.8 0 0 1 11 0M9.5 16a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="19" r=".9" fill="currentColor"/></symbol><symbol id="i-birne" viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.5a5.5 5.5 0 0 0-3.2 10c.6.5 1.2 1.3 1.2 2.5h4c0-1.2.6-2 1.2-2.5A5.5 5.5 0 0 0 12 3.5z"/></symbol><symbol id="i-waschmaschine" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 7h.01M11 7h2"/></symbol><symbol id="i-kalender" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/></symbol><symbol id="i-tonne" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></symbol><symbol id="i-stuhl" viewBox="0 0 24 24"><path d="M7 12V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 17 5v7"/><path d="M5.5 12h13v3.5h-13zM7.5 15.5V21M16.5 15.5V21"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8L21 12l-8.5 8.5z"/><circle cx="8" cy="8" r="1.2"/></symbol></defs></svg>
 
-<div id="splash" aria-hidden="true"><div class="sp-in"><svg class="sp-mark" viewBox="0 0 24 24"><path pathLength="1" d="M3.5 11 12 4l8.5 7"/><path pathLength="1" d="M5.5 9.8V20h13V9.8"/><path pathLength="1" d="M10 20v-5.5h4V20"/></svg><div class="sp-name">Planner</div><div class="sp-sub" id="sp_sub"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="dtip" aria-hidden="true"></div>
 <div class="app">
@@ -1607,8 +1544,8 @@ async function advance(id){
   toast("„"+t.title+"“: "+ST[next]+(sp?" · nächste am "+fd(sp.start):""),async()=>{const c=byId(id);if(c){lastMoved=id;await saveTask({...c,status:prev,fail:pf,spawned:sp?"":c.spawned});if(sp)delTask(sp.id)}})}
 /* 1.42: Nicht geschafft (z. B. tägliche Aufgabe heute nicht machbar). Auf der Startseite gibt es dafür einmal groß „BUSTED!“. */
 async function failTask(id){
-  const t=byId(id);if(!t||t.status==="done")return;const prev=t.status,onHome=view==="home";hap(20);lastMoved=id;
-  const sp=await setStatus(t,"fail");if(onHome)busted(t);
+  const t=byId(id);if(!t||t.status==="done")return;const prev=t.status;hap(20);lastMoved=id;
+  const sp=await setStatus(t,"fail");
   toast("„"+t.title+"“: Nicht geschafft"+(sp?" · nächste am "+fd(sp.start):""),async()=>{const c=byId(id);if(c){lastMoved=id;await saveTask({...c,status:prev,fail:false,spawned:sp?"":c.spawned});if(sp)delTask(sp.id)}})}
 /* Wiederholung, Meilenstein */
 const RECI='<svg class="mi" viewBox="0 0 24 24" aria-label="Wiederholt sich"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>';
@@ -1648,7 +1585,7 @@ function recText(r,start){if(!r)return"";const n=r.n||1,list=a=>a.length>1?a.sli
 async function setStatus(t,next){
   const fail=next==="fail",st=fail?"done":next,u={...t,status:st};if(fail)u.fail=true;else delete u.fail;u.log=diffLog(t,u);let sp=null;
   if(st==="done"&&t.rec&&!t.spawned){sp=nextOcc(t);if(sp)u.spawned=sp.id}
-  await saveTask(u);if(sp)await saveTask(sp);if(next==="done"&&t.status!=="done")cheer();return sp}
+  await saveTask(u);if(sp)await saveTask(sp);return sp}
 /* Zeitstrahl: Balken ziehen */
 /* 1.48: Verknüpfen (A → B: B startet nach A), auch per Menü „Verknüpfen mit …“ und dann Ziel antippen */
 let linkFrom=null,gOrd=null;
@@ -1892,7 +1829,7 @@ $("a_empty").onclick=async()=>{const T=RAW.filter(t=>t.del);if(T.length&&await c
 /* Einstellungen */
 let sPage="main";
 const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',CK='<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={adv:"Erweitert",diag:"Diagnose",cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",fun:"Sprüche und GIFs",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
+const THN={auto:"Automatisch",light:"Hell",dark:"Dunkel"},STT={adv:"Erweitert",diag:"Diagnose",cal:"Kalender",alexa:"Alexa",show:"Anzeige für Echo Show",des:"Farbwelt",font:"Schrift",ki:"KI-Assistent",rem:"Erinnerung",remt:"Uhrzeit",theme:"Darstellung",me:"Ich bin",keys:"Tastaturkürzel"};
 const PREV='<div class="prev" aria-label="Vorschau"><div class="pv-side"><i></i><i></i><i></i></div><div class="pv-main"><div class="pv-h">Planner</div><div class="pv-cols"><div><em class="c1"></em><span>Dachrinne reinigen</span></div><div><em class="c2"></em><span>Kinderzimmer streichen</span></div><div><em class="c3"></em><span>Steuer abheften</span></div></div><div class="pv-b"><b>Speichern</b><u>Abbrechen</u></div></div></div>';
 /* 1.60.1: Zeilen nach iOS-Regel, überall gleich:
    - führt woandershin (Seite oder Auswahl) → Pfeil (srow)
@@ -1912,7 +1849,7 @@ let diagTxt="";
 function devKind(){const u=navigator.userAgent.toLowerCase();return(/ipad/.test(u)||(/macintosh/.test(u)&&navigator.maxTouchPoints>1)?"iPad":/iphone/.test(u)?"iPhone":/android/.test(u)?"Android":/mac/.test(u)?"Mac":/windows/.test(u)?"Windows":"anderes")
   +"/"+(/home ?assistant/.test(u)?"HA-App":/safari/.test(u)&&!/chrome/.test(u)?"Safari":/chrome/.test(u)?"Chrome":"anderer Browser")}
 async function diagBuild(){
-  const P={};["gmode","gzoom","calm","fun","theme","design","font","planw","srt"].forEach(k=>{try{const v=prefGet(k);if(v!=null&&v!=="")P[k]=String(v).slice(0,20)}catch(_){}});
+  const P={};["gmode","gzoom","calm","theme","design","font","planw","srt"].forEach(k=>{try{const v=prefGet(k);if(v!=null&&v!=="")P[k]=String(v).slice(0,20)}catch(_){}});
   let srv=null;try{srv=await api("api/diag")}catch(e){srv={fehler:"Server-Teil nicht verfügbar"+(typeof ADDON!=="undefined"?"":" (Claude-Version)")}}
   const r={browser:{version:($("ver")&&$("ver").textContent)||"",geraet:devKind(),fenster:innerWidth+"×"+innerHeight,app:matchMedia("(display-mode: standalone)").matches,
     dunkel:document.documentElement.classList.contains("dark")||matchMedia("(prefers-color-scheme: dark)").matches,ansicht:view,seitenleiste_eingeklappt:document.documentElement.classList.contains("mini"),
@@ -1940,7 +1877,7 @@ function drawSettings(){
     const dn=tasks.filter(t=>t.status==="done").length,A=RAW.filter(t=>t.arch&&!t.del).length,T=RAW.filter(t=>t.del).length;
     const dsx=DES.find(x=>x[0]===ds)||DES[0];
     h=`<p class="sgt sgh">Nur für dich${USER?" · "+esc(USER):""}</p>`+cap(USER?"Gilt für dich auf all deinen Geräten, die anderen behalten ihre eigene Auswahl.":"Gilt nur für dieses Gerät.")
-     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-act="mode"',"Version",isEasy()?"Einfach":"Komplett")+srow('data-act="daily"',"Tägliche Aufgaben",dailyOn()?"Ja":"Nein")+srow('data-go="fun"',"Sprüche und GIFs",funOn()?"An":"Aus")+(statAddon()?stog('data-act="stat"',"Nutzungsstatistik",statOn()):""))
+     +grp(srow('data-go="theme"',"Darstellung",THN[th])+srow('data-go="des"',"Farbwelt",`<i class="sdot sm" style="background:var(--acc)"></i> `+dsx[1])+srow('data-go="font"',"Schrift",(FONTS.find(x=>x[0]===fk)||FONTS[0])[1])+srow('data-go="me"',"Ich bin",me||"Keine Angabe")+srow('data-act="mode"',"Version",isEasy()?"Einfach":"Komplett")+srow('data-act="daily"',"Tägliche Aufgaben",dailyOn()?"Ja":"Nein")+(statAddon()?stog('data-act="stat"',"Nutzungsstatistik",statOn()):""))
      +`<p class="sgt sgh">Für alle im Haushalt</p>`+cap("Änderungen hier gelten für alle, die den Planner nutzen.")
      +`<p class="sgt">Aufgaben</p>`+grp(srow(`data-act="arch"${dn?"":" disabled"}`,"Erledigte archivieren",dn?String(dn):"Keine",null,false)+srow('data-act="open"',"Archiv und Papierkorb",A+T?(A+T)+(A+T===1?" Eintrag":" Einträge"):"Leer"));
     const hi=haInfo;
@@ -1988,17 +1925,6 @@ function drawSettings(){
      +`<p class="sgt">Adresse</p><div class="sgrp kin"><input id="show_url" type="text" readonly value="${esc(url)}" aria-label="Adresse der Anzeige"></div>`
      +grp(srow('data-act="showcopy"',"Adresse kopieren",null,null,false)+srow('data-act="showopen"',"Hier ansehen",null,null,false))
      +cap("Am Echo Show: „Alexa, öffne Silk“ (oder „Alexa, öffne Browser“), die Adresse eingeben und als Lesezeichen speichern. Den Teil „&wer=…“ weglassen für alle Personen, „&dunkel“ weglassen für hell. Funktioniert nur im Heimnetz und braucht Port 8099. Hinweis: Der Echo Show kehrt nach einer Weile zu seinem Startbildschirm zurück, das kann der Planner nicht verhindern.");
-  }else if(sPage==="fun"){
-    const hi=haInfo||{},on=funOn();
-    h=`<p class="sgt">Nur für dich</p>`+grp(stog(`data-set="fun:${on?0:1}"`,"Sprüche, GIFs und Konfetti",on))
-     +cap("Sprüche, GIF des Tages und Konfetti auf der Startseite. Liste, Board, Zeitstrahl und Kalender bleiben immer sachlich.");
-    if(haInfo){h+=`<p class="sgt">GIF des Tages · für alle</p>`+(GIFS[gifKind]&&GIFS[gifKind].url?`<div class="gifprev"><img src="${esc(GIFS[gifKind].url)}" alt=""><small>Gerade zu sehen: ${esc(GIFS[gifKind].name||"")} · über GIPHY</small></div>`:"")
-       +`<div class="sgrp kin"><input id="gif_key" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${hi.giphy?"GIPHY-Schlüssel ist eingetragen":"GIPHY-Schlüssel einfügen"}" aria-label="GIPHY-Schlüssel"></div>`
-       +grp(srow('data-act="gifsave"',"Schlüssel sichern",null,null,false)+(hi.giphy?srow('data-act="gifnew"',"Heute andere GIFs",null,null,false)+srow('data-act="gifdel"',"<span class=\"bad\">Schlüssel entfernen</span>",null,null,false):""))
-       +cap("Für jede Situation des Tages (alles erledigt, mehrere Tage am Stück, etwas überfällig, noch nichts erledigt, schon einiges geschafft) gibt es höchstens ein GIF am Tag, für alle dasselbe. Gezeigt werden nur bestehende Memes von GIPHY. Einen kostenlosen Schlüssel gibt es auf developers.giphy.com unter „Create an App“ → „API“. Dieser Schlüssel ist für den Browser bestimmt und wird deshalb an die App übertragen, anders als der Gemini-Schlüssel.")
-       +`<p class="sgt">Eigene Suchbegriffe</p><div class="sgrp kin"><input id="gif_terms" type="text" autocomplete="off" value="${esc(((hi.gifterms)||[]).join(", "))}" placeholder="z. B. stromberg finger, dog zoomies" aria-label="Eigene GIF-Suchbegriffe"></div>`
-       +grp(srow('data-act="giftermsave"',"Suchbegriffe sichern",null,null,false))
-       +cap("Mit Komma trennen. Der Planner wechselt täglich zwischen eingebauten Themen (Büro-Comedy, Zeichentrick, Gaming, Fußball, Tiere) und euren Begriffen. Mit Gemini-Schlüssel wählt die KI einmal am Tag passende bekannte Memes für jede Lage aus (eine Anfrage).")}
   }else if(sPage==="ki"){
     const hi=haInfo||{},on=!!hi.ai;
     const au=hi.aiuse||{used:0,limit:100};
@@ -2064,15 +1990,10 @@ $("s_body").onclick=async e=>{
     else if(k==="aimodel")await haSave({ai_model:v});
     else if(k==="cal"){const x=(calInfo&&calInfo.cals||[]).find(c=>c.id===v);if(x){await calSave({[v]:{on:!x.on,who:x.who}});return}}
     else if(k==="alexa"){await haSave({alexa:v==="1"});setTimeout(async()=>{try{if(typeof pull==="function")await pull(true)}catch(_){}if(sPage==="alexa")drawSettings()},6000)}
-    else if(k==="fun"){prefSet("fun",v==="1"?"":"0");render()}
     else if(k==="acc"){prefSet("acc",v);applyTheme()}else if(k==="font"){prefSet("font",v);applyFont()}else if(k==="me")prefSet("me",v);
     drawSettings();return}
   if(d.act==="arch"){const L=tasks.filter(t=>t.status==="done");if(!L.length)return;await saveMany(L.map(t=>({...t,arch:true})));$("dls").close();toast(L.length+" erledigte archiviert",()=>saveMany(L))}
   else if(d.act==="open"){$("dls").close();openArch()}
-  else if(d.act==="gifsave"||d.act==="gifdel"){const k=d.act==="gifdel"?"":$("gif_key").value.trim();if(d.act==="gifsave"&&!k){toast("Erst den Schlüssel einfügen");return}
-    try{await haSave({giphy_key:k});toast(k?"GIPHY-Schlüssel gesichert":"GIPHY-Schlüssel entfernt");if(k){GIFS={};gifAsked=false;render()}}catch(e){toast("Speichern fehlgeschlagen")}drawSettings()}
-  else if(d.act==="giftermsave"){await haSave({gif_terms:$("gif_terms").value.split(",").map(x=>x.trim()).filter(Boolean)});toast("Suchbegriffe gesichert");drawSettings()}
-  else if(d.act==="gifnew"){try{await api("api/gif",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({reset:true})});GIFS={};gifAsked=false;try{localStorage.removeItem("haus-gifseen")}catch(_){}$("dls").close();render()}catch(_){toast("Kein neues GIF gefunden")}}
   else if(d.act==="showcopy"){const u=$("show_url").value;try{await navigator.clipboard.writeText(u);toast("Adresse kopiert")}catch(_){$("show_url").focus();$("show_url").select();toast("Adresse markiert, bitte kopieren")}}
   else if(d.act==="showopen"){window.open(location.pathname+"?anzeige"+(prefGet("me")?"&wer="+encodeURIComponent(prefGet("me")):""),"_blank")}
   else if(d.act==="kipaste"){try{const t=await navigator.clipboard.readText();$("ki_key").value=t.replace(/\s+/g,"");toast(t.trim()?"Eingefügt, jetzt sichern":"Zwischenablage ist leer")}catch(e){$("ki_key").focus();toast("Bitte lange ins Feld tippen und „Einsetzen“ wählen")}}
@@ -2684,45 +2605,19 @@ function homeBody(tasks,allT){
   const cur=TL[ht],LL=cur[1];
   const runH=ht==="heute"&&runL.length?`<h4 class="hsub2"><span>Läuft heute, fällig später</span><em>${runL.length}</em></h4>`+runL.slice(0,40).map((t,i)=>hrow(t,i+LL.length)).join(""):"";
   const list=`<section class="pnl hlist" style="--i:${k++}" aria-label="${cur[0]}">${LL.length?(runH?`<h4 class="hsub2 first"><span>Heute fällig</span><em>${LL.length}</em></h4>`:"")+LL.slice(0,40).map(hrow).join(""):`<div class="none">${runH?"Heute ist nichts fällig.":cur[4]}</div>`}${runH}</section>`;
-  /* Lage für das Meme, in dieser Reihenfolge: alles erledigt → etwas überfällig → schon etwas geschafft → Serie läuft → noch nichts.
-     Ist eine Lage gelöst (z. B. Überfälliges erledigt), greift die nächste und damit ein anderes GIF. */
-  /* 1.45: Tageszeit zählt mit. Morgens (bis 11 Uhr) anspornen, mittags (bis 17 Uhr) anstupsen oder bestätigen, abends frech-ironisch
-     oder Endspurt; ab 70 % „fast geschafft“. Jede Lage hat ihr eigenes GIF des Tages. */
-  const ph=dayPhase(),offen=todayL.length;
-  /* Nichts fällig = freier Tag (Lage „done“), egal zu welcher Uhrzeit */
-  const kind=!DAILY?(!rn||!wkL.length?"done":over.length?"late":rd?"good":"start"):!rn?"done":!offen?(nf?(rd?"good":"start"):"done"):over.length?"late":rd&&rpct>=70?"fast":
-    ph==="frueh"?(rd?"frueh_gut":ms.streak>=3?"streak":"frueh"):ph==="mittag"?(rd?"mittag_gut":"mittag"):(rpct>=30?"abend_gut":"abend");
-  const A=n=>n===1?"Aufgabe":"Aufgaben",nOpen=todayL.length;
-  /* Ein Satz, der motiviert und den Grund für das GIF mitliefert, ohne ihn zu erklären */
-  const why={done:rn?(rn===1?"Erledigt. Genau so sieht ein guter Tag aus.":`Alle ${rn} erledigt. Das hast du dir verdient.`):"Heute ist nichts fällig. Genieß den freien Tag.",
-    late:over.length===1?"Eine Sache ist liegen geblieben. Die holst du dir jetzt zurück.":`${over.length} Sachen sind liegen geblieben. Zeit für dein Comeback.`,
-    good:nOpen?`${rd} geschafft, ${nOpen===1?"nur noch eine":"noch "+nOpen}. Du bist richtig drin.`:`${rd} geschafft, ${nf} nicht. Morgen holst du dir die volle Runde.`,
-    streak:`${ms.streak} Tage am Stück. Heute ${nOpen===1?"noch eine":"noch "+nOpen}, dann hält die Serie.`,
-    frueh:nOpen===1?"Eine Aufgabe heute. Kurz erledigen, dann ist der Tag gewonnen.":`${nOpen} Aufgaben heute. Klingt viel, du schaffst das.`,
-    frueh_gut:`${rd} schon weg, und es ist noch nicht mal Mittag. Starker Start.`,
-    mittag:nOpen===1?"Mittag, und die eine Aufgabe wartet noch. Wie wär’s?":`Mittag, und noch alle ${nOpen} offen. Willst du nicht mal loslegen?`,
-    mittag_gut:`${rd} geschafft, ${nOpen===1?"nur noch eine":"noch "+nOpen}. Du bist auf einem guten Weg.`,
-    abend:rd?`Erst ${rd} von ${rn}, und es ist Abend. Digga, das wird knapp.`:`Abend, und noch alle ${nOpen} offen. Digga, du wirst es vermasseln … oder?`,
-    abend_gut:`${rd} geschafft, ${nOpen===1?"nur noch eine":"noch "+nOpen}. Endspurt, das ziehst du durch.`,
-    fast:`Nur noch ${nOpen===1?"eine":nOpen}. Du hast es fast geschafft.`,
-    start:!nOpen&&nf?"Heute hat’s nicht geklappt. Morgen holst du dir die volle Runde.":nOpen===1?"Eine Aufgabe für heute. Kurz erledigen, dann ist der Tag gewonnen.":`${nOpen} Aufgaben für heute. Fang mit der ersten an, der Rest läuft.`,
-...(DAILY?{}:{done:rn?"Alles für diese Woche erledigt. Stark.":"Diese Woche ist nichts fällig. Zeit für ein Projekt?",
-      good:`${rd} diese Woche geschafft, noch ${wkL.length===1?"eine":wkL.length}. Läuft.`,
-      start:`${wkL.length} ${wkL.length===1?"Aufgabe":"Aufgaben"} bis Sonntag. Eins nach dem anderen.`})}[kind];
-  /* Startseite (1.37), ein Weg von oben nach unten:
-     1. Ankommen: Begrüßung, Tagesstand, Serie, Meme zur Lage (eine Karte)
+  /* Startseite (1.37, ohne Spielerei ab 1.62), ein Weg von oben nach unten:
+     1. Stand: Begrüßung, Ring, was offen ist, erledigt diese Woche (eine Karte)
      2. Handeln: Eingabe, dann die Liste mit Umschalter Heute / Morgen / In Arbeit / Überfällig
-     3. Dranbleiben: nächstes Abzeichen in einer Zeile
-     4. Überblick: Projekte, Tags, Personen, Gemeinsam (zugeklappt) */
+     3. Überblick: Projekte, Tags, Personen, Gemeinsam (zugeklappt) */
   const ring=`<div class="hring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset=".55" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc3)"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/></svg><div class="rcone${rpct?"":" zero"}" style="--pv:${rpct}" data-p="${rpct}" aria-hidden="true"><i class="rcap1"></i></div><div class="hn">${rn?`<span data-n="${rpct}">${rpct}</span><i>%</i>`:"<span>–</span>"}</div></div>`;
   const me=prefGet("me")||"",hw=homeW(),who1=hw==="__all"?"":hw===me?"":hw;
-  const hero=`<section class="hero game" style="--i:0">${ring}<div class="hbody"><small class="eyebrow">${who1?"Tag von "+esc(who1):greet()+(me?", "+esc(me):"")}</small><div class="hh">${!DAILY?(rn?`${rd} von ${rn} diese Woche`:"Diese Woche ist nichts fällig"):rn?`${rd} von ${rn} erledigt`:"Heute ist nichts fällig"}</div><div class="hsub">${sub}</div><div class="hmeta">${DAILY?streakHtml(ms):""}${weekHtml(ms)}</div></div>${funHtml(kind,{n:ms.streak,late:over.length,open:todayL.length,why})}</section>`;
+  const hero=`<section class="hero game" style="--i:0">${ring}<div class="hbody"><small class="eyebrow">${who1?"Tag von "+esc(who1):greet()+(me?", "+esc(me):"")}</small><div class="hh">${!DAILY?(rn?`${rd} von ${rn} diese Woche`:"Diese Woche ist nichts fällig"):rn?`${rd} von ${rn} erledigt`:"Heute ist nichts fällig"}</div><div class="hsub">${sub}</div><div class="hmeta">${weekHtml(ms)}</div></div></section>`;
   const seg=`<div class="hseg" role="tablist">`+Object.entries(TL).map(([k,[l,L]])=>`<button type="button" role="tab" class="${k===ht?"on":""}${k==="late"&&L.length?" hot":""}" data-ht="${k}" aria-selected="${k===ht}">${l}<b>${L.length}</b></button>`).join("")+`</div>`;
   /* ohne tägliche Aufgaben stehen die Projekte sichtbar unter der Liste */
   const projS=!DAILY&&pjs.length?P("hproj","Projekte",pjs.length,pbars):"";
   const ovw=`<details class="pnl ovw" style="--i:${k++}"${ovwOpen?" open":""}><summary><span>Überblick</span><em>${DAILY?"Projekte, ":""}Tags, Personen, gemeinsame Woche</em></summary>`
     +(DAILY&&pjs.length?P("","Projekte",pjs.length,pbars):"")+P("","Tags",areas.length,bars||'<div class="none">Noch keine Tags.</div>')+P("","Offen je Person",open,who)+motPanel(k++)+`</details>`;
-  return`<div class="home">${hero}${DAILY?qa:qa.replace("z. B. Rasen mähen Sa","z. B. Garage aufräumen Fr")}${seg}${list}${projS}<div class="hfoot">${badgeCard(ms)}${ovw}</div></div>`}
+  return`<div class="home">${hero}${DAILY?qa:qa.replace("z. B. Rasen mähen Sa","z. B. Garage aufräumen Fr")}${seg}${list}${projS}<div class="hfoot">${ovw}</div></div>`}
 let ovwOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("ovw"))ovwOpen=e.target.open},true);
 
@@ -2966,61 +2861,20 @@ function bind(){
     c.ondrop=e=>{e.preventDefault();c.classList.remove("over");const t=byId(e.dataTransfer.getData("text/plain"));if(t&&t.status!==c.dataset.s)setStatus(t,c.dataset.s)}});
 }
 
-/* 1.34: Motivation auf der Startseite: Serie, gemeinsame Woche, Abzeichen und Feiern.
-   Alles wird aus Status und Verlauf der Aufgaben berechnet, nichts zusätzlich gespeichert
-   (Ausnahme: welche Abzeichen dieses Gerät schon gemeldet hat, im Browser unter haus-badges). */
+/* 1.62: Überblick ohne Spielerei. Serie, Abzeichen, Sprüche, GIFs, Konfetti und „BUSTED!“ sind entfernt (Wunsch von Lasse, 10.12.2026);
+   geblieben ist, was die Startseite als Überblick braucht: erledigt diese Woche und wer wie viel geschafft hat. */
 const doneOn=t=>{if(t.status!=="done")return Infinity;const d=doneDay(t);return isNaN(d)?dn(t.end):d};
 const motScope=()=>{const hw=homeW();return RAW.filter(t=>!t.del&&!t.inbox&&(hw==="__all"||wl(t).includes(hw)))};
-const todayOpenOf=L=>{const T=today();return L.filter(t=>t.status!=="done"&&!t.arch&&!t.inbox&&dn(t.end)<=T)};
-/* Tage, an denen etwas Fälliges offen blieb (Tagesring nicht voll) */
-function badDays(L,T){const bad=new Set();for(const t of L){const due=dn(t.end),dd=doneOn(t);for(let x=Math.max(due,T-400);x<Math.min(dd,T+1);x++)bad.add(x);
-  /* 1.42: Ein „Nicht geschafft“ macht den Tag ebenfalls nicht voll */
-  if(isFail(t)&&dd>=T-400&&dd<=T)bad.add(dd)}return bad}
-/* Serie: Tage in Folge mit vollem Tagesring und mindestens einer erledigten Aufgabe. Tage ohne alles unterbrechen nicht.
-   Heute zählt erst, wenn der Ring voll ist; bis dahin läuft die Serie von gestern weiter. */
-function motStats(L){
-  const T=today(),bad=badDays(L,T),failToday=L.some(t=>isFail(t)&&doneOn(t)===T),doneL=L.filter(isOk),act=new Map();doneL.forEach(t=>{const d=doneOn(t);act.set(d,(act.get(d)||0)+1)});
-  /* Mehr als 7 Tage ganz ohne Erledigtes beenden die Serie ebenfalls */
-  let n=0,todayIn=false,gap=0;for(let x=T;x>T-400;x--){if(bad.has(x)){if(x===T&&!failToday)continue;break}if(act.has(x)){n++;gap=0;if(x===T)todayIn=true}else if(x<T&&++gap>7)break}
-  let run=0,maxS=0;gap=0;for(let x=T-400;x<=T;x++){if(bad.has(x)&&x<T)run=0;else if(act.has(x)){run++;gap=0;maxS=Math.max(maxS,run)}else if(++gap>7)run=0}
-  let cleanWeek=false;for(let m=T-mo(fromDn(T).getUTCDay())-7;m>T-400&&!cleanWeek;m-=7){let ok=true,c=0;for(let x=m;x<m+7;x++){if(bad.has(x))ok=false;c+=act.get(x)||0}if(ok&&c>=3)cleanWeek=true}
-  let projDone=false,projBest=[0,3];allProjs().forEach(p=>{const P=L.filter(t=>t.proj===p&&!t.del&&!isFail(t));if(P.length<3)return;const d=P.filter(isOk).length;
-    if(d===P.length)projDone=true;else if(d/P.length>projBest[0]/projBest[1])projBest=[d,P.length]});
-  const mon=T-mo(fromDn(T).getUTCDay()),wk=doneL.filter(t=>{const d=doneOn(t);return d>=mon&&d<=T}).length,wkPrev=doneL.filter(t=>{const d=doneOn(t);return d>=mon-7&&d<=T-7}).length;
-  return{streak:n,todayIn,failToday,maxStreak:maxS,done:doneL.length,cleanWeek,projDone,projBest,wk,wkPrev,early:doneL.filter(t=>doneOn(t)<dn(t.end)).length,
-    team:doneL.filter(t=>wl(t).length>1).length,bigCk:doneL.some(t=>(t.checklist||[]).length>=10&&t.checklist.every(c=>c.d))}}
-/* Abzeichen: [id, Name, Beschreibung, Fortschritt(s) → [erreicht, Ziel]]. Freigeschaltet, wenn erreicht ≥ Ziel. */
-const BADGES=[
-  ["d10","Erste 10","10 Aufgaben erledigt",s=>[s.done,10]],["d50","Fünfzig","50 Aufgaben erledigt",s=>[s.done,50]],["d100","Hundert","100 Aufgaben erledigt",s=>[s.done,100]],
-  ["s7","Eine Woche durchgezogen","7 Tage in Folge alles für den Tag erledigt",s=>[s.maxStreak,7]],["s30","Ausdauer","30 Tage in Folge alles für den Tag erledigt",s=>[s.maxStreak,30]],
-  ["clean","Weiße Weste","Eine ganze Woche (Mo–So) ohne Überfälliges, mindestens 3 Aufgaben erledigt",s=>[s.cleanWeek?1:0,1]],
-  ["proj","Projekt geschafft","Alle Aufgaben eines Projekts erledigt (mindestens 3)",s=>s.projDone?[1,1]:s.projBest],
-  ["early","Frühstarter","10 Aufgaben vor dem Fälligkeitstag erledigt",s=>[s.early,10]],
-  ["team","Gemeinsam stark","5 Aufgaben mit mehreren Personen erledigt",s=>[s.team,5]],
-  ["ck","Abgehakt","Eine Checkliste mit mindestens 10 Punkten komplett erledigt",s=>[s.bigCk?1:0,1]]];
-const bOn=(b,s)=>{const[c,g]=b[3](s);return c>=g};
-const MEDAL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5l2.2 5M16 3.5l-2.2 5"/><circle cx="12" cy="14.5" r="5.5"/><path d="M12 12v5"/></svg>';
-const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-3.6 0-6-2.5-6-5.8 0-3.3 2.3-5 3.4-7.6.4 1.6 1.3 2.6 2.3 3.1-.2-2.9.9-5.6 3.3-7.2-.1 3 1.1 4.6 2.2 6.2.9 1.3 1.8 2.6 1.8 4.9C19 18.6 15.9 21 12 21z"/></svg>';
+/* Erledigt diese Woche und in der Vorwoche bis zum selben Wochentag */
+function motStats(L){const T=today(),mon=T-mo(fromDn(T).getUTCDay()),doneL=L.filter(isOk);
+  return{wk:doneL.filter(t=>{const d=doneOn(t);return d>=mon&&d<=T}).length,wkPrev:doneL.filter(t=>{const d=doneOn(t);return d>=mon-7&&d<=T-7}).length}}
+function weekHtml(s){const d=s.wk-s.wkPrev,cmp=s.wkPrev||s.wk?(d>0?d+" mehr als letzte Woche":d<0?-d+" weniger als letzte Woche":"so viele wie letzte Woche"):"";
+  return`<span class="hwk" title="${cmp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>${s.wk}</b> diese Woche erledigt</span></span>`}
 /* Wer hat erledigt: Name aus dem Verlauf (auch „iPhone von Lasse“), sonst die einzige zuständige Person, sonst „Gemeinsam“ */
 function doneBy(t){const names=allWho(),L=t.log||[];
   for(let i=L.length-1;i>=0;i--){const x=L[i];if(x.k==="h"&&DONE_RX.test(x.x||"")){const a=String(x.a||"").toLowerCase(),n=names.find(w=>a.includes(w.toLowerCase()));if(n)return n;break}}
   const w=wl(t);return w.length===1?w[0]:"Gemeinsam"}
 const motCol=w=>/^melanie/i.test(w)?"var(--brick)":/^lasse/i.test(w)?"var(--sea)":w==="Gemeinsam"?"var(--mut)":"var(--sky)";
-function streakHtml(s){
-  return`<span class="hstreak${s.todayIn?" lit":""}" title="Tage in Folge mit vollem Tagesring">${FLAME}<span>${s.streak?`<b>${s.streak} ${s.streak===1?"Tag":"Tage"}</b> am Stück`:s.failToday?"Serie startet morgen neu":"Serie startet heute"}</span></span>`}
-function weekHtml(s){const d=s.wk-s.wkPrev,cmp=s.wkPrev||s.wk?(d>0?d+" mehr als letzte Woche":d<0?-d+" weniger als letzte Woche":"so viele wie letzte Woche"):"";
-  return`<span class="hwk" title="${cmp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>${s.wk}</b> diese Woche${d>0?` <i>+${d}</i>`:""}</span></span>`}
-/* Abzeichen kompakt: freigeschaltete als Symbole, dazu das nächste mit Fortschritt; antippen klappt alle auf */
-/* Abzeichen als kleine Karte: das nächste Ziel in einem Satz, freigeschaltete als Symbole; antippen klappt alle auf */
-const BLEFT={d10:n=>`noch ${n} ${n===1?"Aufgabe":"Aufgaben"}`,d50:n=>`noch ${n} Aufgaben`,d100:n=>`noch ${n} Aufgaben`,s7:n=>`noch ${n} ${n===1?"Tag":"Tage"} am Stück`,
-  s30:n=>`noch ${n} Tage am Stück`,early:n=>`noch ${n}-mal vor dem Fälligkeitstag`,team:n=>`noch ${n} gemeinsame Aufgaben`,proj:n=>`noch ${n} Aufgaben bis zum ersten fertigen Projekt`};
-function badgeCard(s){
-  try{if(localStorage.getItem(badgeKey())===null)localStorage.setItem(badgeKey(),JSON.stringify(BADGES.filter(b=>bOn(b,s)).map(b=>b[0])))}catch(_){}
-  const got=BADGES.filter(b=>bOn(b,s)),open=BADGES.filter(b=>!bOn(b,s)).map(b=>[b,b[3](s)]).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]),nx=open[0];
-  const all=BADGES.map(b=>{const[c,g]=b[3](s),on=c>=g;return`<button type="button" class="bdg${on?" on":""}" data-bdg="${b[0]}">${MEDAL}<span>${esc(b[1])}</span><small>${on?"geschafft":Math.min(c,g)+" von "+g}</small></button>`}).join("");
-  const left=nx?(BLEFT[nx[0][0]]||(()=>nx[0][2]))(nx[1][1]-nx[1][0]):"";
-  return`<details class="pnl bdx" style="--i:3"><summary><span class="bmed">${MEDAL}</span><span class="bnext">${nx?`<small>Nächstes Abzeichen</small><b>${esc(nx[0][1])}</b><span class="bleft">${esc(left)}</span><span class="pb"><i style="width:${Math.round(Math.min(1,nx[1][0]/nx[1][1])*100)}%"></i></span>`:`<b>Alle Abzeichen geschafft 🏆</b>`}</span>`
-    +`<span class="bgot" aria-label="${got.length} von ${BADGES.length} freigeschaltet">${got.map(b=>`<i title="${esc(b[1])}">${MEDAL}</i>`).join("")}<em>${got.length} von ${BADGES.length}</em></span></summary><div class="bdgs">${all}</div></details>`}
 function motPanel(i){
   const T=today(),mon=T-mo(fromDn(T).getUTCDay()),all=RAW.filter(t=>!t.del&&isOk(t));
   const wk=all.filter(t=>{const d=doneOn(t);return d>=mon&&d<=T}),prev=all.filter(t=>{const d=doneOn(t);return d>=mon-7&&d<=T-7}).length;
@@ -3028,149 +2882,8 @@ function motPanel(i){
   const bar=wk.length?`<div class="wbar">${parts.map(([w,c])=>`<i style="flex:${c};background:${motCol(w)}" title="${esc(w)}: ${c}"></i>`).join("")}</div>`:`<div class="wbar"></div>`;
   const leg=parts.map(([w,c])=>`<span><i style="background:${motCol(w)}"></i>${esc(w)} ${c}</span>`).join("");
   const diff=wk.length-prev,wd=WDLONG[fromDn(T).getUTCDay()];
-  const cmp=T===mon?`Letzte Woche insgesamt: ${all.filter(t=>{const d=doneOn(t);return d>=mon-7&&d<mon}).length}`:`Letzte Woche bis ${wd}: ${prev}`+(diff>0?` · ${diff} mehr`:diff<0?` · ${-diff} weniger`:" · gleich viel");
-  return`<section class="pnl mot" style="--i:${i}"><h3><span>Gemeinsam diese Woche</span><em>${wk.length} erledigt</em></h3>${bar}<div class="wleg">${leg||"<span>Noch nichts erledigt – los geht’s.</span>"}</div><p class="wcmp">${cmp}</p></section>`}
-/* Abzeichen antippen: Beschreibung */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-bdg]");if(!b)return;const x=BADGES.find(y=>y[0]===b.dataset.bdg);
-  if(x)toast((b.classList.contains("on")?"🏅 ":"Noch offen: ")+x[1]+" – "+x[2])});
-/* Sprüche und GIFs je Person abschaltbar */
-const funOn=()=>prefGet("fun")!=="0";
-/* Feiern: nach dem Abhaken. Letzte Aufgabe des Tages → Konfetti; neues Abzeichen → Hinweis */
-/* 1.58.2: Konfetti mit Physik (Canvas): zwei Kanonen unten links/rechts schießen nach oben, dazu ein kleiner Knall an der Stelle,
-   die man zuletzt angetippt hat. Jedes Stück hat Schwerkraft, Luftwiderstand, Flattern (dreht sich um die eigene Achse und zeigt
-   Vorder- und Rückseite) und blendet am Ende aus. Zeitbasiert (gleich schnell bei 60 und 120 Hz), etwa 5 s, spätestens nach 9 s entfernt. */
-let lastTap=null;document.addEventListener("pointerdown",e=>{lastTap={x:e.clientX,y:e.clientY,t:Date.now()}},{passive:true,capture:true});
-function confetti(){if(!funOn()||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  const box=document.createElement("div");box.className="confetti";box.setAttribute("aria-hidden","true");
-  const cv=document.createElement("canvas");box.appendChild(cv);document.body.appendChild(box);
-  const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
-  const g=cv.getContext("2d");if(!g){box.remove();return}g.scale(dpr,dpr);
-  const COL=[["#FF4D6D","#C9184A"],["#FFB703","#D98E04"],["#FFE066","#E0BE36"],["#2EC4B6","#1B998B"],["#3A86FF","#2563C9"],["#8338EC","#5F27B0"],["#FF7EB6","#D9558F"],["#F8F9FA","#C9CED4"]];
-  const S=Math.min(1.25,Math.max(.75,H/800)),G=.22*S,P=[];
-  const burst=(x,y,ang,spread,n,v0,delay)=>{for(let k=0;k<n;k++){const a=(ang+(Math.random()-.5)*spread)*Math.PI/180,v=v0*(.55+Math.random()*.55),c=COL[Math.random()*COL.length|0],r=Math.random();
-    P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:(r<.12?7:5+Math.random()*5)*S,h:(r<.12?7:r<.35?14+Math.random()*6:8+Math.random()*6)*S,f:r<.12?"c":"r",c,
-      rot:Math.random()*6.283,vr:(Math.random()-.5)*.22,tl:Math.random()*6.283,vt:.07+Math.random()*.16,wb:Math.random()*6.283,vw:.04+Math.random()*.07,
-      age:-(delay||0),ttl:240+Math.random()*110,dr:.975+Math.random()*.012})}};
-  const v0=Math.sqrt(2*G*H*.92)*1.42;
-  burst(-10,H+10,-64,38,75,v0);burst(W+10,H+10,-116,38,75,v0);
-  burst(-10,H+10,-70,26,30,v0*.9,14);burst(W+10,H+10,-110,26,30,v0*.9,14);
-  if(lastTap&&Date.now()-lastTap.t<4000)burst(lastTap.x,lastTap.y,-90,150,36,v0*.42);
-  let last=performance.now();
-  const step=now=>{const dt=Math.min(3,(now-last)/16.667);last=now;g.clearRect(0,0,W,H);let alive=0;
-    for(const p of P){p.age+=dt;if(p.age<0){alive++;continue}if(p.age>p.ttl||p.y>H+40)continue;alive++;
-      const d=Math.pow(p.dr,dt);p.vx*=d;p.vy=p.vy*d+G*dt;
-      const term=1.45*S;if(p.vy>term)p.vy+=(term-p.vy)*.12*dt; /* Endgeschwindigkeit: Papier segelt */
-      p.wb+=p.vw*dt;p.tl+=p.vt*dt;p.rot+=p.vr*dt;
-      p.x+=(p.vx+Math.sin(p.wb)*(p.vy>0?1.5:.3)*S)*dt;p.y+=p.vy*dt;
-      const fl=Math.cos(p.tl),a=p.age>p.ttl-50?Math.max(0,(p.ttl-p.age)/50):1;
-      g.save();g.globalAlpha=a;g.translate(p.x,p.y);g.rotate(p.rot);g.scale(1,Math.max(.08,Math.abs(fl)));
-      g.fillStyle=fl>0?p.c[0]:p.c[1];
-      if(p.f==="c"){g.beginPath();g.arc(0,0,p.w/2,0,6.283);g.fill()}else g.fillRect(-p.w/2,-p.h/2,p.w,p.h);
-      g.restore()}
-    if(alive)requestAnimationFrame(step);else box.remove()};
-  requestAnimationFrame(step);setTimeout(()=>box.remove(),9000)}
-function badgeKey(){return"haus-badges-"+(prefGet("me")||"alle")}
-function newBadges(){const s=motStats(motScope()),got=BADGES.filter(b=>bOn(b,s)).map(b=>b[0]);let seen=null;try{seen=JSON.parse(localStorage.getItem(badgeKey())||"null")}catch(_){}
-  try{localStorage.setItem(badgeKey(),JSON.stringify(got))}catch(_){}
-  return seen?BADGES.filter(b=>got.includes(b[0])&&!seen.includes(b[0])):[]}
-function cheer(){
-  const L=motScope(),T=today(),doneToday=L.some(t=>isOk(t)&&doneOn(t)===T),fresh=newBadges();
-  const all=!todayOpenOf(L).length&&doneToday,nb=fresh.length?"Neues Abzeichen: "+fresh.map(b=>b[1]).join(", "):"";
-  if(all||nb){confetti();hap(30);toast(all?"Alles für heute erledigt – stark! 🎉"+(nb?" "+nb:""):"🏅 "+nb,null,null,5000);if(all){if(GIFS.done)gifPop("done",true);else gifCheer="done"}}}
-/* 1.34: Sprüche auf der Startseite (nur dort). Eingebaut; im Add-on erneuert Gemini sie höchstens einmal am Tag (api/sprueche).
-   Platzhalter: {n} Serie, {late} überfällig, {open} offen. */
-/* 1.45: Tageszeit für die Lage der Startseite; PLANNER_HOUR nur für Tests */
-const hourNow=()=>typeof window.PLANNER_HOUR==="number"?window.PLANNER_HOUR:new Date().getHours();
-const dayPhase=(h=hourNow())=>h<11?"frueh":h<17?"mittag":"abend";
-const MEME_BASE={
-  frueh:["Neuer Tag, volle Liste. Du schaffst das.","Kaffee rein, Liste raus. Los geht’s.","Der Hund glaubt an dich 🐕","Anpfiff! Heute holst du die Punkte."],
-  frueh_gut:["Der frühe Vogel hakt ab.","Starker Start. Weiter so.","Noch nicht mal Mittag und schon am Liefern."],
-  mittag:["Mittagspause ist vorbei … oder noch gar nicht angefangen?","Die Liste schaut dich an. Du schaust zurück. Einer muss anfangen.","Hallo? Jemand da? Die Aufgaben warten."],
-  mittag_gut:["Halbzeitführung. Weiter so.","Läuft bei dir. Noch {open}.","Auf Kurs. Noch {open} bis Feierabend."],
-  abend:["Digga, das wird knapp. 😬","This is fine. 🐶🔥 Oder du legst jetzt los.","Nachspielzeit läuft. Noch {open}."],
-  abend_gut:["Endspurt! Noch {open}.","Letzte Runde. Du ziehst das durch.","Nur noch {open}, dann Couch."],
-  fast:["Fast geschafft! Noch {open}.","Ziellinie in Sicht.","So nah dran. Noch {open}."],
-  done:["Mission bestanden. Respekt + 🏆","Woo-hoo! Alles erledigt. Homer gönnt sich jetzt einen Donut.","Das hätte nicht mal Bernd Stromberg kleinreden können.",
-    "Michael Scott würde jetzt eine Dundie-Verleihung veranstalten.","Abpfiff, Sieg, Feierabend. Ab in die Kabine.","Giggity! Liste leer.","Wanted-Level 0. Ihr seid sauber.","Such wow, very erledigt 🐕","Good-Boy-Energy: alles erledigt, Leckerli verdient 🦴","No cap, ihr habt heute gegessen.","Sheesh. Liste leer, Couch voll.","Wir schaffen das. – Und zwar heute schon 💅","Raute machen, zurücklehnen. Läuft."],
-  streak:["{n} Tage in Folge. Das ist keine Glückssträhne mehr, das ist Führungsqualität.","Respekt + {n}. Los Santos hat Angst vor euch.",
-    "{n} Tage am Stück – mehr Serie als Die Simpsons Staffeln haben … fast.","{n} Siege in Folge. Die Fans singen schon.","{n} Tage durchgezogen. Dwight wäre eifersüchtig.","Slay. {n} Tage am Stück.","Sheesh, {n} Tage in Folge! Der Hund ist stolz 🐶","{n} Tage durchgezogen – Capybara-Level an Gelassenheit."],
-  late:["D'oh! {late} überfällig. Kurz durchatmen, dann weg damit.","Mission fehlgeschlagen? Nur ein Checkpoint. Neustart.","{late} Aufgaben warten. Stromberg sagt: „Das Büro ist kein Ponyhof.“",
-    "Wanted-Level steigt: {late} überfällig. Zeit, die Fahndung zu beenden.","Rückstand zur Halbzeit? Zweite Hälfte, Comeback.","Peter Griffin würde sich jetzt hinsetzen. Ihr nicht.","This is fine 🐶🔥 – {late} überfällig.","Lowkey überfällig: {late}. Highkey Zeit loszulegen.","Die Katze hat eure Liste vom Tisch geschubst. Aufheben, {late} erledigen 🐈","Neuland? Nein, nur {late} überfällige Aufgaben."],
-  start:["Neuer Tag, neue Mission. Wanted-Level: 0.","Anpfiff! Die erste Aufgabe ist der Ball.","Kaffee? Check. Erste Aufgabe? Gleich. Michael Scott glaubt an euch.",
-    "Ay caramba, heute ist noch alles offen. Fangt klein an.","Erst die Pflicht, dann die Couch. So steht’s im Handbuch.","Digga, die Liste wartet. Erster Move zählt.","Der Hund guckt euch an. Er erwartet Großes 🐕","Main-Character-Energy aktivieren: erste Aufgabe.","Wir schaffen das. Erste Aufgabe, los."],
-  good:["Halbzeitführung. Jetzt bloß nicht nachlassen.","Noch {open} offen – das macht ihr mit links.","Läuft bei euch. Fast so gut wie Ernie beim Kaffeeholen.",
-    "Mission läuft. Noch {open} Ziele auf der Karte.","Excellent. – Mr. Burns wäre zufrieden. Noch {open}.","Ihr cookt gerade. Noch {open}.","Lass mal so weitermachen, noch {open} – ezpz.","Wauzi-Wackel-Modus: noch {open} 🐕","Tremendous progress. The best. Noch {open}."]};
-let MEMES=null;
-(function loadMemes(){if(typeof api!=="function")return;api("api/sprueche").then(j=>{if(j&&j.gifs){MEMES=j.gifs;if(typeof regLoaded!=="undefined"&&regLoaded&&view==="home")render()}}).catch(()=>{})})();
-function memeText(kind,v){const L=MEME_BASE[kind]||[];if(!L.length)return"";
-  return L[(today()+kind.length*7)%L.length].replace(/\{(\w+)\}/g,(m,k)=>v[k]!==undefined?v[k]:m)}
-/* 1.35: GIF je Lage (done, streak, late, start, good) aus BESTEHENDEN Memes. Auswahl: Gemini schlägt einmal am Tag passende bekannte
-   Memes mit GIPHY-Suchbegriff vor (api/sprueche), sonst die eingebaute Liste unten; eigene Suchbegriffe aus den Einstellungen kommen dazu.
-   Je Lage und Tag sucht das erste Gerät einmal bei GIPHY (GIPHY verlangt die Suche im Browser), der Server merkt sich das GIF für alle. */
-const GIF_BASE={
-  frueh:[["you got this","Du schaffst das"],["good morning coffee","Erst Kaffee, dann los"],["rocky stairs","Rocky läuft die Treppe hoch"],["dog good morning","Hund sagt guten Morgen"],["michael scott motivational","Michael Scott motiviert"]],
-  frueh_gut:[["early bird","Der frühe Vogel"],["nailed it","Sitzt"],["happy dog running","Hund rennt vor Freude"],["thumbs up","Daumen hoch"]],
-  mittag:[["waiting","Wird das heute noch was?"],["tapping fingers impatient","Ungeduldiges Fingertrommeln"],["dog staring","Hund starrt dich an"],["wake up","Aufwachen!"],["hello is anybody there","Hallo, jemand da?"]],
-  mittag_gut:[["on the right track","Auf gutem Weg"],["keep going","Weiter so"],["impressive","Beeindruckend"],["proud dog","Stolzer Hund"]],
-  abend:[["this is fine","Hund im brennenden Zimmer"],["nervous sweating","Schwitzen vor Nervosität"],["panic","Leichte Panik"],["homer hides bush","Homer verschwindet in der Hecke"],["clock ticking","Die Uhr tickt"]],
-  abend_gut:[["final sprint","Endspurt"],["you can do it","Du schaffst das"],["dog running fast","Hund gibt Vollgas"],["almost there","Gleich geschafft"]],
-  fast:[["almost there","Fast da"],["so close","So nah dran"],["finish line","Ziellinie in Sicht"],["excited dog","Aufgeregter Hund"]],
-  done:[["stromberg applaus","Stromberg klatscht Beifall"],["gta mission passed","GTA: Mission bestanden"],["homer woohoo","Homer jubelt"],["michael scott yes","Michael Scott freut sich"],["happy dog zoomies","Hund dreht vor Freude durch"],["success kid","Der Erfolgs-Junge mit Faust"]],
-  streak:[["leonardo dicaprio cheers","DiCaprio prostet euch zu"],["dwight schrute perfect","Dwight findet es perfekt"],["proud dog","Stolzer Hund"],["football goal celebration","Torjubel"],["nba jam on fire","Er brennt!"]],
-  late:[["challenge accepted","Herausforderung angenommen"],["lets do this","Packen wir’s an"],["rocky training","Rocky trainiert fürs Comeback"],["dog running fast","Hund gibt Vollgas"],["michael scott lets go","Michael Scott: Los geht’s"],["cleaning montage","Aufräumen im Zeitraffer"]],
-  start:[["lets do this","Auf geht’s"],["dog waiting","Hund wartet ungeduldig"],["capybara","Ganz entspanntes Capybara"],["kick off football","Anpfiff"],["michael scott","Michael Scott motiviert"]],
-  good:[["mr burns excellent","Mr. Burns: „Ausgezeichnet“"],["keep going","Weiter so"],["excited dog","Aufgeregter Hund"],["nice","Sauber"],["thumbs up dog","Hund mit Daumen hoch"]]};
-let GIFS={},gifAsked=false;const gifBusy=new Set();
-/* Die Karte hat eine Botschaft: motivieren. Memes über Scheitern passen nie, auch nicht, wenn Gemini sie vorschlägt */
-const GIF_BAD=/wasted|fail|death|dead|dying|crying|sad|disaster|this is fine|game over|loser/i;
-/* Abends, wenn noch (fast) alles offen ist, darf es frech-ironisch sein (ausdrücklicher Wunsch, 1.45) */
-const gifBad=(kind,s)=>kind!=="abend"&&GIF_BAD.test(s);
-function gifPick(kind){const own=((haInfo&&haInfo.gifterms)||[]).map(q=>({q,n:q}));
-  let L=[...((MEMES&&MEMES[kind])||[]),...GIF_BASE[kind].map(([q,n])=>({q,n})),...own].filter(m=>!gifBad(kind,m.q+" "+m.n));if(MEMES&&MEMES[kind]){const g=L.filter(m=>MEMES[kind].includes(m));if(g.length)L=g}return L[(today()*7+kind.length)%L.length]}
-/* 1.60.2: robuster – vorher blieb das GIF den ganzen Tag weg, wenn der erste Abruf scheiterte (z. B. während Home Assistant neu
-   startet oder die App nach der Nacht kurz 401 bekommt): gifAsked blieb gesetzt und gifBusy hing. Jetzt: erneut versuchen (höchstens
-   6-mal, alle 20 s), und um Mitternacht beginnt ein neuer GIF-Tag, auch wenn die Seite offen geblieben ist. */
-let gifDay="",gifFails=0;
-async function gifToday(kind){
-  if(typeof api!=="function"||!funOn())return;
-  if(gifDay!==tdy()){gifDay=tdy();GIFS={};gifAsked=false;gifFails=0}
-  if(gifBusy.has(kind))return;gifBusy.add(kind);
-  try{if(!gifAsked){const j=await api("api/gif");gifAsked=true;GIFS=(j&&j.by)||{};for(const k in GIFS)if(gifBad(k,(GIFS[k].term||"")+" "+(GIFS[k].name||"")+" "+(GIFS[k].title||""))){GIFS[k].bad=1}if(GIFS[kind]&&!GIFS[kind].bad)return gifReady(kind)}
-    if(GIFS[kind]&&!GIFS[kind].bad)return;const k=haInfo&&haInfo.giphy;if(!k)return;const m=gifPick(kind);
-    const r=await fetch("https://api.giphy.com/v1/gifs/search?api_key="+encodeURIComponent(k)+"&q="+encodeURIComponent(m.q)+"&limit=12&rating=pg-13&lang=de").then(x=>x.json());
-    const L=(r.data||[]).filter(x=>x.images&&x.images.fixed_height&&(x.images.fixed_height.webp||x.images.fixed_height.url));if(!L.length)throw new Error("GIPHY ohne Treffer");
-    const g=L[Math.floor(Math.random()*Math.min(L.length,6))],im=g.images.fixed_height;
-    const j=await api("api/gif",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,replace:!!(GIFS[kind]&&GIFS[kind].bad),url:im.webp||im.url,title:g.title||"",name:m.n,term:m.q,link:g.url||""})});
-    GIFS=(j&&j.by)||GIFS;gifFails=0;gifReady(kind)}
-  catch(e){gifFails++;clog("GIF nicht geladen",{versuch:gifFails});if(gifFails<6)setTimeout(()=>{if(view==="home")render()},window.PLANNER_GIF_RETRY||20000)}
-  finally{gifBusy.delete(kind)}}
-/* Groß nur beim Feiern (letzte Aufgabe des Tages) oder auf Antippen, nie einfach beim Öffnen */
-let gifCheer=null;
-function gifReady(kind){if(view==="home")render();if(gifCheer===kind){gifCheer=null;gifPop(kind,true)}}
-/* Je Gerät, Tag und Lage einmal groß zeigen (und beim Feiern), sonst klein in der Spiel-Karte */
-function gifPop(kind,force){const g=GIFS[kind];if(!g||!g.url||!funOn()||document.querySelector("dialog[open],.gifpop"))return;
-  const key=tdy()+":"+kind;let seen="";try{seen=localStorage.getItem("haus-gifseen")||""}catch(_){}
-  if(!force&&seen.split(",").includes(key))return;try{localStorage.setItem("haus-gifseen",[...seen.split(",").filter(x=>x.startsWith(tdy())),key].join(","))}catch(_){}
-  const o=document.createElement("div");o.className="gifpop";o.innerHTML=`<figure><img src="${esc(g.url)}" alt="${esc(g.name||g.title||"GIF")}"></figure>`;
-  const close=()=>{o.classList.add("out");setTimeout(()=>o.remove(),250)};o.onclick=close;document.body.appendChild(o);setTimeout(close,5000)}
-let gifKind="start";
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-gif]"))gifPop(gifKind,true)});
-/* Meme-Karte: GIF der aktuellen Lage vollständig sichtbar, darunter der Name des Memes; ohne GIPHY-Schlüssel ein kurzer Spruch */
-const LAGE={frueh:"Morgens, alles offen",frueh_gut:"Starker Start",mittag:"Mittags, noch nichts",mittag_gut:"Auf gutem Weg",abend:"Abends, wird knapp",abend_gut:"Endspurt",fast:"Fast geschafft",done:"Alles geschafft",streak:"Läuft bei dir",late:"Da ist was liegen geblieben",start:"Noch nichts geschafft",good:"Gut dabei"};
-function funHtml(kind,v){if(!funOn())return"";gifKind=kind;if(gifDay&&gifDay!==tdy()){gifDay=tdy();GIFS={};gifAsked=false;gifFails=0}if(haInfo&&haInfo.giphy&&(!GIFS[kind]||GIFS[kind].bad))setTimeout(()=>gifToday(kind),0);const g=GIFS[kind]&&!GIFS[kind].bad?GIFS[kind]:null;
-  const why=v.why?`<p class="mwhy">${esc(v.why)}</p>`:"";
-  if(g&&g.url)return`<div class="hmeme">${why}<button type="button" class="gifbox" data-gif aria-label="GIF groß ansehen"><img src="${esc(g.url)}" alt="${esc(g.name||"")}"></button></div>`;
-  return`<div class="hmeme">${why}<p class="meme">${esc(memeText(kind,v))}</p></div>`}
-/* 1.42: „BUSTED!“ einmal groß, wenn man auf der Startseite „Nicht geschafft“ wählt (nur dort und nur für die Person, die es antippt).
-   Verschwindet von selbst, Antippen schließt sofort. Mit „Sprüche, GIFs und Konfetti“ aus bleibt es weg. */
-function busted(t){
-  if(!funOn())return;document.querySelectorAll(".bust").forEach(x=>x.remove());
-  const el=document.createElement("div");el.className="bust";el.setAttribute("role","status");
-  el.innerHTML=`<div class="bst"><b>BUSTED!</b><small>„${esc(t.title)}“ nicht geschafft</small></div>`+
-    Array.from({length:8},(_,i)=>`<i aria-hidden="true" style="--a:${i*45+12}deg;--d:${i%2?7:9.5}rem;--s:${(.8+(i%3)*.35).toFixed(2)}">!</i>`).join("");
-  document.body.appendChild(el);hap([40,60,90]);
-  let gone=false;const off=()=>{if(gone)return;gone=true;el.classList.add("out");setTimeout(()=>el.remove(),280)};
-  el.addEventListener("click",off);setTimeout(off,2600)}
+  const cmp=T===mon?`Letzte Woche insgesamt: ${all.filter(t=>{const d=doneOn(t);return d>=mon-7&&d<mon}).length}`:`Letzte Woche bis ${wd}: ${prev}`+(diff>0?`, ${diff} mehr`:diff<0?`, ${-diff} weniger`:", gleich viel");
+  return`<section class="pnl mot" style="--i:${i}"><h3><span>Gemeinsam diese Woche</span><em>${wk.length} erledigt</em></h3>${bar}<div class="wleg">${leg||"<span>Noch nichts erledigt.</span>"}</div><p class="wcmp">${cmp}</p></section>`}
 /* Ressource: Auswahl oder Freitext */
 /* Verantwortlich: Mehrfachauswahl */
 let selWho=[];
@@ -3374,12 +3087,12 @@ $("b_save").onclick=async()=>{
   const rec=recCur?{...recCur}:null;
   const t={...(editing||{}),id:editing?editing.id:newId(),title,tags:selTags.slice(),area:selTags[0]||"",proj,rec,ms,who:selWho.join(", "),
     status:$("f_status").value==="fail"?"done":$("f_status").value,fail:$("f_status").value==="fail",prio:q.prio||+$("f_prio").value||0,start:s,end:e,notes:$("f_notes").value,checklist:cklist.filter(x=>x.t.trim()),deps:[...document.querySelectorAll("#f_deps input:checked")].map(i=>i.value)};
-  if(!t.fail)delete t.fail;if(t.inbox&&editing&&(t.start!==editing.start||t.end!==editing.end))delete t.inbox;const failNew=t.fail&&!isFail(prev);
+  if(!t.fail)delete t.fail;if(t.inbox&&editing&&(t.start!==editing.start||t.end!==editing.end))delete t.inbox;
   $("dlg").close();
   let sp=null;if(t.status==="done"&&t.rec&&!t.spawned){sp=nextOcc(t);if(sp)t.spawned=sp.id}
   {const r=regDraft;if(r){if(proj&&!r.some(x=>x.p&&x.n===proj))r.push({n:proj,c:nextPColor(),p:1});selTags.forEach(n=>{if(!r.some(x=>!x.p&&x.n===n))r.push({n,c:colorKey(n)})});if(JSON.stringify(r)!==JSON.stringify(reg))saveReg(r)}}
   if(editing)t.log=diffLog(editing,t);
-  await saveTask(t,{check:true});if(sp)await saveTask(sp);if(t.status==="done"&&!t.fail&&(!prev||prev.status!=="done"))cheer();if(failNew&&view==="home")busted(t);
+  await saveTask(t,{check:true});if(sp)await saveTask(sp);
   if(prev)toast("Änderungen gespeichert",async()=>{const c=byId(prev.id);await saveTask({...prev,v:c?c.v:prev.v})});
   else toast("„"+t.title+"“ angelegt",()=>delTask(t.id));
 };
@@ -3527,7 +3240,7 @@ matchMedia("(max-width:699px)").addEventListener("change",()=>{renderedView=null
 $("add").onclick=()=>openDlg();
 async function onboard(){if(window.USER_P)await window.USER_P; /* 1.61.5: erst wissen, wer angemeldet ist */
   if(KIOSK||prefGet("onb")||prefGet("me")||document.querySelector("dialog[open]"))return;prefSet("onb","1");
-  const v=await sheet("Willkommen im Planner! Wer nutzt dieses Gerät?",[{items:[{t:"Lasse",v:"Lasse"},{t:"Melanie",v:"Melanie"}]}]);
+  const v=await sheet("Wer nutzt dieses Gerät?",[{items:[{t:"Lasse",v:"Lasse"},{t:"Melanie",v:"Melanie"}]}]);
   if(v){prefSet("me",v);prefSet("hwho","");render()}
   toast("Tipp: Auf der Startseite oben einfach tippen, z. B. „Rasen mähen Sa #Garten“",null,null,8000)}
 setTimeout(onboard,1600);
@@ -3720,11 +3433,7 @@ $("q").oninput=render;
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;if("cw" in b.dataset){const v=b.dataset.cw;if(!v)fwho.clear();else fwho.has(v)?fwho.delete(v):fwho.add(v)}render()};
 /* 1.58: vier Reiter. „Aufgaben“ öffnet Liste oder Board, je nachdem, was zuletzt gewählt war (Umschalter oben in der Ansicht) */
 $("tabs").onclick=e=>{const bt=e.target.closest("button");let v=bt&&bt.dataset.v;if(!v)return;if(v==="list"&&prefGet("lbm")==="board"&&!isEasy())v="board";view=v;render()};
-(function(){const s=$("splash");let seen=false;try{seen=sessionStorage.getItem("hp-start")}catch(e){}
-  if(seen||reduced()){s.remove();return}
-  try{sessionStorage.setItem("hp-start","1")}catch(e){}
-  
-  const close=()=>{s.classList.add("out");setTimeout(()=>s.remove(),700)};setTimeout(close,1100);s.onclick=close})();
+/* 1.62: kein Startbildschirm mehr, die App öffnet direkt */
 init();
 /* 1.54: Seitenleiste einklappen (iPad quer, Computer): schmale Symbolleiste, Wahl bleibt gespeichert */
 {const set=on=>{document.documentElement.classList.toggle("mini",on);const b=$("sidetog");if(b){b.setAttribute("aria-label",on?"Seitenleiste ausklappen":"Seitenleiste einklappen");b.setAttribute("aria-pressed",on)}};
