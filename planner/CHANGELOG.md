@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.63.0
+- **Abhaken auf der Startseite „Zuhause“:** Die Sensoren „Planner heute fällig“ und „Planner überfällig“ nennen jetzt zu jeder Aufgabe ihre Kennung und ob sie dort abgehakt werden darf (wiederkehrende und noch blockierte Aufgaben nur in der App). Damit kann die Startseite in Home Assistant Aufgaben direkt erledigen.
+- **Wischen nach links legt in den Papierkorb:** Kommt von der Startseite „In den Papierkorb“, landet die Aufgabe im Papierkorb des Planners und lässt sich dort wiederherstellen. Termine aus dem Kalender bleiben unberührt.
+
 ## 1.62.0
 - **Planner ohne Spielerei:** Kein Startbildschirm mehr beim Öffnen, die App zeigt sofort die Startseite. Serie, Abzeichen, Sprüche, GIFs, Konfetti und „BUSTED!“ sind entfernt, ebenso die Einstellung „Sprüche und GIFs“.
 - **Startseite bleibt der Überblick:** Ring mit dem Stand von heute (oder dieser Woche), was offen und überfällig ist, wie viel diese Woche erledigt wurde, darunter Eingabe und Liste. Unten zugeklappt der Überblick mit Projekten, Tags, offen je Person und „Gemeinsam diese Woche“.

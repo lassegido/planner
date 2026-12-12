@@ -863,7 +863,26 @@ def ws_open(url):
     return sock
 
 
+def trash_task(tid, actor="Home Assistant"):
+    # Ab 1.63: Wischen nach links auf der Startseite „Zuhause“ legt die Aufgabe in den Papierkorb (wiederherstellbar)
+    with LOCK:
+        t = state["tasks"].get(tid)
+        if not t or t.get("del") or t.get("cal"):
+            return None
+        n = dict(t, **{"del": True, "delAt": _today().isoformat(), "arch": False})
+        n["log"] = ((t.get("log") or []) + [{"t": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M"), "a": actor, "k": "h", "x": "In den Papierkorb (Startseite)"}])[-120:]
+        n["v"] = t.get("v", 0) + 1
+        state["tasks"][tid] = n
+        state["rev"] += 1
+        save()
+        return n["title"]
+
+
 def handle_action(action):
+    mt = re.fullmatch(r"PLANNER_TRASH_([A-Za-z0-9_-]{1,40})", action or "")
+    if mt:
+        print("Startseite: Aufgabe in den Papierkorb:", trash_task(mt.group(1)), flush=True)
+        return
     m = re.fullmatch(r"PLANNER_DONE_([A-Za-z0-9_-]{1,40})", action or "")
     if not m:
         return
@@ -1094,9 +1113,18 @@ def ws_loop():
         time.sleep(wait)
 
 
-def put_sensor(key, name, value, icon, titles):
-    ha_call("POST", "/states/sensor.planner_" + key,
-            {"state": str(value), "attributes": {"friendly_name": name, "unit_of_measurement": "Aufgaben", "icon": icon, "aufgaben": titles[:20]}})
+def put_sensor(key, name, value, icon, titles, items=None):
+    attrs = {"friendly_name": name, "unit_of_measurement": "Aufgaben", "icon": icon, "aufgaben": titles[:20]}
+    if items is not None:
+        # Ab 1.63: Kennung, Titel und ob die Aufgabe dort abgehakt werden darf (Startseite „Zuhause“ in Home Assistant).
+        # „aufgaben“ bleibt für ältere Karten und Automationen unverändert.
+        attrs["liste"] = items[:20]
+    ha_call("POST", "/states/sensor.planner_" + key, {"state": str(value), "attributes": attrs})
+
+
+def sensor_items(lst, tasks):
+    by_id = {t["id"]: t for t in tasks}
+    return [{"id": t["id"], "t": t["title"], "ok": can_complete(t, by_id)} for t in lst]
 
 
 def ha_tick():
@@ -1113,7 +1141,7 @@ def ha_tick():
                                      ("in_arbeit", "Planner in Arbeit", "mdi:hammer-wrench", doing),
                                      ("ueberfaellig", "Planner überfällig", "mdi:alert-circle-outline", late),
                                      ("heute_faellig", "Planner heute fällig", "mdi:calendar-today", due)):
-            put_sensor(key, name, len(lst), icon, [t["title"] for t in lst])
+            put_sensor(key, name, len(lst), icon, [t["title"] for t in lst], sensor_items(lst, tasks))
         p1 = [t for t in act if t.get("prio") == 1]
         put_sensor("prio1", "Planner Prio 1 offen", len(p1), "mdi:flag-outline", [t["title"] for t in p1])
     when = remind_time()

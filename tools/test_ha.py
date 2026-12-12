@@ -63,6 +63,8 @@ def ws_mock(listener, done):
     time.sleep(8)  # erst die tägliche Erinnerung abwarten
     c.sendall(frame(json.dumps({"type": "event", "event": {"data": {"action": "PLANNER_DONE_t1"}}})))
     c.sendall(frame(json.dumps({"type": "event", "event": {"data": {"action": "PLANNER_DONE_../etc"}}})))
+    # 1.63: Wischen nach links auf der Startseite „Zuhause“ (Skript in Home Assistant löst dasselbe Ereignis aus)
+    c.sendall(frame(json.dumps({"type": "event", "event": {"data": {"action": "PLANNER_TRASH_t5"}}})))
     sub2 = json.loads(srv.ws_recv(c))
     assert sub2["type"] == "subscribe_trigger" and sub2["trigger"]["entity_id"] == ["event.echo_kueche"], sub2
 
@@ -123,6 +125,12 @@ try:
     t = {x["id"]: x for x in json.load(open(d + "/d/tasks.json"))["tasks"]}
     check("Knopfdruck erledigt die Aufgabe", t["t1"]["status"] == "done" and t["t1"]["v"] == 1 and t["t1"]["log"])
     check("Anderes bleibt unverändert", t["t2"]["status"] == "todo")
+    check("Startseite: Wischen legt die Aufgabe in den Papierkorb (wiederherstellbar)", t["t5"].get("del") is True and t["t5"].get("delAt") and t["t5"]["status"] == "todo")
+    sens = [b for p, b in posts if p.endswith("/states/sensor.planner_ueberfaellig")]
+    li = sens[0]["attributes"].get("liste", []) if sens else []
+    check("Sensor nennt Kennung und Titel für die Startseite", any(x["id"] == "t1" and x["t"] == "Rauchmelder tauschen" and x["ok"] for x in li))
+    check("Sensor: wiederkehrende Aufgabe ist dort nicht abhakbar", any(x["id"] == "t2" and x["ok"] is False for x in li))
+    check("Sensor: alte Liste „aufgaben“ bleibt", "Rauchmelder tauschen" in (sens[0]["attributes"].get("aufgaben") or []) if sens else False)
     left = [b for p, b in posts if "/services/notify/mobile_app_test" in p][-1]
     check("Mitteilung wird danach aktualisiert", "PLANNER_DONE_t1" not in json.dumps(left))
     said = [b.get("message") for p, b in posts if p.endswith("/services/notify/send_message") and b.get("entity_id") == "notify.echo_kueche_speak"]
