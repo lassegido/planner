@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erinnerung (1.63.1): Standard einmal die Woche (Montag), Inhalt = nächste 7 Tage + überfällig; „täglich“ bleibt wählbar.
+"""Erinnerung (1.63.2): Standard einmal die Woche (Samstag), Inhalt = nächste 7 Tage + überfällig; „täglich“ bleibt wählbar.
 Home Assistant ist nachgebaut (notify/services ersetzt). Aufruf: python3 tools/test_erinnerung.py"""
 import datetime, importlib.util, os, sys, tempfile
 from zoneinfo import ZoneInfo
@@ -28,7 +28,7 @@ def check(name, cond, info=""):
     ok = ok and cond
 
 
-MO = datetime.datetime(2026, 12, 14, 9, 0, tzinfo=TZ)  # ein Montag
+MO = datetime.datetime(2026, 12, 19, 9, 0, tzinfo=TZ)  # ein Samstag
 D = lambda n: (MO.date() + datetime.timedelta(days=n)).isoformat()
 srv.state["tasks"] = {t["id"]: t for t in [
     srv.clean({"id": "a", "title": "Garage", "start": D(2), "end": D(4)}),
@@ -37,22 +37,22 @@ srv.state["tasks"] = {t["id"]: t for t in [
     srv.clean({"id": "e", "title": "Erledigt", "start": D(1), "end": D(1), "status": "done"})]}
 srv.save_app_settings({"time": "08:00"})
 
-check("Standard: einmal die Woche, Montag", srv.remind_day() == "0" and srv.ha_info()["remday"] == "0")
+check("Standard: einmal die Woche, Samstag", srv.remind_day() == "5" and srv.ha_info()["remday"] == "5")
 srv.ha["last"] = ""
-srv.ha_tick(datetime.datetime(2026, 12, 15, 9, 0, tzinfo=TZ))  # Dienstag
-check("Dienstag: keine Erinnerung", sent == [], sent)
-srv.ha_tick(datetime.datetime(2026, 12, 14, 7, 59, tzinfo=TZ))
-check("Montag vor der Uhrzeit: keine", sent == [], sent)
+srv.ha_tick(datetime.datetime(2026, 12, 18, 9, 0, tzinfo=TZ))  # Freitag
+check("Freitag: keine Erinnerung", sent == [], sent)
+srv.ha_tick(datetime.datetime(2026, 12, 19, 7, 59, tzinfo=TZ))
+check("Samstag vor der Uhrzeit: keine", sent == [], sent)
 srv.ha_tick(MO)
-check("Montag ab 8 Uhr: genau eine Erinnerung", len(sent) == 1, sent)
+check("Samstag ab 8 Uhr: genau eine Erinnerung", len(sent) == 1, sent)
 check("Inhalt: diese Woche fällig + überfällig, nichts Späteres oder Erledigtes",
       sent and "1 diese Woche fällig" in sent[0] and "1 überfällig" in sent[0] and "Garage" in sent[0] and "Steuer" in sent[0]
       and "Später" not in sent[0] and "Erledigt" not in sent[0], sent)
 srv.ha_tick(MO + datetime.timedelta(hours=3))
 check("Am selben Tag nicht noch einmal", len(sent) == 1)
 srv.save_app_settings({"time": "08:00", "remday": "daily"})
-srv.ha_tick(datetime.datetime(2026, 12, 15, 9, 0, tzinfo=TZ))
-check("„Jeden Tag“: Dienstag wieder eine, mit „heute fällig“-Logik", len(sent) == 2 and "überfällig" in sent[1] and "Woche" not in sent[1], sent)
+srv.ha_tick(datetime.datetime(2026, 12, 20, 9, 0, tzinfo=TZ))
+check("„Jeden Tag“: Sonntag wieder eine, mit „heute fällig“-Logik", len(sent) == 2 and "überfällig" in sent[1] and "Woche" not in sent[1], sent)
 srv.save_app_settings({"time": "08:00", "remday": "x"})
-check("Unsinniger Wert → Montag", srv.remind_day() == "0")
+check("Unsinniger Wert → Samstag", srv.remind_day() == "5")
 sys.exit(0 if ok else 1)

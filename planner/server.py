@@ -400,9 +400,9 @@ WDN = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "So
 
 
 def remind_day():
-    """1.63.1: Standard einmal die Woche (Montag); "daily" = jeden Tag, "0".."6" = Wochentag (Montag = 0)."""
-    d = str(app_settings().get("remday", "0"))
-    return d if d in REMDAYS else "0"
+    """1.63.2: Standard einmal die Woche am Samstag (Wunsch von Lasse); "daily" = jeden Tag, "0".."6" = Wochentag (Montag = 0)."""
+    d = str(app_settings().get("remday", "5"))
+    return d if d in REMDAYS else "5"
 
 
 def remind_time():

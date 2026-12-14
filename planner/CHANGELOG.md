@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.63.2
+- **Wochenerinnerung jetzt samstags um 8 Uhr** (statt montags). Inhalt wie gehabt: die nächsten 7 Tage und Überfälliges. Änderbar unter Einstellungen → Erinnerung → „Wann“ und „Uhrzeit“.
+
 ## 1.63.1
 - **Erinnerung jetzt einmal die Woche** (Standard: Montag zur eingestellten Uhrzeit) statt jeden Tag. Inhalt: was in den nächsten 7 Tagen fällig ist und was überfällig ist, mit Knöpfen zum Abhaken. Unter Einstellungen → Erinnerung → „Wann“ lässt sich ein anderer Wochentag oder wieder „Jeden Tag“ wählen.
 

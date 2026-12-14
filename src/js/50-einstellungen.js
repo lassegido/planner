@@ -55,9 +55,9 @@ async function loadCals(){try{calInfo=await api("api/calendars")}catch(e){calInf
 async function calSave(cal){try{const r=await api("api/calendars",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cal})});if(!r.ok)toast("Abgleich fehlgeschlagen: "+(r.error||""));else if(r.changed)toast(r.changed+(r.changed===1?" Termin":" Termine")+" übernommen oder aktualisiert")}catch(e){toast("Speichern fehlgeschlagen")}
   await loadCals();try{await pull(true)}catch(_){}}
 const fTime=u=>{const d=new Date(u+"Z");return isNaN(d)?"":d.toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr"};
-/* 1.63.1: Erinnerung standardmäßig einmal die Woche (Montag) */
+/* 1.63.2: Erinnerung standardmäßig einmal die Woche (Samstag) */
 const REMDN=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
-const remDay=()=>String((haInfo&&haInfo.remday)||"0");
+const remDay=()=>String((haInfo&&haInfo.remday)||"5");
 const remWhen=()=>(remDay()==="daily"?"täglich ":REMDN[+remDay()].slice(0,2)+" ")+esc((haInfo&&haInfo.time)||"08:00");
 async function loadAvail(){try{const r=await api("api/ha-notify");haAvail=r.services||[]}catch(e){haAvail=[]}if($("dls").open&&sPage==="rem")drawSettings()}
 const sopt=(a,l,on,x,st)=>`<button class="srow opt${on?" on":""}" ${a}>${x||""}<span${st?` style="${st}"`:""}>${l}</span>${on?CK:""}</button>`;
