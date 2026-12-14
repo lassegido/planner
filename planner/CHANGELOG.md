@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.63.1
+- **Erinnerung jetzt einmal die Woche** (Standard: Montag zur eingestellten Uhrzeit) statt jeden Tag. Inhalt: was in den nächsten 7 Tagen fällig ist und was überfällig ist, mit Knöpfen zum Abhaken. Unter Einstellungen → Erinnerung → „Wann“ lässt sich ein anderer Wochentag oder wieder „Jeden Tag“ wählen.
+
 ## 1.63.0
 - **Abhaken auf der Startseite „Zuhause“:** Die Sensoren „Planner heute fällig“ und „Planner überfällig“ nennen jetzt zu jeder Aufgabe ihre Kennung und ob sie dort abgehakt werden darf (wiederkehrende und noch blockierte Aufgaben nur in der App). Damit kann die Startseite in Home Assistant Aufgaben direkt erledigen.
 - **Wischen nach links legt in den Papierkorb:** Kommt von der Startseite „In den Papierkorb“, landet die Aufgabe im Papierkorb des Planners und lässt sich dort wiederherstellen. Termine aus dem Kalender bleiben unberührt.

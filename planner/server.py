@@ -395,6 +395,16 @@ def save_app_settings(d):
     os.replace(tmp, SETTINGS)
 
 
+REMDAYS = ("daily", "0", "1", "2", "3", "4", "5", "6")
+WDN = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+
+
+def remind_day():
+    """1.63.1: Standard einmal die Woche (Montag); "daily" = jeden Tag, "0".."6" = Wochentag (Montag = 0)."""
+    d = str(app_settings().get("remday", "0"))
+    return d if d in REMDAYS else "0"
+
+
 def remind_time():
     t = app_settings().get("time")
     if isinstance(t, str) and re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", t):
@@ -433,7 +443,7 @@ def notify_who():
 
 def ha_info():
     o = options()
-    return {"api": bool(TOKEN), "notify": services(), "nwho": notify_who(), "time": remind_time(),
+    return {"api": bool(TOKEN), "notify": services(), "nwho": notify_who(), "time": remind_time(), "remday": remind_day(),
             "sensors": bool(o.get("sensors", True)),
             "ai": bool(ai_key()), "model": ai_model(), "aiapp": bool(app_settings().get("ai_key")),
             "aicfg": bool(str(o.get("gemini_api_key") or "").strip()), "aiuse": ai_usage_info(),
@@ -697,10 +707,10 @@ def stats(tasks, today):
     return act, due, late, doing
 
 
-def reminder_text(due, late):
+def reminder_text(due, late, week=False):
     parts = []
     if due:
-        parts.append("%d heute fällig" % len(due))
+        parts.append(("%d diese Woche fällig" if week else "%d heute fällig") % len(due))
     if late:
         parts.append("%d überfällig" % len(late))
     names = [t["title"] for t in sorted(late + due, key=lambda t: t.get("prio") or 9)]
@@ -780,15 +790,20 @@ def _for_person(lst, who):
     return [t for t in lst if not who or not str(t.get("who", "")).strip() or _mine(t, who)]
 
 
-def remind_all(quiet=False, clear=False):
-    now = datetime.datetime.now(ha["tz"]) if ha["tz"] else datetime.datetime.now()
+def remind_all(quiet=False, clear=False, now=None):
+    now = now or (datetime.datetime.now(ha["tz"]) if ha["tz"] else datetime.datetime.now())
     with LOCK:
         tasks = dict(state["tasks"])
-    act, due, late, doing = stats(list(tasks.values()), now.strftime("%Y-%m-%d"))
+    today = now.strftime("%Y-%m-%d")
+    act, due, late, doing = stats(list(tasks.values()), today)
+    week = remind_day() != "daily"
+    if week:  # Wochenerinnerung: alles, was in den nächsten 7 Tagen fällig ist
+        end7 = (now.date() + datetime.timedelta(days=6)).isoformat()
+        due = sorted([t for t in act if today <= t["end"] <= end7], key=lambda t: t["end"])
     for sv, who in notify_who().items():
         d, l = _for_person(due, who), _for_person(late, who)
         if d or l:
-            notify(reminder_text(d, l), reminder_data(d, l, tasks, quiet=quiet), only=sv)
+            notify(reminder_text(d, l, week), reminder_data(d, l, tasks, quiet=quiet), only=sv)
         elif clear:
             ha_call("POST", "/services/notify/" + sv, {"message": "clear_notification", "data": {"tag": NTAG}})
 
@@ -1127,11 +1142,11 @@ def sensor_items(lst, tasks):
     return [{"id": t["id"], "t": t["title"], "ok": can_complete(t, by_id)} for t in lst]
 
 
-def ha_tick():
+def ha_tick(now=None):
     if not TOKEN:
         return
     o = options()
-    now = datetime.datetime.now(ha["tz"]) if ha["tz"] else datetime.datetime.now()
+    now = now or (datetime.datetime.now(ha["tz"]) if ha["tz"] else datetime.datetime.now())
     today = now.strftime("%Y-%m-%d")
     with LOCK:
         tasks = list(state["tasks"].values())
@@ -1145,8 +1160,9 @@ def ha_tick():
         p1 = [t for t in act if t.get("prio") == 1]
         put_sensor("prio1", "Planner Prio 1 offen", len(p1), "mdi:flag-outline", [t["title"] for t in p1])
     when = remind_time()
-    if services() and now.strftime("%H:%M") >= when and ha["last"] != today:
-        remind_all()
+    rd = remind_day()
+    if services() and now.strftime("%H:%M") >= when and ha["last"] != today and (rd == "daily" or now.weekday() == int(rd)):
+        remind_all(now=now)
         ha["last"] = today
         with open(HASTATE, "w", encoding="utf-8") as f:
             json.dump({"last": today}, f)
@@ -1959,6 +1975,8 @@ class H(BaseHTTPRequestHandler):
             st["notify"] = [str(x)[:80] for x in data["notify"][:12] if re.fullmatch(r"[A-Za-z0-9_]+", str(x))]
         if isinstance(data.get("time"), str) and re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", data["time"]):
             st["time"] = data["time"]
+        if str(data.get("remday", "")) in REMDAYS:
+            st["remday"] = str(data["remday"])
         if isinstance(data.get("ai_key"), str):
             k = re.sub(r"\s+", "", data["ai_key"]).strip("\"'„“”")
             if not k:

@@ -2,7 +2,7 @@
 reine Anzeige ist kein Knopf; an/aus immer als Schalter (keine Auswahl „An“/„Aus“)."""
 from common import PHONE, Page, Server, task
 
-PAGES = ["main", "adv", "fun", "diag", "ki", "alexa", "show", "rem", "cal", "theme", "des", "font"]
+PAGES = ["main", "adv", "fun", "diag", "ki", "alexa", "show", "rem", "remd", "cal", "theme", "des", "font"]
 PRUEF = """()=>[...document.querySelectorAll('#s_body .srow')].map(r=>{
   const btn=r.tagName==='BUTTON',attrs=[...r.attributes].map(a=>a.name).filter(n=>n.startsWith('data-')),chev=!!r.querySelector('.chev'),
     go=attrs.some(n=>['data-go','data-calw','data-nw'].includes(n))||['mode','daily','open'].includes(r.dataset.act);

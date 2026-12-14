@@ -91,7 +91,7 @@ json.dump({"schema": 2, "rev": 1, "tags": [{"n": "Garten", "c": "mint"}], "tasks
     {"id": "t3", "title": "Fenster putzen", "start": today, "end": today, "status": "todo", "v": 0},
     {"id": "t4", "title": "Lasses Aufgabe", "start": "2020-01-01", "end": "2020-01-02", "status": "todo", "who": "Lasse", "v": 0},
     {"id": "t5", "title": "Melanies Aufgabe", "start": "2020-01-01", "end": "2020-01-02", "status": "todo", "who": "Melanie", "v": 0}]}, open(d + "/d/tasks.json", "w"))
-json.dump({"notify": ["mobile_app_test", "mobile_app_iphone_von_lasse", "mobile_app_iphone_von_melanie"], "time": "00:00", "alexa": True}, open(d + "/d/settings.json", "w"))
+json.dump({"notify": ["mobile_app_test", "mobile_app_iphone_von_lasse", "mobile_app_iphone_von_melanie"], "time": "00:00", "remday": "daily", "alexa": True}, open(d + "/d/settings.json", "w"))
 http = HTTPServer(("127.0.0.1", 8095), Mock)
 threading.Thread(target=http.serve_forever, daemon=True).start()
 lst = socket.socket()
