@@ -1139,7 +1139,8 @@ def put_sensor(key, name, value, icon, titles, items=None):
 
 def sensor_items(lst, tasks):
     by_id = {t["id"]: t for t in tasks}
-    return [{"id": t["id"], "t": t["title"], "ok": can_complete(t, by_id)} for t in lst]
+    # 1.63.3: „f“ = Fälligkeitstag, damit die Startseite „seit Dienstag“ statt „überfällig“ zeigen kann (nur ergänzt)
+    return [{"id": t["id"], "t": t["title"], "ok": can_complete(t, by_id), "f": t.get("end") or ""} for t in lst]
 
 
 def ha_tick(now=None):

@@ -129,6 +129,7 @@ try:
     sens = [b for p, b in posts if p.endswith("/states/sensor.planner_ueberfaellig")]
     li = sens[0]["attributes"].get("liste", []) if sens else []
     check("Sensor nennt Kennung und Titel für die Startseite", any(x["id"] == "t1" and x["t"] == "Rauchmelder tauschen" and x["ok"] for x in li))
+    check("Sensor nennt den Fälligkeitstag (1.63.3)", any(x["id"] == "t1" and len(x.get("f", "")) == 10 for x in li))
     check("Sensor: wiederkehrende Aufgabe ist dort nicht abhakbar", any(x["id"] == "t2" and x["ok"] is False for x in li))
     check("Sensor: alte Liste „aufgaben“ bleibt", "Rauchmelder tauschen" in (sens[0]["attributes"].get("aufgaben") or []) if sens else False)
     left = [b for p, b in posts if "/services/notify/mobile_app_test" in p][-1]

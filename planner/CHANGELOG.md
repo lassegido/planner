@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.63.3
+- Die Sensoren für die Startseite „Zuhause“ nennen je Aufgabe auch den Fälligkeitstag. Dort steht bei Überfälligem jetzt ruhig „Seit Dienstag“ statt „Überfällig“ in Rot.
+
 ## 1.63.2
 - **Wochenerinnerung jetzt samstags um 8 Uhr** (statt montags). Inhalt wie gehabt: die nächsten 7 Tage und Überfälliges. Änderbar unter Einstellungen → Erinnerung → „Wann“ und „Uhrzeit“.
 
