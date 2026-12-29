@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.64.0
+
+- Schrift Inter wie im Home Assistant (Lasse: „Inter überall“). Wer bisher „Figtree“ gewählt hatte, bekommt automatisch Inter; die Wahl „Fraunces und Inter“ behält die Serifen-Überschriften. Die Schrift liegt im Add-on, ohne Anfragen ins Internet.
+
 ## 1.63.3
 - Die Sensoren für die Startseite „Zuhause“ nennen je Aufgabe auch den Fälligkeitstag. Dort steht bei Überfälligem jetzt ruhig „Seit Dienstag“ statt „Überfällig“ in Rot.
 
