@@ -27,11 +27,12 @@ jobs:
         run: python tools/check.py
         env:
           SHOT_DIR: ${{ runner.temp }}/shots
+      # Nur bei Fehlern und nur 2 Tage (29.12.: der kostenlose Actions-Speicher von 0,5 GB war voll)
       - name: Bildschirmfotos aufheben
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: bildschirmfotos
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 2
