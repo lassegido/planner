@@ -85,7 +85,7 @@ Grundgerüst, dann Schichten je Version (`/* 1.2: … */` bis `/* 1.32: … */`)
 
 ## Sicherheit
 
-- Zugriff normalerweise nur über Home Assistant (Ingress, mit Anmeldung). Port 8099 ist optional und hat **keine** Anmeldung: nur im Heimnetz, nie ins Internet weiterleiten.
+- Zugriff normalerweise nur über Home Assistant (Ingress, mit Anmeldung). Port 8099 ist optional, seit 1.64.2 standardmäßig aus, und hat **keine** Anmeldung: nur im Heimnetz, nie ins Internet weiterleiten.
 - Host-Header-Prüfung gegen DNS-Rebinding (`host_ok`), Schreibzugriffe nur mit `X-Planner: 1`.
 - Benutzerkennung (`X-Remote-User-*`) wird nur von der Ingress-Adresse 172.30.32.2 geglaubt.
 - Der Gemini-Schlüssel wird nie an den Browser ausgeliefert; KI-Nutzung ist pro Tag und Stunde begrenzt.

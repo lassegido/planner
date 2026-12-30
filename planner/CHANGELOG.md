@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.64.2
+
+- **Sicherheit:** Der direkte Zugang im Heimnetz (Port 8099) ist jetzt standardmäßig aus. Er hatte keine Anmeldung, jeder im WLAN konnte Aufgaben und Kalendertermine lesen und ändern. In der Home-Assistant-App ändert sich nichts. Nur wer einen Siri-Kurzbefehl, die Anzeige am Echo Show oder ein eigenes Symbol auf dem Home-Bildschirm nutzt, trägt in der App-Konfiguration unter „Netzwerk“ wieder 8099 ein.
+- Die Bibliotheken für PDF- und Excel-Export werden nur noch übernommen, wenn ihre Prüfsumme stimmt.
+
 ## 1.64.1
 
 - Schrift wieder Figtree wie im Home Assistant (Lasses Wahl). Wer in 1.64 Inter hatte, bekommt automatisch Figtree; „Fraunces und Figtree“ behält die Serifen-Überschriften.

@@ -74,7 +74,7 @@ Beispiel: `Zaun streichen Sa #Garten !1 @Melanie`. Unter dem Feld siehst du vor 
 
 ## Per Sprache: Siri-Kurzbefehl
 
-Braucht den direkten Port 8099 (siehe unten) und funktioniert im Heimnetz.
+Braucht den direkten Port 8099 (seit 1.64.2 standardmäßig aus, einschalten siehe unten) und funktioniert im Heimnetz.
 
 1. App **Kurzbefehle** → **+** → Aktion **Diktieren** (Sprache Deutsch).
 2. Aktion **Inhalt von URL abrufen**: URL `http://<IP-von-Home-Assistant>:8099/api/quick`, Methode **POST**, Header `X-Planner` = `1`, Hauptteil **JSON** mit Feld `text` = *Diktierter Text* (optional Feld `who` = `Lasse`).
@@ -139,7 +139,7 @@ Alexa selbst kennt den Befehl nicht und sagt das kurz; danach antwortet der Plan
 
 ## Anzeige für Echo Show und Wandbildschirme
 
-`http://<IP-von-Home-Assistant>:8099/?anzeige` zeigt Uhrzeit, heute fällige und überfällige Aufgaben und die nächsten Termine, groß und ohne Bedienleisten. Zusätze: `&wer=Lasse` (nur eine Person), `&dunkel` oder `&hell`. Abhaken per Tippen auf den Kreis. Den fertigen Link gibt es unter Einstellungen → Anzeige für Echo Show.
+Braucht den direkten Port 8099 (seit 1.64.2 standardmäßig aus, siehe „Auf den Home-Bildschirm“). `http://<IP-von-Home-Assistant>:8099/?anzeige` zeigt Uhrzeit, heute fällige und überfällige Aufgaben und die nächsten Termine, groß und ohne Bedienleisten. Zusätze: `&wer=Lasse` (nur eine Person), `&dunkel` oder `&hell`. Abhaken per Tippen auf den Kreis. Den fertigen Link gibt es unter Einstellungen → Anzeige für Echo Show.
 
 Am Echo Show: „Alexa, öffne Silk“, Adresse eingeben, als Lesezeichen speichern. Der Echo Show kehrt nach einer Weile zu seinem Startbildschirm zurück; das lässt sich von außen nicht verhindern.
 
@@ -158,7 +158,7 @@ In jeder Aufgabe schlägt „Mit KI ausfüllen“ Notizen und Checklistenpunkte 
 
 ## Auf den Home-Bildschirm (App-Symbol, Vollbild)
 
-Der Zugriff über Home Assistant (Ingress) braucht dessen Anmeldung und lässt sich nicht als eigene App ablegen. Dafür gibt es einen optionalen direkten Port:
+Der Zugriff über Home Assistant (Ingress) braucht dessen Anmeldung und lässt sich nicht als eigene App ablegen. Dafür gibt es einen optionalen direkten Port, der seit 1.64.2 standardmäßig aus ist:
 
 1. Im Add-on unter **Netzwerk** den Port `8099` eintragen (z. B. 8099) und speichern.
 2. Auf dem iPhone in Safari `http://<IP-von-Home-Assistant>:8099` öffnen, dann **Teilen → Zum Home-Bildschirm**.

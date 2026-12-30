@@ -17,6 +17,12 @@ LIBS = {
     "jspdf.umd.min.js": "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
     "exceljs.min.js": "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",
 }
+# 1.64.2 (Sicherheitsprüfung): Erwartete Prüfsummen (SHA-256). Liefert das CDN etwas anderes, bricht das Holen ab, statt fremden Code
+# einzuchecken, den Home Assistant danach automatisch einspielt. Neue Version einer Bibliothek: Adresse und Prüfsumme bewusst ändern
+SUMMEN = {
+    "jspdf.umd.min.js": "98ccf17aa10c20bb1301762618fcc9b6ab3a4e7f26b6071d64d0b41154df3875",
+    "exceljs.min.js": "7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9",
+}
 # Figtree (1.64 kurz Inter, ab 1.64.1 auf Lasses Wunsch wieder Figtree wie im Home Assistant), Fraunces für die Überschriften der Wahl „Fraunces und Figtree“
 FONTS = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
 SUBSETS = ("latin", "latin-ext")  # Deutsch braucht nur latin; latin-ext für Namen mit Sonderzeichen
@@ -41,6 +47,8 @@ def main():
     files = {}
     for name, url in {**LIBS, **LICENSES}.items():
         files[name] = (get(url), url)
+        if name in LIBS and hashlib.sha256(files[name][0]).hexdigest() != SUMMEN.get(name):
+            sys.exit("FEHLER: %s hat nicht die erwartete Prüfsumme, nichts geändert" % name)
     css = get(FONTS).decode()
     out_css, names = [], {}
     for subset, body in re.findall(r"/\*\s*([\w-]+)\s*\*/\s*@font-face\s*\{(.*?)\}", css, re.S):

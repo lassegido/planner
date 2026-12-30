@@ -1,5 +1,5 @@
 name: Planner
-version: "1.64.1"
+version: "1.64.2"
 slug: planner
 description: Aufgaben als Liste, Tafel und Zeitstrahl für zu Hause
 arch:
@@ -25,6 +25,6 @@ schema:
   gemini_api_key: password?
   ai_model: list(gemini-flash-lite-latest|gemini-flash-latest)?
 ports:
-  8099/tcp: 8099
+  8099/tcp: null  # 1.64.2: standardmäßig zu, der Port hat keine Anmeldung. Wer ihn braucht, trägt unter „Netzwerk“ 8099 ein
 ports_description:
-  8099/tcp: "Direkter Zugriff im Heimnetz (optional, für Zum Home-Bildschirm)"
+  8099/tcp: "Direkter Zugriff im Heimnetz ohne Anmeldung (optional, für Siri, Echo Show und Zum Home-Bildschirm)"

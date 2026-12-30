@@ -14,6 +14,6 @@ configuration:
     description: Flash-Lite ist am schnellsten und hat das größte kostenlose Kontingent.
 network:
   8099/tcp: >-
-    Direkter Zugriff im Heimnetz (ohne Anmeldung), vorbelegt mit 8099. Damit läuft der
-    Planner ohne Home-Assistant-Rahmen: Safari, http://Adresse-von-Home-Assistant:8099,
-    dann „Zum Home-Bildschirm“. Feld leeren schaltet es aus.
+    Direkter Zugriff im Heimnetz, standardmäßig aus. Achtung: ohne Anmeldung, jeder im
+    WLAN kann dann Aufgaben und Termine lesen und ändern. Nur nötig für Siri-Kurzbefehle,
+    die Anzeige am Echo Show und „Zum Home-Bildschirm“: 8099 eintragen und speichern.
