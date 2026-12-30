@@ -47,6 +47,7 @@ def main():
     steps = [("Erzeugte Dateien aktuell und Vertrag eingehalten", lambda: run(["tools/build.py", "--check"])),
              ("Versionsnummer und Änderungsprotokoll", version_and_changelog),
              ("Sicherheit", sicherheit),
+             ("Gestaltungssystem: Abstände, Schriftgrößen, Rundungen nur aus den Stufen (1.65)", lambda: run(["tools/abstaende.py", "--pruefen"])),
              ("Python-Syntax Server", lambda: run(["-m", "py_compile", "planner/server.py"])),
              ("Server-Tests", lambda: run(["tools/test_server.py"])),
              ("Home Assistant, Erinnerungen, Alexa", lambda: run(["tools/test_ha.py"])),

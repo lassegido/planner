@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.65.0
+
+- **Abstände mit Logik (Lasse: „Abstände von Texten, Boxen, Schaltern sollen einer Logik entsprechen, auf Handy, iPad und künftigen Geräten“):** Alle Abstände liegen jetzt auf einer festen Reihe (2 bis 64 px im 4-px-Raster), Schriftgrößen auf acht Stufen (12 bis 34 px), Rundungen auf sechs Stufen. Vorher gab es 443 einzelne Abstands-, 148 Schrift- und 130 Rundungswerte. Alles wächst mit der Grundschrift (15 bis 17 px je nach Bildschirmbreite) und ist damit auf Handy, iPad und Computer stimmig. Kleinste Schrift 12 px. Gleiche Stufen wie im Home Assistant.
+- `tools/check.py` meldet neue feste Werte, `tools/abstaende.py` stellt sie um.
+
 ## 1.64.2
 
 - **Sicherheit:** Der direkte Zugang im Heimnetz (Port 8099) ist jetzt standardmäßig aus. Er hatte keine Anmeldung, jeder im WLAN konnte Aufgaben und Kalendertermine lesen und ändern. In der Home-Assistant-App ändert sich nichts. Nur wer einen Siri-Kurzbefehl, die Anzeige am Echo Show oder ein eigenes Symbol auf dem Home-Bildschirm nutzt, trägt in der App-Konfiguration unter „Netzwerk“ wieder 8099 ein.

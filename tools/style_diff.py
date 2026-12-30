@@ -52,6 +52,10 @@ HA_ON = "haInfo=Object.assign({},haInfo,{api:true,notify:['mobile_app_iphone_von
 
 
 def C(p, sel):
+    # Board ist seit 1.42 kein eigener Reiter mehr, sondern der Umschalter „Liste | Board“ im Reiter Aufgaben
+    if sel == "[data-v=board]":
+        p.js("()=>{document.querySelector('[data-v=list]').click();const b=document.querySelector('[data-lbm=board]');if(b)b.click();else{view='board';render()}}")
+        return
     p.js("s=>document.querySelector(s).click()", sel)
 
 

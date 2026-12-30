@@ -9,6 +9,7 @@ Zuletzt vollständig geprüft: _noch nie_ (Version: –)
 - [ ] Schrift ist Figtree (bei Wahl „Fraunces und Figtree“ Serifen-Überschriften), auch nach der Wahl „Inter“ aus 1.64.
 - [ ] App startet spürbar nicht langsamer als vorher.
 - [ ] Hell und Dunkel: Texte gut lesbar, keine weißen Flächen im Dunkelmodus.
+- [ ] Abstände (1.65): Liste, Board, Kalender und Aufgabenblatt auf iPhone und iPad wirken gleichmäßig; nichts ragt über den Rand, kleine Schrift (Datum, Hinweise) gut lesbar.
 
 ## 2. Gesten (iPhone)
 - [ ] Karte oder Zeile gedrückt halten: Menü mit höchstens vier Einträgen (bei offenen Aufgaben auch „Nicht geschafft“; im Zeitstrahl zusätzlich Verknüpfen, Projekt, Notiz, Reihenfolge), **kein** markierter Text, keine Lupe.

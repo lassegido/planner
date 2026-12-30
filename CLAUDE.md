@@ -58,6 +58,7 @@ Grundlage: Apple Human Interface Guidelines (Farbe, Dark Mode), WCAG 2.2 (Kontra
 
 ## Wartbarkeit (ab 1.32)
 
+- **Gestaltungssystem (ab 1.65):** Abstände, Schriftgrößen und Rundungen nur über `--abst-*`, `--schrift-*`, `--rund-*` (Block „Gestaltungssystem“ am Anfang von `style.css`, gleiche Stufen wie im Home Assistant). Nähe-Regel: was zusammengehört, steht enger. Neue feste rem-Werte stellt `tools/abstaende.py` um, `tools/check.py` meldet sie. Werte in px (Eingabefelder 16 px gegen das Zoomen, Haarlinien) bleiben bewusst fest.
 - **Tempo bremsen:** Neue Funktionen nur mit Test. Vor großen Umbauten erst auf echten Geräten prüfen lassen (`PRUEFLISTE.md`).
 - **CSS:** Neue Regeln ans Ende von `src/style.css` mit Versionskommentar; bestehende Klassen nicht an einer weiteren Stelle erneut gestalten, sondern die vorhandene Regel ändern. Kein `!important` ohne Kommentar, warum. `python3 tools/css_audit.py` findet tote und überschriebene Regeln; jede CSS-Aufräumung mit `tools/style_diff.py` (vorher `save`, nachher `compare`) absichern.
 - **Fremdcode:** Bibliotheken und Schriften liegen im Add-on (`planner/vendor/`), nicht im Internet. Die Claude-Version lädt sie weiter vom CDN.
