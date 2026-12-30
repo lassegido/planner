@@ -17,13 +17,13 @@ LIBS = {
     "jspdf.umd.min.js": "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
     "exceljs.min.js": "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",
 }
-# Inter seit 1.64 (29.12., Lasse: „Inter überall“, wie im Home Assistant), Fraunces für die Überschriften der Wahl „Fraunces und Inter“
-FONTS = "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
+# Figtree (1.64 kurz Inter, ab 1.64.1 auf Lasses Wunsch wieder Figtree wie im Home Assistant), Fraunces für die Überschriften der Wahl „Fraunces und Figtree“
+FONTS = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
 SUBSETS = ("latin", "latin-ext")  # Deutsch braucht nur latin; latin-ext für Namen mit Sonderzeichen
 LICENSES = {
     "LICENSE-jspdf.txt": "https://raw.githubusercontent.com/parallax/jsPDF/v2.5.1/LICENSE",
     "LICENSE-exceljs.txt": "https://raw.githubusercontent.com/exceljs/exceljs/v4.4.0/LICENSE",
-    "OFL-inter.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt",
+    "OFL-figtree.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/figtree/OFL.txt",
     "OFL-fraunces.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/OFL.txt",
 }
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
@@ -54,7 +54,7 @@ def main():
         out_css.append("/* %s */\n@font-face {%s}" % (subset, body.replace(url, names[url])))
     if not out_css:
         sys.exit("FEHLER: keine Schriften in der Google-Fonts-Antwort gefunden")
-    head = "/* Schriften Inter und Fraunces (SIL Open Font License, siehe OFL-*.txt), lokal für das Add-on. Erzeugt von tools/vendor.py */\n"
+    head = "/* Schriften Figtree und Fraunces (SIL Open Font License, siehe OFL-*.txt), lokal für das Add-on. Erzeugt von tools/vendor.py */\n"
     files["fonts.css"] = ((head + "\n".join(out_css) + "\n").encode(), FONTS)
     for old in os.listdir(OUT):
         os.remove(os.path.join(OUT, old))
