@@ -6,7 +6,7 @@ Zuletzt vollständig geprüft: _noch nie_ (Version: –)
 
 ## 1. Start und Aussehen (iPhone, HA-App)
 - [ ] Unter ⋯ → Export und Backup steht unten die neue Version.
-- [ ] Schrift ist Inter (ab 1.64; bei Wahl „Fraunces und Inter“ Serifen-Überschriften), auch nach früherer Wahl „Figtree“.
+- [ ] Schrift ist Figtree (bei Wahl „Fraunces und Figtree“ Serifen-Überschriften), auch nach der Wahl „Inter“ aus 1.64.
 - [ ] App startet spürbar nicht langsamer als vorher.
 - [ ] Hell und Dunkel: Texte gut lesbar, keine weißen Flächen im Dunkelmodus.
 

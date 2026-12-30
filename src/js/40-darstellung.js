@@ -44,12 +44,11 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyTheme);
 /* Fremdcode-Adressen. Das Add-on bekommt lokale Dateien aus planner/vendor/ (tools/build.py ersetzt diese Zeile). */
 const LIB={pdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",xlsx:"https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",font:f=>"https://fonts.googleapis.com/css2?family="+f+"&display=swap"};
 const SYSF='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-/* Inter seit 1.64 (Lasse: „Inter überall“, wie im Home Assistant); frühere Wahl „figtree“ gilt als Inter */
-const INTER="Inter:opsz,wght@14..32,400..800";
-const FONTS=[["inter","Inter",INTER,'"Inter",'+SYSF,"Klar und ruhig, nah an der Apple-Schrift (Standard)"],
+/* Figtree (Standard). 1.64 kurz Inter, ab 1.64.1 auf Lasses Wunsch wieder Figtree wie im Home Assistant; gespeicherte Wahl „inter“ gilt als Figtree */
+const FONTS=[["figtree","Figtree","Figtree:wght@400;500;600;700;800",'"Figtree",'+SYSF,"Freundlich und klar (Standard)"],
  ["sys","Systemschrift","",SYSF,"Sachlich wie iOS (auf dem iPhone San Francisco), lädt sofort"],
- ["fraunces","Fraunces und Inter","Fraunces:opsz,wght@9..144,600;9..144,700&family="+INTER,'"Inter",'+SYSF,"Elegante Überschriften mit Serifen",'"Fraunces",Georgia,"Times New Roman",serif']];
-const fontKey=()=>{const k=pg("font")||"inter";return k==="figtree"?"inter":k};
+ ["fraunces","Fraunces und Figtree","Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700;800",'"Figtree",'+SYSF,"Elegante Überschriften mit Serifen",'"Fraunces",Georgia,"Times New Roman",serif']];
+const fontKey=()=>{const k=pg("font")||"figtree";return k==="inter"?"figtree":k};
 function applyFont(){
   const k=fontKey(),f=FONTS.find(x=>x[0]===k)||FONTS[0],r=document.documentElement;
   const fh=f[2]&&LIB.font(f[2]);if(fh&&![...document.querySelectorAll("link[data-gf]")].some(l=>l.getAttribute("href")===fh)){const l=document.createElement("link");l.dataset.gf=f[0];l.rel="stylesheet";l.href=fh;document.head.appendChild(l)}

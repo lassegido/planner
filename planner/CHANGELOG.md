@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.64.1
+
+- Schrift wieder Figtree wie im Home Assistant (Lasses Wahl). Wer in 1.64 Inter hatte, bekommt automatisch Figtree; „Fraunces und Figtree“ behält die Serifen-Überschriften.
+
 ## 1.64.0
 
 - Schrift Inter wie im Home Assistant (Lasse: „Inter überall“). Wer bisher „Figtree“ gewählt hatte, bekommt automatisch Inter; die Wahl „Fraunces und Inter“ behält die Serifen-Überschriften. Die Schrift liegt im Add-on, ohne Anfragen ins Internet.

@@ -36,16 +36,16 @@ def test_schriften_lokal(t, browser):
         p = Page(browser, s.url, PHONE)
         p.js("document.fonts.ready")
         p.pg.wait_for_timeout(500)
-        t.check("Schrift Inter ist geladen (aus dem Add-on)", p.js("document.fonts.check('600 16px Inter')") and
-                p.js("[...document.fonts].some(f=>f.family.replace(/\\W/g,'')==='Inter'&&f.status==='loaded')"))
+        t.check("Schrift Figtree ist geladen (aus dem Add-on)", p.js("document.fonts.check('600 16px Figtree')") and
+                p.js("[...document.fonts].some(f=>f.family.replace(/\\W/g,'')==='Figtree'&&f.status==='loaded')"))
         p.settings("font")
         p.pg.click("#s_body [data-set='font:fraunces']")
         p.pg.wait_for_timeout(600)
         t.check("Schrift Fraunces lädt bei Auswahl", p.js("document.fonts.check('700 28px Fraunces')") and
                 p.js("[...document.fonts].some(f=>f.family.replace(/\\W/g,'')==='Fraunces'&&f.status==='loaded')"))
-        # 1.64: frühere Wahl „Figtree“ (gespeichert als figtree) wird zu Inter, nichts geht verloren
-        p.js("localStorage.setItem('haus-font','figtree'); applyFont()")
-        t.check("Frühere Wahl Figtree zeigt Inter", "Inter" in p.js("document.documentElement.style.getPropertyValue('--fb')"))
+        # 1.64.1: Wahl „Inter“ aus 1.64 (gespeichert als inter) wird wieder zu Figtree, nichts geht verloren
+        p.js("localStorage.setItem('haus-font','inter'); applyFont()")
+        t.check("Wahl Inter aus 1.64 zeigt Figtree", "Figtree" in p.js("document.documentElement.style.getPropertyValue('--fb')"))
         t.check("Start ohne Anfragen ins Internet", not p.external, p.external)
         p.close()
 
